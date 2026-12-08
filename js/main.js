@@ -555,9 +555,15 @@ function updateWeaponTypeUI() {
   const type = document.getElementById('weapon-type')?.value || 'sns';
   const cfg = WEAPON_CONFIG[type] || WEAPON_CONFIG.sns;
   const rawLabel = document.getElementById('label-weapon-raw');
-  if (rawLabel) rawLabel.textContent = `武器倍率（表示攻撃力 ÷ ${cfg.mult}）`;
+  if (rawLabel) {
+    rawLabel.textContent = '武器倍率';
+    rawLabel.title = `表示攻撃力 ÷ 武器種係数(${cfg.mult})`;
+  }
   const hidenLabel = document.getElementById('label-hiden');
-  if (hidenLabel) hidenLabel.textContent = `${cfg.hidenName}（倍率${cfg.hidenMult}倍）`;
+  if (hidenLabel) {
+    hidenLabel.textContent = '秘伝スキル';
+    hidenLabel.title = `${cfg.hidenName}（倍率${cfg.hidenMult}倍）`;
+  }
   updateNoElementalSkillUI(type);
   updateWeaponGimmickUI(type);
   updateWeaponMotionOptions(type);
@@ -820,12 +826,26 @@ function updateDamageStats(weaponState) {
       ? ''
       : `⚠️上限到達 (本来: ${cappedRaw.toLocaleString('ja-JP')})`;
   }
-  const statusSummary = document.getElementById('saf-status-summary');
-  if (statusSummary) {
-    const statusName = { paralysis: '麻痺', poison: '毒', blast: '爆破' }[weaponState.safPhial];
-    statusSummary.textContent = statusName && weaponState.safStatusValue > 0
-      ? `${statusName}ビン加算値: ${weaponState.safStatusValue}（状態異常値は部位×モーションの直接ダメージ外）`
-      : '状態異常値は部位×モーションの直接ダメージには加算されません。';
+  const hyokaiStage = Number(document.getElementById('skill-hyokaisosei')?.value || 0);
+  const hyokaiEnhanced = Boolean(document.getElementById('skill-hyokai-enhanced')?.checked);
+  const hyokaiPanel = document.getElementById('hyokai-slip-panel');
+  const hyokaiText = document.getElementById('hyokai-slip-text');
+  if (hyokaiPanel && hyokaiText) {
+    if (hyokaiStage > 0) {
+      const coefficients = { 1: 0.042, 2: 0.096, 3: 0.150 };
+      const coeff = coefficients[hyokaiStage] || 0.042;
+      const defRate = Number(document.getElementById('defense-rate')?.value || 1.0);
+      const baseRaw = Number(document.getElementById('weapon-raw')?.value || 500);
+      const slipDamage = Math.floor(baseRaw * coeff * (Number.isFinite(defRate) ? defRate : 1.0));
+      const sec10 = slipDamage * 10;
+      const sec30 = slipDamage * 30;
+      const graceText = hyokaiEnhanced ? '（強化：猶予+4秒）' : '';
+      hyokaiPanel.style.display = '';
+      hyokaiText.textContent = `段階${hyokaiStage}：毎秒 約 ${slipDamage} ダメージ（10秒累計:約${sec10} / 30秒累計:約${sec30}）${graceText}`;
+    } else {
+      hyokaiPanel.style.display = 'none';
+      hyokaiText.textContent = '-';
+    }
   }
 }
 
@@ -866,11 +886,35 @@ function renderMatrixTable(weaponState) {
     activeMotions.push(...FALLBACK_SNS_MOTIONS);
   }
 
+  const guardWeapons = ['sns', 'gs', 'lance', 'gl', 'saf', 'ms', 'hbg'];
+  const isGuardWeapon = guardWeapons.includes(weaponType);
+  const setsunaChecked = Boolean(document.getElementById('skill-setsuna')?.checked);
+  const sesshokuMv = Number(document.getElementById('skill-sesshoku')?.value || 0);
+
+  const dynamicMotions = [...activeMotions];
+  if (isGuardWeapon && sesshokuMv === 68 && setsunaChecked) {
+    dynamicMotions.push({ name: '反射4＋刹那【大】 (MV92)', hits: [{ type: 'cut', mv: 92, eleMod: 0 }] });
+  } else {
+    if (isGuardWeapon && setsunaChecked) {
+      dynamicMotions.push({ name: '刹那【大】 (MV72)', hits: [{ type: 'cut', mv: 72, eleMod: 0 }] });
+    }
+    if (isGuardWeapon && sesshokuMv > 0) {
+      const sesshokuLabels = {
+        24: '反射+1 (MV24)',
+        36: '反射+2 (MV36)',
+        48: '反射+3 (MV48)',
+        68: '反射+3＋強化 (MV68)'
+      };
+      const label = sesshokuLabels[sesshokuMv] || `反射 (MV${sesshokuMv})`;
+      dynamicMotions.push({ name: label, hits: [{ type: 'cut', mv: sesshokuMv, eleMod: 0 }] });
+    }
+  }
+
   let headHtml = '<tr><th>部位</th>';
   hitzoneColumns.forEach(column => {
     headHtml += `<th class="hitzone-heading">${column.label}</th>`;
   });
-  activeMotions.forEach(m => {
+  dynamicMotions.forEach(m => {
     const rapidSuffix = weaponType === 'lbg' && rapidFireActive
       && m.hits?.some(hit => normalizeAttackType(hit) === 'shot')
       ? `（速射${rapidShotCount}発）`
@@ -897,7 +941,7 @@ function renderMatrixTable(weaponState) {
       phaseGroups.push({ phase, rows: [row] });
     }
   });
-  const tableColumnCount = hitzoneColumns.length + activeMotions.length + 1;
+  const tableColumnCount = hitzoneColumns.length + dynamicMotions.length + 1;
   let bodyHtml = phaseGroups.length
     ? ''
     : '<tr><td class="part-cell" colspan="100">モンスターを検索して選択してください</td></tr>';
@@ -939,7 +983,7 @@ function renderMatrixTable(weaponState) {
       bodyHtml += `<td class="hitzone-cell${adjustment > 0 ? ' is-adjusted' : ''}"${title}${adjustmentAttributes}>${effectiveValue}</td>`;
     });
 
-    activeMotions.forEach(m => {
+    dynamicMotions.forEach(m => {
       const hits = m.hits || [{ type: m.type || 'cut', mv: m.mv || 15, sigilMv: m.sigilMv, eleMod: m.eleMod ?? 1.0 }];
       let sumNorm = 0;
       let sumCrit = 0;
@@ -1060,11 +1104,11 @@ function renderMatrixTable(weaponState) {
           : (critMode === 'crit'
             ? sumPhysicalCrit
             : (sumPhysicalNorm * (100 - effectiveAff) + sumPhysicalCrit * effectiveAff) / 100);
-        const physicalPart = floorWithPrecision(physicalForDisplay * defRate);
+        const elementPart = floorWithPrecision(sumEle * defRate);
         const fixedPart = sumFixed > 0 ? floorWithPrecision(sumFixed * defRate) : 0;
-        const elementPart = Math.max(0, displayVal - physicalPart - fixedPart);
+        const physicalPart = Math.max(0, displayVal - elementPart - fixedPart);
         const breakdown = [physicalPart, elementPart];
-        if (sumFixed > 0) breakdown.push(fixedPartForDisplay);
+        if (sumFixed > 0) breakdown.push(fixedPart);
         const breakdownTitle = sumFixed > 0
           ? '物理 + 属性 + 固定ダメージ（砲撃・変撃など）'
           : '物理 + 属性';
@@ -1141,27 +1185,32 @@ function renderStatusAndStagger(targetList, staggerDamageByPart) {
     statusValues.set(type, (statusValues.get(type) || 0) + Number(selectedCrystal.statusValue));
   }
   const sigilStatus = Math.max(0, Number(document.getElementById('sigil-status')?.value) || 0);
-  const statusMultiplier = (document.getElementById('skill-status-up')?.checked ? 1.125 : 1)
-    * (document.getElementById('skill-theatrical-poison')?.checked ? 1.2 : 1);
+  const shishifunjinLv = Number(document.getElementById('skill-shishifunjin')?.value || 0);
+  const shishifunjinEleMap = { 0: 1.0, 1: 1.05, 2: 1.10, 3: 1.20 };
+  const shishifunjinStatusMult = shishifunjinEleMap[shishifunjinLv] || 1.0;
+  const statusMultiplier = document.getElementById('skill-status-up')?.checked ? 1.125 : 1;
+  const isTheatricalPoison = Boolean(document.getElementById('skill-theatrical-poison')?.checked);
   const statusAnalysis = statusRows
     .filter(status => statusValues.has(status.status) && statusValues.get(status.status) > 0)
     .map(status => {
       const displayedValue = statusValues.get(status.status);
-      const effectiveValue = ((displayedValue + sigilStatus) / 10) * statusMultiplier;
-      const buildupPerEffect = Math.floor(effectiveValue * 0.3);
-      const progression = calculateStatusEffectHits(status, buildupPerEffect, 4);
-      const hitText = progression.length
-        ? progression.map(item => `${item.application}回目 ${item.effects}発`).join(' / ')
-        : status.immune
-          ? '無効'
-          : '蓄積値不足';
+      const effectiveValue = (((displayedValue + sigilStatus) * shishifunjinStatusMult) / 10) * statusMultiplier;
+      const buildupPerEffect = isTheatricalPoison
+        ? Math.max(1, Math.floor(effectiveValue * 0.375))
+        : Math.floor(effectiveValue * 0.3);
+      const progression = isTheatricalPoison
+        ? calculateStatusEffectHits(status, buildupPerEffect, 4, true)
+        : calculateStatusEffectHits(status, buildupPerEffect, 4, false);
+      const hitText = isTheatricalPoison
+        ? (progression.length ? progression.map(item => `${item.application}回目 ${item.effects}回`).join(' / ') : '—')
+        : (progression.length ? progression.map(item => `${item.application}回目 ${item.effects}回 (攻撃目安${item.effects * 3}発)`).join(' / ') : (status.immune ? '無効' : '蓄積値不足'));
       const effectText = [
         status.durationSeconds ? `${status.durationSeconds}秒` : '',
         status.effect || ''
       ].filter(Boolean).join(' / ') || '—';
       return `<tr>
         <td>${escapeHtml(status.status)}</td>
-        <td title="状態異常攻撃強化・劇物・シジル・剣晶補正後">${Math.round(effectiveValue * 10) / 10}（1回 ${buildupPerEffect}）</td>
+        <td title="状態異常攻撃強化・劇物・獅子奮迅・シジル・剣晶補正後">${Math.round(effectiveValue * 10) / 10}（1回 ${buildupPerEffect}）</td>
         <td>${hitText}</td>
         <td>${escapeHtml(status.naturalDecrease || '—')}</td>
         <td>${escapeHtml(effectText)}</td>

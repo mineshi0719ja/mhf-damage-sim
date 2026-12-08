@@ -127,7 +127,7 @@
 
         <div class="form-grid-4">
           <div class="form-group">
-            <label for="weapon-raw" id="label-weapon-raw">武器倍率</label>
+            <label for="weapon-raw" id="label-weapon-raw" title="表示攻撃力 ÷ 武器種係数">武器倍率</label>
             <input type="number" id="weapon-raw" value="540" step="1">
           </div>
           <div class="form-group">
@@ -146,13 +146,13 @@
         <div class="damage-stats" id="damage-stats" aria-live="polite">
           <div><span>表示攻撃力</span><strong id="stat-display-attack">-</strong></div>
           <div><span>有効武器倍率</span><strong id="stat-effective-raw">-</strong><small id="stat-raw-cap-warning" class="raw-cap-warning" hidden></small></div>
-          <div><span>合計会心率（超過込）</span><strong id="stat-total-affinity">-</strong></div>
+          <div><span title="100%超過分（閃転変換前）を含む合計会心率">合計会心率</span><strong id="stat-total-affinity">-</strong></div>
           <div><span>会心ダメージ倍率</span><strong id="stat-crit-multiplier">-</strong></div>
         </div>
       </div>
 
       <div class="card">
-        <h2>3. スキル・火力補正</h2>
+        <h2>3. スキル・火力補正 <span style="font-size: 0.75rem; color: var(--text-muted, #8b9bb4); font-weight: normal; float: right;">※MV＝モーション値</span></h2>
         <div class="skill-tabs" role="tablist" aria-label="スキル・補正">
           <button type="button" class="skill-tab active" id="tab-skills" role="tab" aria-selected="true" aria-controls="panel-skills" data-skill-tab="panel-skills">スキル</button>
           <button type="button" class="skill-tab" id="tab-items" role="tab" aria-selected="false" aria-controls="panel-items" data-skill-tab="panel-items">アイテム・旋律</button>
@@ -160,83 +160,83 @@
           <button type="button" class="skill-tab" id="tab-sigil" role="tab" aria-selected="false" aria-controls="panel-sigil" data-skill-tab="panel-sigil">シジル・剣晶</button>
           <button type="button" class="skill-tab" id="tab-weapon-gimmick" role="tab" aria-selected="false" aria-controls="panel-weapon-gimmick" data-skill-tab="panel-weapon-gimmick" hidden>武器固有</button>
         </div>
-        <div class="skill-panel" id="panel-skills" role="tabpanel" aria-labelledby="tab-skills">
-          <div class="form-grid-3">
+        <div class="skill-panel" id="panel-skills" role="tabpanel" aria-labelledby="tab-skills" style="display: flex; flex-direction: column; gap: 8px; width: 100%;">
+          <div class="form-grid-3" style="grid-template-columns: repeat(3, minmax(0, 1fr));">
             <div class="form-group">
               <label for="skill-gougeki">剛撃</label>
-              <select id="skill-gougeki">
-                <option value="0">なし</option>
-                <option value="20">剛撃+1 (+20)</option>
-                <option value="35">剛撃+2 (+35)</option>
-                <option value="50">剛撃+3 (+50)</option>
-                <option value="80">剛撃+4 (+80)</option>
-                <option value="150" selected>剛撃+5 (+150)</option>
-                <option value="200">剛撃+6 (+200)</option>
+              <select id="skill-gougeki" title="剛撃スキルによる攻撃力上昇">
+                <option value="0" title="なし (+0)">なし</option>
+                <option value="20" title="剛撃+1 (+20)">剛撃+1</option>
+                <option value="35" title="剛撃+2 (+35)">剛撃+2</option>
+                <option value="50" title="剛撃+3 (+50)">剛撃+3</option>
+                <option value="80" title="剛撃+4 (+80)">剛撃+4</option>
+                <option value="150" selected title="剛撃+5 (+150)">剛撃+5</option>
+                <option value="200" title="剛撃+6 (+200)">剛撃+6</option>
               </select>
             </div>
             <div class="form-group">
               <label for="skill-issen">一閃</label>
-              <select id="skill-issen">
-                <option value="0">なし</option>
-                <option value="1">一閃+1 (+5% / 1.35倍)</option>
-                <option value="2">一閃+2 (+10% / 1.40倍)</option>
-                <option value="3" selected>一閃+3 (+20% / 1.50倍)</option>
+              <select id="skill-issen" title="一閃スキルによる会心率・会心ダメージ倍率上昇">
+                <option value="0" title="なし">なし</option>
+                <option value="1" title="一閃+1（会心+5% / 会心ダメージ1.35倍）">一閃+1</option>
+                <option value="2" title="一閃+2（会心+10% / 会心ダメージ1.40倍）">一閃+2</option>
+                <option value="3" selected title="一閃+3（会心+20% / 会心ダメージ1.50倍）">一閃+3</option>
               </select>
             </div>
             <div class="form-group">
               <label for="skill-mikiri">見切り</label>
-              <select id="skill-mikiri">
-                <option value="0">なし</option>
-                <option value="10">見切り+1 (+10%)</option>
-                <option value="20">見切り+2 (+20%)</option>
-                <option value="30">見切り+3 (+30%)</option>
-                <option value="40">見切り+4 (+40%)</option>
-                <option value="50" selected>見切り+5 (+50%)</option>
+              <select id="skill-mikiri" title="見切りスキルによる会心率上昇">
+                <option value="0" title="なし">なし</option>
+                <option value="10" title="見切り+1（会心+10%）">見切り+1</option>
+                <option value="20" title="見切り+2（会心+20%）">見切り+2</option>
+                <option value="30" title="見切り+3（会心+30%）">見切り+3</option>
+                <option value="40" title="見切り+4（会心+40%）">見切り+4</option>
+                <option value="50" selected title="見切り+5（会心+50%）">見切り+5</option>
               </select>
             </div>
             <div class="form-group">
               <label for="skill-kajiba">底力 / 血気活性</label>
-              <select id="skill-kajiba">
-                <option value="none" selected>なし (1.0倍)</option>
-                <option value="blood">血気活性 (1.1倍)</option>
-                <option value="blood-enhanced">血気活性【強化】 (1.15倍)</option>
-                <option value="fire1">火事場力+1 (1.3倍)</option>
-                <option value="fire2">火事場力+2 (1.5倍 / 弓1.3倍)</option>
-                <option value="worry">心配性 (0.7倍)</option>
+              <select id="skill-kajiba" title="底力・血気活性等による火力倍率補正">
+                <option value="none" selected title="なし（倍率1.0倍）">なし</option>
+                <option value="blood" title="血気活性（倍率1.1倍）">血気活性</option>
+                <option value="blood-enhanced" title="血気活性【強化】（倍率1.15倍）">血気活性【強化】</option>
+                <option value="fire1" title="火事場力+1（倍率1.3倍）">火事場力+1</option>
+                <option value="fire2" title="火事場力+2（倍率1.5倍 / 弓1.3倍）">火事場力+2</option>
+                <option value="worry" title="心配性（倍率0.7倍）">心配性</option>
               </select>
             </div>
             <div class="form-group">
               <label for="skill-adaptability">適応撃</label>
-              <select id="skill-adaptability">
-                <option value="0" selected>なし</option>
-                <option value="1">適応撃+1（最高肉質参照）</option>
-                <option value="2">適応撃+2（最高肉質参照）</option>
+              <select id="skill-adaptability" title="適応撃スキル（最高肉質参照）">
+                <option value="0" selected title="なし">なし</option>
+                <option value="1" title="適応撃+1（最高肉質参照）">適応撃+1</option>
+                <option value="2" title="適応撃+2（最高肉質参照）">適応撃+2</option>
               </select>
             </div>
             <div class="form-group">
               <label for="skill-garou">餓狼</label>
-              <select id="skill-garou">
-                <option value="0" selected>なし</option>
-                <option value="1">餓狼+1（会心+50%）</option>
-                <option value="2">餓狼+2（会心+50% / 会心倍率1.35倍）</option>
+              <select id="skill-garou" title="餓狼スキルによる会心・会心倍率補正">
+                <option value="0" selected title="なし">なし</option>
+                <option value="1" title="餓狼+1（会心+50%）">餓狼+1</option>
+                <option value="2" title="餓狼+2（会心+50% / 会心倍率1.35倍）">餓狼+2</option>
               </select>
             </div>
             <div class="form-group">
               <label for="skill-senten">閃転</label>
-              <select id="skill-senten">
-                <option value="0">なし</option>
-                <option value="1">閃転</option>
-                <option value="2">閃転強化+1</option>
-                <option value="3">閃転強化+2</option>
+              <select id="skill-senten" title="閃転スキル補正">
+                <option value="0" title="なし">なし</option>
+                <option value="1" title="閃転">閃転</option>
+                <option value="2" title="閃転強化+1">閃転強化+1</option>
+                <option value="3" title="閃転強化+2">閃転強化+2</option>
               </select>
             </div>
           </div>
-          <div class="check-row">
-            <label class="inline-check"><input type="checkbox" id="skill-futai"> 不退ノ構 (武器倍率+100 / 会心+100% / 会心倍率1.5倍)</label>
-            <label class="inline-check"><input type="checkbox" id="skill-hiden" checked> <span id="label-hiden">秘伝スキル</span></label>
-            <label class="inline-check"><input type="checkbox" id="skill-touha"> 闘覇 (武器倍率1.20倍)</label>
-            <label class="inline-check"><input type="checkbox" id="skill-kenjutsu"> 剣術+2 (物理追撃)</label>
-            <label class="inline-check"><input type="checkbox" id="skill-weakpoint"> 痛撃（弱点特効）</label>
+          <div class="skill-check-grid">
+            <label class="inline-check" title="武器倍率+100 / 会心+100% / 会心倍率1.5倍"><input type="checkbox" id="skill-futai"> 不退ノ構</label>
+            <label class="inline-check" title="秘伝書スキルの補正を適用"><input type="checkbox" id="skill-hiden" checked> <span id="label-hiden">秘伝スキル</span></label>
+            <label class="inline-check" title="武器倍率1.20倍"><input type="checkbox" id="skill-touha"> 闘覇</label>
+            <label class="inline-check" title="物理追撃"><input type="checkbox" id="skill-kenjutsu"> 剣術+2</label>
+            <label class="inline-check" title="弱点特効"><input type="checkbox" id="skill-weakpoint"> 痛撃</label>
           </div>
           <div class="form-grid-3 style-row">
             <div class="form-group">
@@ -249,66 +249,113 @@
               </select>
             </div>
             <div class="form-group check-align">
-              <label class="inline-check"><input type="checkbox" id="skill-motion-sigil" checked> モーション強化シジル適用</label>
+              <label class="inline-check" title="モーション強化シジル適用"><input type="checkbox" id="skill-motion-sigil" checked> モーション強化シジル</label>
             </div>
           </div>
-          <div class="form-grid-3">
-            <div class="form-group">
+          <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; width: 100%; margin-bottom: 8px;">
+            <div class="form-group" style="min-width: 0;">
               <label for="skill-moshin">猛進</label>
-              <select id="skill-moshin">
-                <option value="0">なし (+0)</option>
-                <option value="50">猛進 段階1 (+50)</option>
-                <option value="130">猛進 段階2 (+130)</option>
-                <option value="70">猛進【強化】段階1 (+70)</option>
-                <option value="200">猛進【強化】段階2 (+200)</option>
+              <select id="skill-moshin" title="猛進スキルによる攻撃力上昇" style="width: 100%; min-width: 0;">
+                <option value="0" title="なし (+0)">なし</option>
+                <option value="50" title="猛進 段階1 (+50)">段階1</option>
+                <option value="130" title="猛進 段階2 (+130)">段階2</option>
+                <option value="70" title="猛進【強化】段階1 (+70)">【強化】段階1</option>
+                <option value="200" title="猛進【強化】段階2 (+200)">【強化】段階2</option>
               </select>
             </div>
-            <div class="form-group">
+            <div class="form-group" style="min-width: 0;">
               <label for="skill-fushibu">雌伏</label>
-              <select id="skill-fushibu">
-                <option value="0">なし (+0)</option>
-                <option value="40">雌伏 1回 (+40)</option>
-                <option value="120">雌伏 3回 (+120)</option>
-                <option value="200">雌伏 5回 (+200)</option>
-                <option value="300">雌伏 最大 (+300)</option>
-                <option value="450">雌伏【強化】最大 (+450)</option>
+              <select id="skill-fushibu" title="雌伏スキルによる攻撃力上昇" style="width: 100%; min-width: 0;">
+                <option value="0" title="なし (+0)">なし</option>
+                <option value="40" title="雌伏 1回 (+40)">1回</option>
+                <option value="120" title="雌伏 3回 (+120)">3回</option>
+                <option value="200" title="雌伏 5回 (+200)">5回</option>
+                <option value="300" title="雌伏 最大 (+300)">最大</option>
+                <option value="450" title="雌伏【強化】最大 (+450)">【強化】最大</option>
               </select>
             </div>
-            <div class="form-group">
+            <div class="form-group" style="min-width: 0;">
               <label for="skill-maku">幕無</label>
-              <select id="skill-maku">
-                <option value="0">なし</option>
-                <option value="1">段階1 (+35% / +0.10倍)</option>
-                <option value="2">段階2 (+50% / +0.15倍)</option>
+              <select id="skill-maku" title="幕無スキルによる会心率・会心ダメージ倍率上昇" style="width: 100%; min-width: 0;">
+                <option value="0" title="なし">なし</option>
+                <option value="1" title="段階1（会心+35% / 会心ダメージ+0.10倍）">段階1</option>
+                <option value="2" title="段階2（会心+50% / 会心ダメージ+0.15倍）">段階2</option>
               </select>
             </div>
-            <div class="form-group">
+            <div class="form-group" style="min-width: 0;">
               <label for="skill-kougeki">巧撃</label>
-              <select id="skill-kougeki">
-                <option value="0" selected>なし (+0)</option>
-                <option value="100">巧撃 (+100)</option>
-                <option value="150">巧撃強化+1 (+150)</option>
-                <option value="200">巧撃強化+2 (+200)</option>
+              <select id="skill-kougeki" title="巧撃スキルによる攻撃力上昇" style="width: 100%; min-width: 0;">
+                <option value="0" selected title="なし (+0)">なし</option>
+                <option value="100" title="巧撃 (+100)">巧撃</option>
+                <option value="150" title="巧撃強化+1 (+150)">強化+1</option>
+                <option value="200" title="巧撃強化+2 (+200)">強化+2</option>
+              </select>
+            </div>
+            <div class="form-group" style="min-width: 0;">
+              <label for="skill-shishifunjin">獅子奮迅</label>
+              <select id="skill-shishifunjin" title="獅子奮迅スキル補正" style="width: 100%; min-width: 0;">
+                <option value="0" selected title="なし">なし</option>
+                <option value="1" title="1段階（倍率+70 / 会心+10% / 属性・状態異常1.05倍）">1段階</option>
+                <option value="2" title="2段階（倍率+100 / 会心+20% / 属性・状態異常1.1倍）">2段階</option>
+                <option value="3" title="3段階（倍率+180 / 会心+40% / 属性・状態異常1.2倍）">3段階</option>
+              </select>
+            </div>
+            <div class="form-group" style="min-width: 0;">
+              <label for="skill-kyuketsu">吸血</label>
+              <select id="skill-kyuketsu" title="吸血スキルによる攻撃力上昇" style="width: 100%; min-width: 0;">
+                <option value="0" title="なし (+0)">なし</option>
+                <option value="80" title="最大 (+80)">最大</option>
+                <option value="40" title="累積半分目安 (+40)">累積半分目安</option>
               </select>
             </div>
           </div>
-          <div class="check-row">
-            <label class="inline-check"><input type="checkbox" id="skill-itten-toppa"> 一点突破 (物理肉質+5)</label>
-            <label class="inline-check"><input type="checkbox" id="skill-henka"> 変撃（状態異常値由来の固定追加ダメージ）</label>
-            <label class="inline-check"><input type="checkbox" id="skill-status-up"> 状態異常攻撃強化 (1.125倍)</label>
-            <label class="inline-check"><input type="checkbox" id="skill-theatrical-poison"> 劇物取扱皆伝 (状態異常値1.2倍)</label>
-            <label class="inline-check"><input type="checkbox" id="skill-support-raw"> 支援 (+20)</label>
-            <label class="inline-check"><input type="checkbox" id="skill-kizuna-raw"> 絆 (+5)</label>
-            <label class="inline-check"><input type="checkbox" id="skill-one-wolf"> 一匹狼 (+100)</label>
-            <label class="inline-check"><input type="checkbox" id="skill-element-up"> 属性攻撃強化 (属性値1.1倍)</label>
-            <label class="inline-check"><input type="checkbox" id="skill-element-fire-large"> 火属性強化【大】 (火成分1.2倍)</label>
-            <label class="inline-check"><input type="checkbox" id="skill-element-water-large"> 水属性強化【大】 (水成分1.2倍)</label>
-            <label class="inline-check"><input type="checkbox" id="skill-element-thunder-large"> 雷属性強化【大】 (雷成分1.2倍)</label>
-            <label class="inline-check"><input type="checkbox" id="skill-element-ice-large"> 氷属性強化【大】 (氷成分1.2倍)</label>
-            <label class="inline-check"><input type="checkbox" id="skill-element-dragon-large"> 龍属性強化【大】 (龍成分1.2倍)</label>
-            <label class="inline-check"><input type="checkbox" id="skill-element-weakpoint"> 属性特効 (属性肉質20以上+5)</label>
+
+          <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; width: 100%; margin-bottom: 10px;">
+            <div class="form-group" style="min-width: 0;">
+              <label for="skill-hyokaisosei">氷界創生</label>
+              <div style="display: flex; align-items: center; gap: 6px;">
+                <select id="skill-hyokaisosei" title="氷界創生スキル補正" style="flex: 1; min-width: 0;">
+                  <option value="0" selected title="なし">なし</option>
+                  <option value="1" title="段階1（倍率×0.042/秒）">段階1</option>
+                  <option value="2" title="段階2（倍率×0.096/秒）">段階2</option>
+                  <option value="3" title="段階3（倍率×0.150/秒）">段階3</option>
+                </select>
+                <label class="inline-check" title="猶予+4秒" style="white-space: nowrap; flex-shrink: 0;"><input type="checkbox" id="skill-hyokai-enhanced"> 氷界創生強化</label>
+              </div>
+            </div>
+            <div class="form-group" style="min-width: 0;">
+              <label for="skill-sesshoku">反射</label>
+              <div style="display: flex; align-items: center; gap: 6px;">
+                <select id="skill-sesshoku" title="反射スキルによるガード時反射ダメージ（MV＝モーション値）" style="flex: 1; min-width: 0;">
+                  <option value="0" selected title="なし">なし</option>
+                  <option value="24" title="反射+1（MV24）">反射+1</option>
+                  <option value="36" title="反射+2（MV36）">反射+2</option>
+                  <option value="48" title="反射+3（MV48）">反射+3</option>
+                  <option value="68" title="反射+3＋強化（MV68）">反射+3＋強化</option>
+                </select>
+                <label class="inline-check" title="ガードジャスト成功時の反射ダメージ（MV＝モーション値72）" style="white-space: nowrap; flex-shrink: 0;"><input type="checkbox" id="skill-setsuna"> 刹那の守り【大】</label>
+              </div>
+            </div>
           </div>
-        </div>
+
+          <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px 8px; width: 100%;">
+            <label class="inline-check" title="物理肉質+5" style="white-space: nowrap;"><input type="checkbox" id="skill-tenrai"> 纏雷</label>
+            <label class="inline-check" title="剣士倍率+100 / 弓ビン強化" style="white-space: nowrap;"><input type="checkbox" id="skill-shouhi-tokkou"> 消費特効</label>
+            <label class="inline-check" title="物理肉質+5" style="white-space: nowrap;"><input type="checkbox" id="skill-itten-toppa"> 一点突破</label>
+            <label class="inline-check" title="状態異常値由来の固定追加ダメージ" style="white-space: nowrap;"><input type="checkbox" id="skill-henka"> 変撃</label>
+            <label class="inline-check" title="状態異常攻撃強化" style="white-space: nowrap;"><input type="checkbox" id="skill-status-up"> 状態異常強化</label>
+            <label class="inline-check" title="倍率+異常×0.025 / 確定蓄積0.375倍" style="white-space: nowrap;"><input type="checkbox" id="skill-theatrical-poison"> 劇物取扱皆伝</label>
+            <label class="inline-check" title="+20" style="white-space: nowrap;"><input type="checkbox" id="skill-support-raw"> 支援</label>
+            <label class="inline-check" title="+5" style="white-space: nowrap;"><input type="checkbox" id="skill-kizuna-raw"> 絆</label>
+            <label class="inline-check" title="+100" style="white-space: nowrap;"><input type="checkbox" id="skill-one-wolf"> 一匹狼</label>
+            <label class="inline-check" title="属性値1.1倍" style="white-space: nowrap;"><input type="checkbox" id="skill-element-up"> 属性攻撃強化</label>
+            <label class="inline-check" title="火属性攻撃強化【大】" style="white-space: nowrap;"><input type="checkbox" id="skill-element-fire-large"> 火属性【大】</label>
+            <label class="inline-check" title="水属性攻撃強化【大】" style="white-space: nowrap;"><input type="checkbox" id="skill-element-water-large"> 水属性【大】</label>
+            <label class="inline-check" title="雷属性攻撃強化【大】" style="white-space: nowrap;"><input type="checkbox" id="skill-element-thunder-large"> 雷属性【大】</label>
+            <label class="inline-check" title="氷属性攻撃強化【大】" style="white-space: nowrap;"><input type="checkbox" id="skill-element-ice-large"> 氷属性【大】</label>
+            <label class="inline-check" title="龍属性攻撃強化【大】" style="white-space: nowrap;"><input type="checkbox" id="skill-element-dragon-large"> 龍属性【大】</label>
+            <label class="inline-check" title="属性肉質20以上+5" style="white-space: nowrap;"><input type="checkbox" id="skill-element-weakpoint"> 属性特効</label>
+          </div>
         <div class="skill-panel" id="panel-items" role="tabpanel" aria-labelledby="tab-items" hidden>
           <div class="form-grid-3">
             <div class="form-group">
@@ -627,6 +674,9 @@
         </div>
       </div>
       <div class="result-panel analysis-tables" id="result-panel-status" role="tabpanel" hidden>
+        <div id="hyokai-slip-panel" class="hyokai-slip-summary-card" style="margin-bottom: 12px; padding: 10px 14px; background: var(--bg-card-sub, #1e2530); border: 1px solid var(--border-color, #2a3442); border-radius: 6px; display: none;">
+          <strong>氷界創生スリップダメージ目安:</strong> <span id="hyokai-slip-text">-</span>
+        </div>
         <div class="analysis-table-scroll">
           <table class="damage-matrix analysis-table">
             <thead>

@@ -150,6 +150,54 @@ body {
   gap: 4px;
   margin-bottom: 7px;
 }
+.skill-check-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 6px;
+  margin: 6px 0;
+}
+.hyokai-sesshoku-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin: 6px 0;
+  width: 100%;
+}
+
+.hyokai-col, .sesshoku-col {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.inline-control-group {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.inline-control-group select {
+  flex: 1;
+  min-width: 0;
+}
+
+.check-row-3col {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 6px;
+  margin-top: 8px;
+  width: 100%;
+}
+
+.check-row-3col .inline-check {
+  white-space: nowrap;
+  overflow: visible;
+  text-overflow: clip;
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  font-size: 11px;
+}
 
 .skill-tabs.has-weapon-gimmick {
   grid-template-columns: repeat(5, minmax(0, 1fr));
