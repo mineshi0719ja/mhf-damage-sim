@@ -1,0 +1,19 @@
+{
+  "source": "https://ferias.life.coocan.jp/buki",
+  "types": {
+    "sns": "data/weapons/sns.json",
+    "ds": "data/weapons/ds.json",
+    "gs": "data/weapons/gs.json",
+    "ls": "data/weapons/ls.json",
+    "hammer": "data/weapons/hammer.json",
+    "hh": "data/weapons/hh.json",
+    "lance": "data/weapons/lance.json",
+    "gl": "data/weapons/gl.json",
+    "saf": "data/weapons/saf.json",
+    "tonfa": "data/weapons/tonfa.json",
+    "ms": "data/weapons/ms.json",
+    "lbg": "data/weapons/lbg.json",
+    "hbg": "data/weapons/hbg.json",
+    "bow": "data/weapons/bow.json"
+  }
+}
