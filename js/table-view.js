@@ -5,8 +5,10 @@ function getDisplayedHitzoneValue(rawValue, column, weaponState) {
     bonus += weaponState.weakpointBonus;
     if (weaponState.weakpointSkillActive && rawValue >= 35) bonus += 5;
     if (weaponState.type === 'ms') bonus += weaponState.magneticSoftening;
-  } else if (weaponState.hasFutai || (weaponState.elementWeakpointActive && rawValue >= 20)) {
-    bonus += 5;
+  } else {
+    if (weaponState.hasFutai || (weaponState.elementWeakpointActive && rawValue >= 20)) {
+      bonus += 5;
+    }
   }
   const effectiveValue = Math.min(100, rawValue + bonus);
   return { effectiveValue, adjustment: effectiveValue - rawValue };

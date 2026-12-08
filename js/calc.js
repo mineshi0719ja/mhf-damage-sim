@@ -74,6 +74,18 @@ function getWeaponStateForCalculation() {
   const sigilCritBonus = Math.min(0.25, Math.max(0, readNumber('sigil-crit-bonus')));
   const critMult = baseCritMult + (makuCritMap[mukuLv] || 0) + sigilCritBonus;
 
+  const shishifunjinLv = readNumber('skill-shishifunjin');
+  const shishifunjinRawMap = { 0: 0, 1: 70, 2: 100, 3: 180 };
+  const shishifunjinAffMap = { 0: 0, 1: 10, 2: 20, 3: 40 };
+  const shishifunjinEleMap = { 0: 1.0, 1: 1.05, 2: 1.10, 3: 1.20 };
+  const kyuketsuRaw = Number(document.getElementById('skill-kyuketsu')?.value || 0);
+  const shouhiTokkouActive = isChecked('skill-shouhi-tokkou');
+  const isMeleeWeapon = !['lbg', 'hbg', 'bow'].includes(type);
+  const shouhiRawBonus = shouhiTokkouActive && isMeleeWeapon ? 100 : 0;
+  if (shouhiTokkouActive && type === 'bow') {
+    bowPhysicalMultiplier *= 1.7; // 弓ビン強化相当
+  }
+
   const rawTotalAff = baseAff
     + sharpnessAffinityBonus
     + readNumber('skill-mikiri')
@@ -83,7 +95,8 @@ function getWeaponStateForCalculation() {
     + (garouLevel > 0 ? 50 : 0)
     + readClampedNumber('skill-hiden-aff', 0, 26, 26)
     + readNumber('sigil-aff')
-    + (makuAffMap[mukuLv] || 0);
+    + (makuAffMap[mukuLv] || 0)
+    + (shishifunjinAffMap[shishifunjinLv] || 0);
   const overflowAffinity = Math.max(0, rawTotalAff - 100);
   const sentenWeaponAffinity = Math.max(0, baseAff + readNumber('sigil-aff'));
   const sentenEnhancementRate = sentenLevel === 2 ? 0.65 : (sentenLevel === 3 ? 1.3 : 0);
@@ -116,7 +129,11 @@ function getWeaponStateForCalculation() {
     + (isChecked('skill-hiden-kaigan') ? 150 : 0)
     + (isChecked('item-charm-claw') ? 15 : 0)
     + Math.max(0, readNumber('item-meal-drug-raw'))
-    + Math.max(0, readNumber('item-seed-pill'));
+    + Math.max(0, readNumber('item-seed-pill'))
+    + (isChecked('skill-theatrical-poison') && weaponStatusValue > 0 ? Math.max(1, Math.floor((weaponStatusValue / 10) * 0.25)) : 0)
+    + (shishifunjinRawMap[shishifunjinLv] || 0)
+    + kyuketsuRaw
+    + shouhiRawBonus;
   let totalRaw = additiveRaw;
   if (isChecked('skill-touha')) totalRaw = floorWithPrecision(totalRaw * 1.2);
   if (hasHiden) totalRaw = floorWithPrecision(totalRaw * cfg.hidenMult);
@@ -247,7 +264,7 @@ function getWeaponStateForCalculation() {
   const sigilElement = readNumber('sigil-ele');
   const elementItemMultiplier = isChecked('item-element-potion') ? 1.1 : 1;
   const totalEleDisplay = ((crystal ? crystal.value : safElementValue || baseElement) + sigilElement)
-    * elementItemMultiplier;
+    * elementItemMultiplier * (shishifunjinEleMap[shishifunjinLv] || 1.0);
   const elementType = crystal?.type
     || (safElementValue > 0 ? '龍' : null)
     || currentSelectedWeapon?.eleType
@@ -261,12 +278,13 @@ function getWeaponStateForCalculation() {
     '氷': 'skill-element-ice-large',
     '龍': 'skill-element-dragon-large'
   };
+  const baseElementMultiplier = 1.0;
   const elementSkillMultiplierByType = Object.fromEntries(
     Object.entries(elementLargeSkillControls).map(([element, controlId]) => {
       const hasLargeSkill = isChecked(controlId);
-      const multiplier = hasElementUp && hasLargeSkill
+      const multiplier = (hasElementUp && hasLargeSkill
         ? 1.3
-        : (hasElementUp ? 1.1 : (hasLargeSkill ? 1.2 : 1));
+        : (hasElementUp ? 1.1 : (hasLargeSkill ? 1.2 : 1))) * baseElementMultiplier;
       return [element, multiplier];
     })
   );
@@ -288,7 +306,7 @@ function getWeaponStateForCalculation() {
     gunnerDistanceMultiplier, gunnerAmmoBoost,
     rapidShotMultiplier, rapidShotCount, rapidFireActive: isChecked('lbg-rapid-active'),
     fixedHitDamage, fixedHitMultiplier, forceCritical, safPhial, safStatusValue,
-    weakpointBonus: (isChecked('skill-itten-toppa') ? 5 : 0) + (hasFutai ? 5 : 0),
+    weakpointBonus: (isChecked('skill-itten-toppa') ? 5 : 0) + (hasFutai ? 5 : 0) + (isChecked('skill-tenrai') ? 5 : 0),
     weakpointSkillActive: isChecked('skill-weakpoint') && !hasFutai,
     elementWeakpointActive: isChecked('skill-element-weakpoint') && !hasFutai,
     hasFutai,
@@ -488,7 +506,7 @@ function calculateMotionDamage(motion, weaponState, skillState, hitzoneData) {
   };
 }
 
-function calculateStatusEffectHits(resistance, buildupPerEffect, applicationCount = 4) {
+function calculateStatusEffectHits(resistance, buildupPerEffect, applicationCount = 4, isTheatricalPoison = false) {
   const initial = Number(resistance?.initial);
   const increase = Number(resistance?.increase);
   if (!Number.isFinite(initial) || initial <= 0 || !Number.isFinite(buildupPerEffect)
@@ -502,10 +520,14 @@ function calculateStatusEffectHits(resistance, buildupPerEffect, applicationCoun
     : applicationCount;
   return Array.from({ length: count }, (_, index) => {
     const threshold = initial + (Number.isFinite(increase) ? increase * index : 0);
+    const rawEffects = threshold / buildupPerEffect;
+    const effects = isTheatricalPoison
+      ? Math.ceil(rawEffects)
+      : Math.ceil(rawEffects * 3);
     return {
       application: index + 1,
       threshold,
-      effects: Math.ceil(threshold / buildupPerEffect)
+      effects
     };
   });
 }
