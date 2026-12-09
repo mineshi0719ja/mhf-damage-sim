@@ -198,6 +198,47 @@ body {
   gap: 3px;
   font-size: 11px;
 }
+.weapon-detail-card {
+  margin-top: 6px;
+  padding: 6px 8px;
+  background: #161b22;
+  border: 1px solid #30363d;
+  border-radius: 4px;
+  font-size: 11px;
+  color: #c9d1d9;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.weapon-detail-badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+.weapon-detail-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 1px 5px;
+  background: #21262d;
+  border: 1px solid #30363d;
+  border-radius: 3px;
+  font-size: 10px;
+  color: #8b949e;
+}
+
+.weapon-detail-desc {
+  font-size: 11px;
+  line-height: 1.3;
+  color: #8b949e;
+  word-break: break-all;
+}
+
+.weapon-detail-skill {
+  color: #f0c674;
+  font-weight: 700;
+}
 
 .skill-tabs.has-weapon-gimmick {
   grid-template-columns: repeat(5, minmax(0, 1fr));

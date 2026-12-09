@@ -116,7 +116,7 @@ function getWeaponStateForCalculation() {
     + readClampedNumber('skill-gsr-attack', 0, 100, 100)
     + readClampedNumber('skill-kyokusei', 0, 65)
     + readNumber('skill-g-rank-armor')
-    + readNumber('skill-origin-armor')
+    + ((!currentSelectedWeapon || (typeof isOriginOrSimilarWeapon === 'function' && isOriginOrSimilarWeapon(currentSelectedWeapon))) ? readNumber('skill-origin-armor') : 0)
     + readNumber('sigil-raw')
     + sentenBonus
     + moshinRaw
@@ -142,6 +142,8 @@ function getWeaponStateForCalculation() {
     : (BOTTOM_SKILL_MULTIPLIERS[strengthMode] ?? 1);
   if (!bloodActive) totalRaw = floorWithPrecision(totalRaw * strengthMultiplier);
   if (isChecked('skill-abareuchi')) totalRaw = floorWithPrecision(totalRaw * 1.1);
+  const bukiJutsuMult = readClampedNumber('item-buki-jutsu', 1, 2, 1.0);
+  if (bukiJutsuMult > 1.0) totalRaw = floorWithPrecision(totalRaw * bukiJutsuMult);
 
   const modeId = document.getElementById('weapon-motion-mode')?.value || 'default';
   const safPhial = type === 'saf' ? (document.getElementById('saf-phial')?.value || 'none') : 'none';
@@ -293,6 +295,65 @@ function getWeaponStateForCalculation() {
   const defRate = Number.isFinite(parsedDefRate) ? parsedDefRate : 1.0;
   const sigilMotionEnhanced = isChecked('skill-motion-sigil');
 
+  const elementTypesList = ['火', '水', '雷', '氷', '龍'];
+  const effectiveElements = {};
+  elementTypesList.forEach(el => {
+    let ratio = 0;
+    const compound = COMPOUND_ELEMENT_MAP[elementType];
+    if (compound) {
+      ratio = compound[el] || 0;
+    } else if (elementType === el) {
+      ratio = 1.0;
+    }
+    const skillMult = elementSkillMultiplierByType[el] || 1.0;
+    const val = Math.floor(totalEleDisplay * ratio * skillMult);
+    if (val > 0) effectiveElements[el] = val;
+  });
+
+  const weaponStatuses = [
+    { type: currentWeapon.statusType || '', value: currentWeapon.status || 0 },
+    ...(Array.isArray(currentWeapon.statuses) ? currentWeapon.statuses : []),
+    ...(Array.isArray(currentWeapon.additionalStatuses) ? currentWeapon.additionalStatuses : [])
+  ];
+  if (!weaponStatuses.length && (currentWeapon.statusType || currentWeapon.status > 0)) {
+    weaponStatuses.push({ type: currentWeapon.statusType || '', value: currentWeapon.status || 0 });
+  }
+  const canonicalStatus = value => {
+    const key = String(value || '').trim().toLocaleLowerCase();
+    return ({
+      '毒': '毒', poison: '毒',
+      '麻痺': '麻痺', paralysis: '麻痺',
+      '睡眠': '睡眠', sleep: '睡眠',
+      '気絶': '気絶', stun: '気絶',
+      '爆破': '爆破', blast: '爆破'
+    })[key] || String(value || '').trim();
+  };
+  const statusValuesMap = new Map();
+  weaponStatuses.forEach(status => {
+    const type = canonicalStatus(status.type || status.statusType || status.status);
+    if (!type) return;
+    statusValuesMap.set(type, (statusValuesMap.get(type) || 0) + Math.max(0, Number(status.value) || 0));
+  });
+  if (crystal?.statusType && Number(crystal.statusValue) > 0) {
+    const type = canonicalStatus(crystal.statusType);
+    statusValuesMap.set(type, (statusValuesMap.get(type) || 0) + Number(crystal.statusValue));
+  }
+  const sigilStatus = readNumber('sigil-status');
+  const shishifunjinStatusMult = shishifunjinEleMap[shishifunjinLv] || 1.0;
+  const statusMultiplier = isChecked('skill-status-up') ? 1.125 : 1;
+
+  let statusType = null;
+  let totalStatusDisplay = 0;
+  for (const [stType, baseVal] of statusValuesMap.entries()) {
+    if (['毒', '麻痺', '睡眠', '爆破'].includes(stType) && baseVal > 0) {
+      const computed = Math.round((baseVal + sigilStatus) * shishifunjinStatusMult * statusMultiplier);
+      if (computed > totalStatusDisplay) {
+        statusType = stType;
+        totalStatusDisplay = computed;
+      }
+    }
+  }
+
   return {
     type, modeId, totalRaw, mmCapWarning,
     displayAttack: Math.round(totalRaw * cfg.mult), sharpness: weaponSharpness,
@@ -315,7 +376,8 @@ function getWeaponStateForCalculation() {
     henkaDamage,
     elementType,
     sigilSpecialMultiplier: Math.min(1.3, Math.max(1, readNumber('sigil-special-multiplier', 1))),
-    sigilMotionEnhanced, totalEleDisplay, elementType
+    sigilMotionEnhanced, totalEleDisplay, elementType, effectiveElements,
+    statusType, totalStatusDisplay
   };
 }
 

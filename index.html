@@ -63,17 +63,19 @@
             <option value="雷">雷</option>
             <option value="氷">氷</option>
             <option value="龍">龍</option>
-            <option value="炎">炎</option>
-            <option value="雷極">雷極</option>
-            <option value="光">光</option>
-            <option value="天翔">天翔</option>
-            <option value="熾凍">熾凍</option>
-            <option value="黒焔">黒焔</option>
-            <option value="奏">奏</option>
-            <option value="闇">闇</option>
-            <option value="風">風</option>
-            <option value="響">響</option>
-            <option value="紅魔">紅魔</option>
+            <option value="炎" title="炎 (火70%+龍70%)">炎 (火70%+龍70%)</option>
+            <option value="雷極" title="雷極 (雷70%+龍70%)">雷極 (雷70%+龍70%)</option>
+            <option value="光" title="光 (火70%+雷70%)">光 (火70%+雷70%)</option>
+            <option value="天翔" title="天翔 (火30%+水100%+雷70%)">天翔 (火30%+水100%+雷70%)</option>
+            <option value="熾凍" title="熾凍 (火80%+氷80%+龍40%)">熾凍 (火80%+氷80%+龍40%)</option>
+            <option value="黒焔" title="黒焔 (火50%+龍150%)">黒焔 (火50%+龍150%)</option>
+            <option value="奏" title="奏 (水100%+氷100%)">奏 (水100%+氷100%)</option>
+            <option value="闇" title="闇 (氷80%+龍80%)">闇 (氷80%+龍80%)</option>
+            <option value="風" title="風 (雷80%+氷80%)">風 (雷80%+氷80%)</option>
+            <option value="響" title="響 (水100%+龍100%)">響 (水100%+龍100%)</option>
+            <option value="紅魔" title="紅魔 (火150%+龍50%)">紅魔 (火150%+龍50%)</option>
+            <option value="灼零" title="灼零 (火125%+氷125%)">灼零 (火125%+氷125%)</option>
+            <option value="皇鳴" title="皇鳴 (雷150%+龍50%)">皇鳴 (雷150%+龍50%)</option>
           </select>
         </div>
         <div class="form-group">
@@ -97,12 +99,14 @@
         </div>
       </div>
 
+      <div id="selected-weapon-info" class="selected-info" style="margin-bottom: 4px;">カスタム入力中</div>
+      <div id="weapon-detail-card" class="weapon-detail-card" style="display: flex; flex-wrap: wrap; gap: 4px; margin-bottom: 6px;"></div>
+
       <button type="button" id="weapon-custom-btn" class="weapon-list-item custom-btn active" data-entry-id="custom">
         直接入力（カスタム）
       </button>
 
       <div id="weapon-list" class="weapon-list-grid"></div>
-      <div id="selected-weapon-info" class="selected-info">カスタム入力中</div>
     </section>
 
     <!-- 中央カラム：武器性能・スキル・補正 -->
@@ -149,6 +153,7 @@
           <div><span title="100%超過分（閃転変換前）を含む合計会心率">合計会心率</span><strong id="stat-total-affinity">-</strong></div>
           <div><span>会心ダメージ倍率</span><strong id="stat-crit-multiplier">-</strong></div>
         </div>
+        <div id="effective-element-badges" style="display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 6px; min-height: 24px; font-size: 11px;"></div>
       </div>
 
       <div class="card">
@@ -160,7 +165,7 @@
           <button type="button" class="skill-tab" id="tab-sigil" role="tab" aria-selected="false" aria-controls="panel-sigil" data-skill-tab="panel-sigil">シジル・剣晶</button>
           <button type="button" class="skill-tab" id="tab-weapon-gimmick" role="tab" aria-selected="false" aria-controls="panel-weapon-gimmick" data-skill-tab="panel-weapon-gimmick" hidden>武器固有</button>
         </div>
-        <div class="skill-panel" id="panel-skills" role="tabpanel" aria-labelledby="tab-skills" style="display: flex; flex-direction: column; gap: 8px; width: 100%;">
+        <div class="skill-panel" id="panel-skills" role="tabpanel" aria-labelledby="tab-skills" style="flex-direction: column; gap: 8px; width: 100%;">
           <div class="form-grid-3" style="grid-template-columns: repeat(3, minmax(0, 1fr));">
             <div class="form-group">
               <label for="skill-gougeki">剛撃</label>
@@ -257,10 +262,9 @@
               <label for="skill-moshin">猛進</label>
               <select id="skill-moshin" title="猛進スキルによる攻撃力上昇" style="width: 100%; min-width: 0;">
                 <option value="0" title="なし (+0)">なし</option>
-                <option value="50" title="猛進 段階1 (+50)">段階1</option>
-                <option value="130" title="猛進 段階2 (+130)">段階2</option>
-                <option value="70" title="猛進【強化】段階1 (+70)">【強化】段階1</option>
-                <option value="200" title="猛進【強化】段階2 (+200)">【強化】段階2</option>
+                <option value="50" title="猛進 1段階 (+50)">1段階</option>
+                <option value="130" title="猛進 2段階 (+130)">2段階</option>
+                <option value="200" title="猛進【強化】3段階 (+200)">【強化】3段階</option>
               </select>
             </div>
             <div class="form-group" style="min-width: 0;">
@@ -356,129 +360,134 @@
             <label class="inline-check" title="龍属性攻撃強化【大】" style="white-space: nowrap;"><input type="checkbox" id="skill-element-dragon-large"> 龍属性【大】</label>
             <label class="inline-check" title="属性肉質20以上+5" style="white-space: nowrap;"><input type="checkbox" id="skill-element-weakpoint"> 属性特効</label>
           </div>
+          </div>
         <div class="skill-panel" id="panel-items" role="tabpanel" aria-labelledby="tab-items" hidden>
-          <div class="form-grid-3">
+          <div class="form-grid-3" style="grid-template-columns: repeat(3, minmax(0, 1fr)); margin-bottom: 8px;">
             <div class="form-group">
-              <label class="inline-check"><input type="checkbox" id="item-charm-claw" checked> 護符・爪 (+15)</label>
-            </div>
-            <div class="form-group">
-              <label for="item-meal-drug-raw">飯 / 鬼人薬（重複不可）</label>
-              <select id="item-meal-drug-raw">
-                <option value="0" selected>なし (+0)</option>
-                <option value="3">飯小 / 鬼人薬 (+3)</option>
-                <option value="5">飯大 / 鬼人薬G (+5)</option>
-                <option value="10">SR飯中 (+10)</option>
-                <option value="15">SR飯大 (+15)</option>
+              <label for="item-meal-drug-raw" title="重複不可">飯 / 鬼人薬</label>
+              <select id="item-meal-drug-raw" style="width: 100%; min-width: 0;">
+                <option value="0" selected title="なし (+0)">なし</option>
+                <option value="3" title="飯小 / 鬼人薬 (+3)">飯小 / 鬼人薬</option>
+                <option value="5" title="飯大 / 鬼人薬G (+5)">飯大 / 鬼人薬G</option>
+                <option value="10" title="SR飯中 (+10)">SR飯中</option>
+                <option value="15" title="SR飯大 (+15)">SR飯大</option>
               </select>
             </div>
             <div class="form-group">
-              <label for="item-seed-pill">種・丸薬（排他）</label>
-              <select id="item-seed-pill">
-                <option value="0" selected>なし (+0)</option>
-                <option value="10">怪力の種 (+10)</option>
-                <option value="25">怪力の丸薬 (+25)</option>
+              <label for="item-seed-pill" title="排他">種 / 丸薬</label>
+              <select id="item-seed-pill" style="width: 100%; min-width: 0;">
+                <option value="0" selected title="なし (+0)">なし</option>
+                <option value="10" title="怪力の種 (+10)">怪力の種</option>
+                <option value="25" title="怪力の丸薬 (+25)">怪力の丸薬</option>
               </select>
             </div>
             <div class="form-group">
-              <label for="hh-attack-up">狩猟笛 攻撃力UP旋律</label>
-              <select id="hh-attack-up">
-                <option value="none" selected>なし (1.00)</option>
-                <option value="small">攻撃力UP【小】 (1.10)</option>
-                <option value="large">攻撃力UP【大】 (1.15)</option>
-                <option value="stacked">攻撃力UP【大】重ねがけ (1.20)</option>
+              <label for="hh-attack-up" title="狩猟笛 攻撃力UP旋律">攻撃力UP旋律</label>
+              <select id="hh-attack-up" style="width: 100%; min-width: 0;">
+                <option value="none" selected title="なし (1.00)">なし</option>
+                <option value="small" title="攻撃力UP【小】 (1.10)">攻撃力UP【小】</option>
+                <option value="large" title="攻撃力UP【大】 (1.15)">攻撃力UP【大】</option>
+                <option value="stacked" title="攻撃力UP【大】重ねがけ (1.20)">攻撃力UP【大】重ねがけ</option>
               </select>
             </div>
             <div class="form-group">
-              <label class="inline-check"><input type="checkbox" id="hh-element-up"> 属性攻撃強化旋律 (属性値1.1倍)</label>
+              <label for="item-buki-jutsu" title="狩人珠スキル：武器術（常時・素の武器倍率に乗算）">狩人珠：武器術</label>
+              <select id="item-buki-jutsu" style="width: 100%; min-width: 0;">
+                <option value="1.0" selected title="なし (1.0倍)">なし</option>
+                <option value="1.01" title="武器術【小】（常時・素の武器倍率1.01倍）">武器術【小】</option>
+                <option value="1.025" title="武器術【中】（常時・素の武器倍率1.025倍）">武器術【中】</option>
+                <option value="1.05" title="武器術【大】（常時・素の武器倍率1.05倍）">武器術【大】</option>
+              </select>
             </div>
           </div>
-          <div class="check-row">
-            <label class="inline-check"><input type="checkbox" id="skill-abareuchi"> 狩人珠：暴れ撃ち (倍率1.1倍)</label>
-            <label class="inline-check"><input type="checkbox" id="item-element-potion"> 属性強化薬【全】 (属性1.1倍)</label>
-            <label class="inline-check"><input type="checkbox" id="item-attack-medicine"> 攻撃の薬 (+100)</label>
+          <div class="check-row-3col" style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; width: 100%;">
+            <label class="inline-check" title="力の護符・力の爪 (+15)" style="white-space: nowrap;"><input type="checkbox" id="item-charm-claw" checked> 護符・爪</label>
+            <label class="inline-check" title="狩猟笛 属性攻撃強化旋律 (属性値1.1倍)" style="white-space: nowrap;"><input type="checkbox" id="hh-element-up"> 属性攻撃強化旋律</label>
+            <label class="inline-check" title="狩人珠スキル：暴れ撃ち (武器倍率1.1倍)" style="white-space: nowrap;"><input type="checkbox" id="skill-abareuchi"> 狩人珠：暴れ撃ち</label>
+            <label class="inline-check" title="属性強化薬【全】 (属性値1.1倍)" style="white-space: nowrap;"><input type="checkbox" id="item-element-potion"> 属性強化薬【全】</label>
+            <label class="inline-check" title="攻撃の薬 (+100 / 大討伐等専用)" style="white-space: nowrap;"><input type="checkbox" id="item-attack-medicine"> 攻撃の薬</label>
           </div>
         </div>
         <div class="skill-panel" id="panel-extreme" role="tabpanel" aria-labelledby="tab-extreme" hidden>
-          <div class="form-grid-3">
+          <div class="form-grid-3" style="grid-template-columns: repeat(3, minmax(0, 1fr));">
             <div class="form-group">
-              <label for="skill-gsr-attack">GSR攻撃力ボーナス</label>
-              <input type="number" id="skill-gsr-attack" value="100" min="0" max="100" step="1">
+              <label for="skill-gsr-attack">GSR攻撃力</label>
+              <input type="number" id="skill-gsr-attack" value="100" min="0" max="100" step="1" style="width: 100%; min-width: 0;" title="GSR攻撃力ボーナス">
             </div>
             <div class="form-group">
-              <label for="skill-hiden-aff">秘伝書会心率アップ (%)</label>
-              <input type="number" id="skill-hiden-aff" value="26" min="0" max="26" step="1">
+              <label for="skill-hiden-aff">秘伝書会心率(%)</label>
+              <input type="number" id="skill-hiden-aff" value="26" min="0" max="26" step="1" style="width: 100%; min-width: 0;" title="秘伝書会心率アップ (%)">
             </div>
             <div class="form-group">
               <label for="skill-mm-cap">MM上限解放</label>
-              <select id="skill-mm-cap">
-                <option value="8000" selected>MMカンスト (上限8000)</option>
-                <option value="800">初期状態 (上限800)</option>
-                <option value="unlimited">無制限</option>
+              <select id="skill-mm-cap" style="width: 100%; min-width: 0;" title="MM上限解放">
+                <option value="8000" selected title="MMカンスト (上限8000)">MMカンスト</option>
+                <option value="800" title="初期状態 (上限800)">初期状態</option>
+                <option value="unlimited" title="無制限">無制限</option>
               </select>
             </div>
             <div class="form-group">
-              <label for="skill-kyokusei">極征クエスト補正【極】攻撃力+ (0〜65)</label>
-              <div class="input-with-btn">
-                <input type="number" id="skill-kyokusei" value="0" min="0" max="65" step="1">
+              <label for="skill-kyokusei" title="極征クエスト【極】の武器倍率ボーナス（+0〜65）">極征クエスト【極】</label>
+              <div class="input-with-btn" style="display: flex; gap: 4px;">
+                <input type="number" id="skill-kyokusei" value="0" min="0" max="65" step="1" style="flex: 1; min-width: 0;">
                 <button type="button" id="btn-kyokusei-max">MAX</button>
               </div>
             </div>
             <div class="form-group">
               <label for="skill-g-rank-armor">G級防具ボーナス</label>
-              <select id="skill-g-rank-armor">
-                <option value="0" selected>なし</option>
-                <option value="30">3部位 (+30)</option>
-                <option value="60">5部位 (+60)</option>
+              <select id="skill-g-rank-armor" style="width: 100%; min-width: 0;" title="G級防具ボーナス">
+                <option value="0" selected title="なし">なし</option>
+                <option value="30" title="G級防具・G級狩護防具などを3部位以上装備時：武器倍率+30">3部位以上</option>
               </select>
             </div>
             <div class="form-group">
               <label for="skill-origin-armor">始種防具ボーナス</label>
-              <select id="skill-origin-armor">
-                <option value="0" selected>なし</option>
-                <option value="20">1部位 (+20)</option>
-                <option value="40">2部位 (+40)</option>
-                <option value="60">3部位 (+60)</option>
-                <option value="80">4部位 (+80)</option>
-                <option value="100">5部位 (+100)</option>
+              <select id="skill-origin-armor" style="width: 100%; min-width: 0;" title="始種防具ボーナス">
+                <option value="0" selected title="なし">なし</option>
+                <option value="20" title="1部位 (+20)">1部位</option>
+                <option value="40" title="2部位 (+40)">2部位</option>
+                <option value="60" title="3部位 (+60)">3部位</option>
+                <option value="80" title="4部位 (+80)">4部位</option>
+                <option value="100" title="5部位 (+100)">5部位</option>
               </select>
             </div>
-            <div class="form-group">
-              <label class="inline-check"><input type="checkbox" id="skill-hiden-kaigan"> 秘伝開眼奥義 (+150)</label>
+            <div class="form-group check-align">
+              <label class="inline-check" title="秘伝開眼奥義 (+150)"><input type="checkbox" id="skill-hiden-kaigan"> 秘伝開眼奥義</label>
             </div>
           </div>
         </div>
         <div class="skill-panel" id="panel-sigil" role="tabpanel" aria-labelledby="tab-sigil" hidden>
-          <div class="form-grid-3">
+          <div class="form-grid-3" style="grid-template-columns: repeat(3, minmax(0, 1fr));">
             <div class="form-group">
               <label for="sigil-raw">シジル倍率</label>
-              <input type="number" id="sigil-raw" value="0">
+              <input type="number" id="sigil-raw" value="0" style="width: 100%; min-width: 0;">
             </div>
             <div class="form-group">
               <label for="sigil-aff">シジル会心(%)</label>
-              <input type="number" id="sigil-aff" value="0">
+              <input type="number" id="sigil-aff" value="0" style="width: 100%; min-width: 0;">
             </div>
             <div class="form-group">
               <label for="sigil-ele">シジル属性</label>
-              <input type="number" id="sigil-ele" value="0">
+              <input type="number" id="sigil-ele" value="0" style="width: 100%; min-width: 0;">
             </div>
             <div class="form-group">
-              <label for="sigil-status">シジル状態異常（表示値）</label>
-              <input type="number" id="sigil-status" value="0" min="0" step="1">
+              <label for="sigil-status">シジル状態異常</label>
+              <input type="number" id="sigil-status" value="0" min="0" step="1" style="width: 100%; min-width: 0;" title="シジル状態異常（表示値）">
             </div>
             <div class="form-group">
               <label for="sigil-special-multiplier">種族・汎用特効倍率</label>
-              <input type="number" id="sigil-special-multiplier" value="1.00" min="1" max="1.30" step="0.01">
+              <input type="number" id="sigil-special-multiplier" value="1.00" min="1" max="1.30" step="0.01" style="width: 100%; min-width: 0;">
             </div>
             <div class="form-group">
-              <label for="sigil-crit-bonus">シジル会心ダメージ補正</label>
-              <input type="number" id="sigil-crit-bonus" value="0" min="0" max="0.25" step="0.01">
+              <label for="sigil-crit-bonus">シジル会心ダメ補正</label>
+              <input type="number" id="sigil-crit-bonus" value="0" min="0" max="0.25" step="0.01" style="width: 100%; min-width: 0;" title="シジル会心ダメージ補正">
             </div>
             <div class="form-group">
-              <label class="inline-check"><input type="checkbox" id="skill-non-elemental"> 無属性強化 (1.1倍 / 片手剣・弓限定)</label>
+              <label class="inline-check" title="無属性強化 (1.1倍 / 片手剣・弓限定)"><input type="checkbox" id="skill-non-elemental"> 無属性強化</label>
             </div>
             <div class="form-group">
-              <label for="skill-sword-crystal">剣晶（元属性を上書き）</label>
-              <select id="skill-sword-crystal">
+              <label for="skill-sword-crystal" title="剣晶（元属性を上書き）">剣晶</label>
+              <select id="skill-sword-crystal" style="width: 100%; min-width: 0;">
                 <option value="none">なし</option>
                 <option value="fire-1">火炎剣+1 (火300)</option>
                 <option value="fire-2">火炎剣+2 (火600)</option>
