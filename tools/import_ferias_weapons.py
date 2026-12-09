@@ -179,11 +179,43 @@ def parse_stats(fragment, weapon_type, source_page, source_id, name, level, deta
     else:
         record["slots"] = 0
 
-    # Extract category
-    for cat_name in ["遷悠", "烈種", "始種", "辿異", "G級", "進化", "天廊", "剛種", "覇種", "天嵐"]:
-        if cat_name in full_row_text or cat_name in name:
-            record["category"] = cat_name
+    # Extract origin (source/series classification from cell[1] or full row text, e.g. 天廊, 祭典, パッケ, イベント, etc.)
+    origin_val = ""
+    known_origins = ["天廊", "祭典", "パッケ", "イベント", "極限", "猟団", "公認", "GP", "カプくじ", "特典", "ガチャ", "フロンティア", "アニバーサリー"]
+    cell1_text = clean_text(all_cells[1]) if all_cells and len(all_cells) > 1 else full_row_text
+    for o_name in known_origins:
+        if o_name in cell1_text:
+            origin_val = o_name
             break
+    if origin_val:
+        record["origin"] = origin_val
+    else:
+        record["origin"] = ""
+
+    # Extract category strictly from the "種類" cell or known category names in the row
+    category_val = ""
+    known_categories = ["辿異", "G級", "G技", "始種", "烈種", "覇種", "遷悠", "進化", "天廊", "剛種", "天嵐"]
+    found_cats = []
+    for cell in reversed(all_cells or []):
+        ct = clean_text(cell)
+        for cat in known_categories:
+            if ct == cat or f"種類:{cat}" in ct or f"種類：{cat}" in ct:
+                found_cats.append(cat)
+    if not found_cats:
+        for cell in reversed(all_cells or []):
+            ct = clean_text(cell)
+            for cat in known_categories:
+                if cat in ct and len(ct) <= len(cat) + 4:
+                    found_cats.append(cat)
+    if found_cats:
+        category_val = found_cats[0]
+    else:
+        for cat in known_categories:
+            if cat in full_row_text or cat in name:
+                category_val = cat
+                break
+    if category_val:
+        record["category"] = category_val
 
     # Extract desc (pure weapon description only)
     desc_text = ""
@@ -312,6 +344,10 @@ def merge_and_write_records(path, new_records):
             # ONLY add desc if existing doesn't have it and rec has it, preserving all other fields (raw, affinity, ele, status, sharpness, levels, rare, slots, category, tree, etc.)
             if not ex.get("desc") and rec.get("desc"):
                 ex["desc"] = rec["desc"]
+            if rec.get("category"):
+                ex["category"] = rec["category"]
+            if "origin" in rec:
+                ex["origin"] = rec["origin"]
             merged.append(ex)
         else:
             merged.append(rec)

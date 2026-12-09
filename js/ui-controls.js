@@ -602,7 +602,7 @@ function applyWeaponLevelData(w) {
       const slotNum = Number(w.slots ?? w.slot);
       const safeCount = Number.isFinite(slotNum) ? Math.max(0, Math.min(3, slotNum)) : 3;
 
-      if (category.includes('辿異')) {
+      if (category.includes('辿異') || category.includes('遷悠')) {
         const makeFusionIcon = (colorStyle) => `<span style="position:relative;display:inline-flex;align-items:center;justify-content:center;width:12px;height:12px;margin:0 0.5px;${colorStyle}"><span style="font-size:12px;line-height:1;">〇</span><span style="position:absolute;font-size:7px;line-height:1;top:50%;left:50%;transform:translate(-50%,-50%);">◇</span></span>`;
         const emptyIcon = '<span style="display:inline-block;width:11px;text-align:center;">－</span>';
         const isZenniEvo = category.includes('辿異');
