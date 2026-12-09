@@ -438,24 +438,7 @@ function populateWeaponList() {
   });
 }
 
-function applyWeaponLevelData(w) {
-  document.getElementById('weapon-raw').value = w.raw ?? 500;
-  document.getElementById('weapon-affinity').value = w.affinity ?? 0;
-  document.getElementById('weapon-ele').value = w.ele ?? 0;
 
-  const infoEl = document.getElementById('selected-weapon-info');
-  if (infoEl) {
-    const level = getWeaponLevel(w);
-    const lvText = level > 0 ? ` (Lv.${level})` : '';
-    infoEl.textContent = `選択中: ${getWeaponBaseName(w.name)}${lvText}`;
-  }
-
-  if (w.gauge) {
-    renderSharpnessGauges({ reach: w.reach || "中", normal: w.gauge.normal, plus1: w.gauge.plus1 });
-  } else {
-    renderSharpnessGauges(DEFAULT_GAUGE_DATA);
-  }
-}
 
 function selectWeapon(w) {
   currentSelectedWeapon = w;
@@ -495,60 +478,6 @@ function selectWeapon(w) {
     btn.classList.toggle('active', btn.dataset.entryId === w._id);
   });
   calculate();
-}
-
-function selectCustomWeapon(shouldCalculate = true) {
-  currentSelectedWeapon = null;
-  selectedWeaponEntryId = null;
-  const lvGroup = document.getElementById('weapon-level-group');
-  if (lvGroup) lvGroup.style.display = "none";
-
-  const infoEl = document.getElementById('selected-weapon-info');
-  if (infoEl) infoEl.textContent = "カスタム入力中";
-  renderSharpnessGauges(DEFAULT_GAUGE_DATA);
-  document.querySelectorAll('.weapon-list-item').forEach(btn => {
-    btn.classList.toggle('active', btn.dataset.entryId === 'custom');
-  });
-  if (shouldCalculate) calculate();
-}
-
-function renderSharpnessGauges(gaugeData) {
-  currentGauge = gaugeData;
-  const reachEl = document.getElementById('weapon-reach');
-  if (reachEl) reachEl.textContent = `リーチ：${gaugeData.reach || "中"}`;
-  drawSingleBar('gauge-normal', gaugeData.normal);
-  drawSingleBar('gauge-plus1', gaugeData.plus1);
-  applyBestSharpnessFromGauge();
-}
-
-function drawSingleBar(elementId, segments) {
-  const bar = document.getElementById(elementId);
-  if (!bar) return;
-  bar.innerHTML = "";
-  if (!segments) return;
-  SHARPNESS_KEYS_LIST.forEach(color => {
-    const val = segments[color] || 0;
-    if (val > 0) {
-      const seg = document.createElement('div');
-      seg.className = `gauge-seg seg-${color}`;
-      seg.style.width = `${val}%`;
-      bar.appendChild(seg);
-    }
-  });
-}
-
-function applyBestSharpnessFromGauge() {
-  const sharpEl = document.getElementById('weapon-sharpness');
-  if (!sharpEl || !currentGauge) return;
-
-  const targetSegments = currentGauge.normal;
-  if (!targetSegments) return;
-
-  let bestColor = "white";
-  SHARPNESS_KEYS_LIST.forEach(color => {
-    if ((targetSegments[color] || 0) > 0) bestColor = color;
-  });
-  sharpEl.value = SHARPNESS_MULT_MAP[bestColor];
 }
 
 function updateWeaponTypeUI() {
@@ -665,6 +594,14 @@ function updateAvailableStyles(weaponData, selectedMode) {
 function attachEvents() {
   updateExclusiveSkillControls();
   document.getElementById('skill-futai')?.addEventListener('change', updateExclusiveSkillControls);
+  document.getElementById('skill-origin-armor')?.addEventListener('change', () => {
+    if (currentSelectedWeapon) {
+      applyWeaponLevelData(currentSelectedWeapon);
+    } else {
+      renderSharpnessGauges(DEFAULT_GAUGE_DATA);
+    }
+    calculate();
+  });
 
   document.querySelectorAll('[data-skill-tab]').forEach(button => {
     button.addEventListener('click', () => {
@@ -847,6 +784,49 @@ function updateDamageStats(weaponState) {
       hyokaiText.textContent = '-';
     }
   }
+
+  const badgeContainer = document.getElementById('effective-element-badges');
+  if (badgeContainer) {
+    badgeContainer.innerHTML = '';
+    const elements = weaponState.effectiveElements || {};
+    const eleEntries = Object.entries(elements).filter(([, val]) => val > 0);
+    
+    const hasStatus = weaponState.statusType && weaponState.totalStatusDisplay > 0;
+    const stType = weaponState.statusType;
+    const stVal = weaponState.totalStatusDisplay;
+
+    if (eleEntries.length === 0 && !hasStatus) {
+      badgeContainer.innerHTML = '<span style="color: #888;">属性・状態異常なし</span>';
+    } else {
+      const icons = { '火': '🔥', '水': '💧', '雷': '⚡', '氷': '❄️', '龍': '🐉' };
+      const classes = { '火': 'attr-fire', '水': 'attr-water', '雷': 'attr-thunder', '氷': 'attr-ice', '龍': 'attr-dragon' };
+      
+      eleEntries.forEach(([el, val]) => {
+        const icon = icons[el] || '💠';
+        const cls = classes[el] || 'attr-default';
+        const span = document.createElement('span');
+        span.className = `attr-badge ${cls}`;
+        span.style.cssText = 'display: inline-flex; align-items: center; padding: 2px 6px; border-radius: 4px; font-size: 11px; background: #161b22; border: 1px solid #30363d; color: #e6edf3;';
+        span.textContent = `${icon} ${el}: ${val.toLocaleString('ja-JP')}`;
+        badgeContainer.appendChild(span);
+      });
+
+      if (hasStatus && ['毒', '麻痺', '睡眠', '爆破'].includes(stType) && stVal > 0) {
+        let sIcon = '🧪';
+        let sCls = 'attr-default';
+        if (stType === '毒') { sIcon = '☠️'; sCls = 'attr-poison'; }
+        else if (stType === '麻痺') { sIcon = '⚡'; sCls = 'attr-para'; }
+        else if (stType === '睡眠') { sIcon = '💤'; sCls = 'attr-sleep'; }
+        else if (stType === '爆破') { sIcon = '💥'; sCls = 'attr-blast'; }
+
+        const span = document.createElement('span');
+        span.className = `attr-badge ${sCls}`;
+        span.style.cssText = 'display: inline-flex; align-items: center; padding: 2px 6px; border-radius: 4px; font-size: 11px; background: #161b22; border: 1px solid #30363d; color: #e6edf3;';
+        span.textContent = `${sIcon} ${stType}: ${stVal.toLocaleString('ja-JP')}`;
+        badgeContainer.appendChild(span);
+      }
+    }
+  }
 }
 
 function renderMatrixTable(weaponState) {
@@ -948,6 +928,127 @@ function renderMatrixTable(weaponState) {
 
   phaseGroups.forEach(group => {
     bodyHtml += `<tr class="phase-group-row"><th class="phase-cell" colspan="${tableColumnCount}">▼ ${escapeHtml(group.phase)}</th></tr>`;
+
+    // 事前計算：このフェーズ内の各モーション列ごとの最大ダメージ値（maxVal）を算出
+    const maxDamageByMotion = {};
+    dynamicMotions.forEach((m, mIndex) => {
+      let maxD = 0;
+      group.rows.forEach(row => {
+        const { hitEle, elementSkillMultiplier } = getEffectiveElementParams(
+          row, elementType, hasFutai, elementWeakpointActive
+        );
+        const defenseInput = document.getElementById('defense-rate')?.value;
+        const enteredDefense = defenseInput === undefined || defenseInput.trim() === ''
+          ? Number(row.def)
+          : Number(defenseInput);
+        const defRate = Number.isFinite(enteredDefense) ? enteredDefense : 1.0;
+
+        const hits = m.hits || [{ type: m.type || 'cut', mv: m.mv || 15, sigilMv: m.sigilMv, eleMod: m.eleMod ?? 1.0 }];
+        let sumNorm = 0;
+        let sumCrit = 0;
+        let sumEle = 0;
+        let sumFixed = 0;
+        let supportedHitCount = 0;
+
+        hits.forEach(h => {
+          if (h.mv === null || h.unsupported) {
+            const fixedDamage = getFixedDamageForHit(
+              weaponType, m, h, fixedHitDamage, fixedHitMultiplier,
+              gunnerPhysicalMultiplier, rapidShotMultiplier
+            );
+            if (fixedDamage > 0) {
+              const fixed = fixedDamage * sigilSpecialMultiplier;
+              sumNorm += fixed;
+              sumCrit += fixed;
+              sumFixed += fixed;
+              supportedHitCount++;
+            }
+            return;
+          }
+          const sigilMv = h.sigilMv ?? h.sigilBonus;
+          const mv = (useMotionSigil && sigilMv) ? sigilMv : h.mv;
+          const attackType = getEffectiveAttackType(weaponType, modeId, h, lanceHitZoneMode);
+          const physicalHitzoneType = attackType !== 'ignore' && adaptabilityActive
+            ? 'best'
+            : (weaponType === 'tonfa' && attackType !== 'ignore' ? 'impact' : attackType);
+          let targetZone = physicalHitzoneType === 'best'
+            ? Math.max(
+              getAttackHitzone(row, 'cut'),
+              getAttackHitzone(row, 'impact'),
+              getAttackHitzone(row, 'shot')
+            )
+            : getAttackHitzone(row, physicalHitzoneType);
+          const painBonus = weakpointSkillActive && targetZone >= 35 ? 5 : 0;
+          const hitZone = Math.min(100, targetZone
+            + (attackType === 'ignore' ? 0 : weakpointBonus + painBonus + magneticSoftening));
+          const sharpMod = attackType === 'shot'
+            ? 1
+            : (['白', 'white'].includes(h.sharpness) ? 1.50 : sharpness);
+          const wepMod = (attackType === 'cut' && weaponType === 'sns') ? 1.25 : 1.0;
+          let motionPhysicalMultiplier = physicalMultiplier;
+          let motionElementMultiplier = weaponElementMultiplier;
+
+          if (weaponType === 'gs') motionPhysicalMultiplier *= gsCenterMultiplier;
+          if (weaponType === 'ms') motionPhysicalMultiplier *= magneticMultiplier;
+          if (weaponType === 'lance') {
+            if (m.name.includes('フィニッシュ')) motionPhysicalMultiplier *= lanceFinisherMultiplier;
+            if (['heaven', 'extreme'].includes(styleKey)) {
+              motionPhysicalMultiplier *= lanceStyleMultiplier;
+            }
+          }
+          if (attackType === 'shot') {
+            const ammoCategory = getRangedAttackCategory(m.name);
+            const ammoMultiplier = ammoCategory === gunnerAmmoBoost
+              ? (GUNNER_AMMO_MULTIPLIERS[ammoCategory] || 1)
+              : 1;
+            motionPhysicalMultiplier *= gunnerDistanceMultiplier * ammoMultiplier;
+            if (weaponType === 'lbg') motionPhysicalMultiplier *= rapidShotMultiplier * gunnerPhysicalMultiplier;
+            if (weaponType === 'hbg') motionPhysicalMultiplier *= gunnerPhysicalMultiplier;
+            if (weaponType === 'bow') {
+              motionPhysicalMultiplier *= bowPhysicalMultiplier;
+              motionElementMultiplier *= bowElementMultiplier;
+            }
+          }
+          const physN = totalRaw * (mv / 100) * sharpMod * wepMod * (hitZone / 100)
+            * motionPhysicalMultiplier;
+          const physNWithPursuit = physN * (1 + swordArtMultiplier);
+          const physC = physNWithPursuit * (m.critEligible === false || h.critEligible === false ? 1 : critMult);
+          const eleD = (attackType === 'impact' || attackType === 'ignore')
+            ? 0
+            : (totalEleDisplay / 10) * (h.eleMod ?? m.eleMod ?? 1.0)
+              * (hitEle / 100) * motionElementMultiplier * elementSkillMultiplier;
+
+          const physicalNorm = physNWithPursuit * sigilSpecialMultiplier;
+          const physicalCrit = physC * sigilSpecialMultiplier;
+          sumNorm += physicalNorm;
+          sumCrit += physicalCrit;
+          sumEle += eleD * sigilSpecialMultiplier;
+          supportedHitCount++;
+        });
+
+        if (henkaDamage > 0 && supportedHitCount > 0) {
+          const statusDamage = henkaDamage * sigilSpecialMultiplier;
+          sumNorm += statusDamage;
+          sumCrit += statusDamage;
+        }
+
+        const calcFinal = (p, e) => {
+          if (eleMode === 'phys') return Math.max(1, floorWithPrecision(p * defRate));
+          if (eleMode === 'ele') return floorWithPrecision(e * defRate);
+          return Math.max(1, floorWithPrecision((p + e) * defRate));
+        };
+
+        const valNorm = calcFinal(sumNorm, sumEle);
+        const valCrit = calcFinal(sumCrit, sumEle);
+        const valExp = Math.round((valNorm * (100 - effectiveAff) + valCrit * effectiveAff) / 100);
+        const displayVal = critMode === 'normal' ? valNorm : (critMode === 'crit' ? valCrit : valExp);
+        if (supportedHitCount > 0 && displayVal > maxD) {
+          maxD = displayVal;
+        }
+      });
+      maxDamageByMotion[mIndex] = maxD;
+    });
+
     group.rows.forEach(row => {
     const { hitEle, elementSkillMultiplier } = getEffectiveElementParams(
       row, elementType, hasFutai, elementWeakpointActive
@@ -974,16 +1075,20 @@ function renderMatrixTable(weaponState) {
         elementWeakpointActive,
         magneticSoftening
       });
+      const isWeakpoint = column.kind === 'physical'
+        ? effectiveValue >= 35
+        : effectiveValue >= 20;
+      const highlightStyle = isWeakpoint ? ' style="color: #ff5c5c; font-weight: 700;"' : '';
       const title = adjustment > 0
         ? ` title="元肉質: ${rawValue} / 補正後: ${effectiveValue} (+${adjustment})"`
         : '';
       const adjustmentAttributes = adjustment > 0
         ? ` data-base-hitzone="${rawValue}" aria-label="肉質 ${rawValue} から ${effectiveValue} に補正"`
         : '';
-      bodyHtml += `<td class="hitzone-cell${adjustment > 0 ? ' is-adjusted' : ''}"${title}${adjustmentAttributes}>${effectiveValue}</td>`;
+      bodyHtml += `<td class="hitzone-cell${adjustment > 0 ? ' is-adjusted' : ''}"${highlightStyle}${title}${adjustmentAttributes}>${effectiveValue}</td>`;
     });
 
-    dynamicMotions.forEach(m => {
+    dynamicMotions.forEach((m, mIndex) => {
       const hits = m.hits || [{ type: m.type || 'cut', mv: m.mv || 15, sigilMv: m.sigilMv, eleMod: m.eleMod ?? 1.0 }];
       let sumNorm = 0;
       let sumCrit = 0;
@@ -1095,9 +1200,12 @@ function renderMatrixTable(weaponState) {
       }
 
       const displayVal = critMode === 'normal' ? valNorm : (critMode === 'crit' ? valCrit : valExp);
+      const isMaxDamage = supportedHitCount > 0 && maxDamageByMotion[mIndex] > 0 && displayVal === maxDamageByMotion[mIndex];
+      const damageHighlightStyle = isMaxDamage ? ' style="color: #ff5c5c; font-weight: 700;"' : '';
+
       let cellValue = supportedHitCount === 0 && hasUnsupportedHit
         ? '—'
-        : `${displayVal}${hasUnsupportedHit ? '†' : ''}`;
+        : `<span${damageHighlightStyle}>${displayVal}${hasUnsupportedHit ? '†' : ''}</span>`;
       if (eleMode === 'total-detail' && supportedHitCount > 0) {
         const physicalForDisplay = critMode === 'normal'
           ? sumPhysicalNorm
@@ -1112,7 +1220,8 @@ function renderMatrixTable(weaponState) {
         const breakdownTitle = sumFixed > 0
           ? '物理 + 属性 + 固定ダメージ（砲撃・変撃など）'
           : '物理 + 属性';
-        cellValue = `${displayVal}${hasUnsupportedHit ? '†' : ''} <span class="damage-breakdown" title="${breakdownTitle}">(${breakdown.join('+')})</span>`;
+        const breakdownStyle = isMaxDamage ? ' style="color: #ff5c5c; font-weight: 700;"' : '';
+        cellValue = `<span${damageHighlightStyle}>${displayVal}${hasUnsupportedHit ? '†' : ''}</span> <span class="damage-breakdown"${breakdownStyle} title="${breakdownTitle}">(${breakdown.join('+')})</span>`;
       }
       const titleText = [
         m.note,

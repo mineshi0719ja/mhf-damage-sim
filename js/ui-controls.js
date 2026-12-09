@@ -1,4 +1,4 @@
-// js/ui-controls.js - タブ切り替え、排他制御、武器検索・フィルタリング、G級/進化Lv選択、モンスター連動UI等の制御関数群 (Part 1)
+// js/ui-controls.js - タブ切り替え、排他制御、武器検索・フィルタリング、G級/進化Lv選択、モンスター連動UI等の制御関数群
 
 function populateSharpnessSelect() {
   const select = document.getElementById('weapon-sharpness');
@@ -147,6 +147,7 @@ async function loadWeaponsForType(type) {
     weaponsCache[type] = [];
     return [];
   }
+}
 
 function formatAttributeBadges(w) {
   const badges = [];
@@ -164,7 +165,7 @@ function formatAttributeBadges(w) {
     else if (label === '雷') { icon = '⚡'; cls = 'attr-thunder'; }
     else if (label === '氷') { icon = '❄️'; cls = 'attr-ice'; }
     else if (label === '龍') { icon = '🐉'; cls = 'attr-dragon'; }
-    else if (['炎', '雷極', '光', '天翔', '熾凍', '黒焔', '奏', '闇', '風', '響', '紅魔'].includes(label)) {
+    else if (['炎', '雷極', '光', '天翔', '熾凍', '黒焔', '奏', '闇', '風', '響', '紅魔', '灼零', '皇鳴'].includes(label)) {
       icon = '✨';
       cls = 'attr-dual';
     }
@@ -188,9 +189,6 @@ function formatAttributeBadges(w) {
 
   return badges.join('');
 }
-
-}
-
 
 function getWeaponBaseName(name) {
   return (name || '').replace(/\s*Lv\.?\s*\d+$/i, '').trim();
@@ -347,24 +345,12 @@ function populateWeaponList() {
     const subText = `倍率:${w.raw} / 会心:${w.affinity || 0}%`;
     btn.innerHTML = `<span class="w-name">${escapeHtml(w.displayName || w.name)}</span><span class="w-meta"><span class="w-stats">${escapeHtml(subText)}</span>${badgeHtml}</span>`;
     btn.addEventListener('click', () => selectWeapon(w));
+    container.appendChild(btn);
+  });
 
-function applyWeaponLevelData(w) {
-  document.getElementById('weapon-raw').value = w.raw ?? 500;
-  document.getElementById('weapon-affinity').value = w.affinity ?? 0;
-  document.getElementById('weapon-ele').value = w.ele ?? 0;
-
-  const infoEl = document.getElementById('selected-weapon-info');
-  if (infoEl) {
-    const level = getWeaponLevel(w);
-    const lvText = level > 0 ? ` (Lv.${level})` : '';
-    infoEl.textContent = `選択中: ${getWeaponBaseName(w.name)}${lvText}`;
-  }
-
-  if (w.gauge) {
-    renderSharpnessGauges({ reach: w.reach || "中", normal: w.gauge.normal, plus1: w.gauge.plus1 });
-  } else {
-    renderSharpnessGauges(DEFAULT_GAUGE_DATA);
-  }
+  requestAnimationFrame(() => {
+    container.scrollTop = 0;
+  });
 }
 
 function selectWeapon(w) {
@@ -415,57 +401,17 @@ function selectCustomWeapon(shouldCalculate = true) {
 
   const infoEl = document.getElementById('selected-weapon-info');
   if (infoEl) infoEl.textContent = "カスタム入力中";
+  const detailCard = document.getElementById('weapon-detail-card');
+  if (detailCard) {
+    detailCard.innerHTML = '';
+    detailCard.style.display = 'none';
+  }
   renderSharpnessGauges(DEFAULT_GAUGE_DATA);
   document.querySelectorAll('.weapon-list-item').forEach(btn => {
     btn.classList.toggle('active', btn.dataset.entryId === 'custom');
   });
   if (shouldCalculate) calculate();
 }
-
-function renderSharpnessGauges(gaugeData) {
-  currentGauge = gaugeData;
-  const reachEl = document.getElementById('weapon-reach');
-  if (reachEl) reachEl.textContent = `リーチ：${gaugeData.reach || "中"}`;
-  drawSingleBar('gauge-normal', gaugeData.normal);
-  drawSingleBar('gauge-plus1', gaugeData.plus1);
-  applyBestSharpnessFromGauge();
-}
-
-function drawSingleBar(elementId, segments) {
-  const bar = document.getElementById(elementId);
-  if (!bar) return;
-  bar.innerHTML = "";
-  if (!segments) return;
-  SHARPNESS_KEYS_LIST.forEach(color => {
-    const val = segments[color] || 0;
-    if (val > 0) {
-      const seg = document.createElement('div');
-      seg.className = `gauge-seg seg-${color}`;
-      seg.style.width = `${val}%`;
-      bar.appendChild(seg);
-    }
-  });
-}
-
-function applyBestSharpnessFromGauge() {
-  const sharpEl = document.getElementById('weapon-sharpness');
-  if (!sharpEl || !currentGauge) return;
-
-  const targetSegments = currentGauge.normal;
-  if (!targetSegments) return;
-
-  let bestColor = "white";
-  SHARPNESS_KEYS_LIST.forEach(color => {
-    if ((targetSegments[color] || 0) > 0) bestColor = color;
-  });
-  sharpEl.value = SHARPNESS_MULT_MAP[bestColor];
-}
-
-    container.appendChild(btn);
-  });
-}
-
-
 
 function updateWeaponTypeUI() {
   const type = document.getElementById('weapon-type')?.value || 'sns';
@@ -571,3 +517,281 @@ function updateAvailableStyles(weaponData, selectedMode) {
     styleSelect.value = available[0].value;
   }
 }
+
+function detectWeaponCategory(w) {
+  if (!w) return '';
+  const name = w.name || '';
+  const desc = `${w.desc || ''} ${w.description || ''} ${w.flavor || ''}`;
+  const variantsStr = JSON.stringify(w._levelVariants || w.levels || '');
+  const level = getWeaponLevel(w);
+  const rawCat = w.category || w.rank || (w.type && !['sns','ds','gs','ls','hammer','hh','lance','gl','saf','tonfa','ms','lbg','hbg','bow'].includes(w.type) ? w.type : '');
+
+  if (/【(玲瓏|燦然|絢爛|煌然)】/.test(name) || level === 100 || /Lv\.?\s*100/i.test(variantsStr)) {
+    if (/^極/.test(name) || /辿異/.test(name) || /辿異/.test(desc) || rawCat === '辿異') {
+      return '辿異進化武器';
+    }
+    return 'G級進化武器';
+  }
+  if (/[GＧ]級技巧|[GＧ]技/.test(desc) || /^[GＧ]技/.test(rawCat) || /[GＧ]級技巧/.test(rawCat)) {
+    return 'G級技巧武器';
+  }
+  if (rawCat) {
+    return rawCat.includes('武器') ? rawCat : `${rawCat}武器`;
+  }
+  if (/GR(200|400|600|800)/i.test(variantsStr) || /辿異/.test(name)) {
+    return '辿異武器';
+  }
+  if (level === 50 || /Lv\.?\s*50/i.test(variantsStr) || (w._levelVariants && w._levelVariants.length > 0)) {
+    return 'G級武器';
+  }
+  return '通常武器';
+}
+
+function isOriginOrSimilarWeapon(w) {
+  const cat = detectWeaponCategory(w);
+  return /(?:始種|烈種|覇種|天嵐)/.test(cat);
+}
+
+function getCategoryBadgeStyle(category) {
+  if (category.includes('進化')) {
+    return 'background: rgba(245, 158, 11, 0.22); color: #fbbf24; border: 1px solid rgba(245, 158, 11, 0.5); font-weight: 700;';
+  }
+  if (category.includes('辿異')) {
+    return 'background: rgba(14, 165, 233, 0.22); color: #38bdf8; border: 1px solid rgba(14, 165, 233, 0.5); font-weight: 700;';
+  }
+  if (category.includes('始種') || category.includes('烈種') || category.includes('覇種')) {
+    return 'background: rgba(239, 68, 68, 0.22); color: #f87171; border: 1px solid rgba(239, 68, 68, 0.5); font-weight: 700;';
+  }
+  if (category.includes('遷悠')) {
+    return 'background: rgba(16, 185, 129, 0.22); color: #34d399; border: 1px solid rgba(16, 185, 129, 0.5); font-weight: 700;';
+  }
+  if (category.includes('G級')) {
+    return 'background: rgba(168, 85, 247, 0.22); color: #c084fc; border: 1px solid rgba(168, 85, 247, 0.5); font-weight: 700;';
+  }
+  return 'background: rgba(148, 163, 184, 0.2); color: #e2e8f0; border: 1px solid rgba(148, 163, 184, 0.4); font-weight: 600;';
+}
+
+function applyWeaponLevelData(w) {
+  document.getElementById('weapon-raw').value = w.raw ?? 500;
+  document.getElementById('weapon-affinity').value = w.affinity ?? 0;
+  document.getElementById('weapon-ele').value = w.ele ?? 0;
+
+  const infoEl = document.getElementById('selected-weapon-info');
+  if (infoEl) {
+    const level = getWeaponLevel(w);
+    const lvText = level > 0 ? ` (Lv.${level})` : '';
+    infoEl.textContent = `選択中: ${getWeaponBaseName(w.name)}${lvText}`;
+  }
+
+  const detailCard = document.getElementById('weapon-detail-card');
+  if (detailCard) {
+    const pillStyle = 'background: rgba(255, 255, 255, 0.08); color: #e2e8f0; border: 1px solid rgba(255, 255, 255, 0.16); border-radius: 4px; padding: 1px 6px; font-size: 11px; line-height: 1.4; white-space: nowrap;';
+    const badges = [];
+    const category = detectWeaponCategory(w);
+    if (category) {
+      badges.push(`<span style="${getCategoryBadgeStyle(category)} border-radius: 4px; padding: 1px 7px; font-size: 11px; line-height: 1.4; white-space: nowrap;">${escapeHtml(category)}</span>`);
+    }
+    const rareVal = w.rare || w.rarity;
+    if (rareVal) {
+      badges.push(`<span style="${pillStyle}">レア:${escapeHtml(String(rareVal))}</span>`);
+    }
+    if (w.gsr || w.gr) {
+      badges.push(`<span style="${pillStyle}">GSR:${escapeHtml(String(w.gsr || w.gr))}</span>`);
+    }
+    if (w.slots !== undefined || w.slot !== undefined) {
+      const slotNum = Number(w.slots ?? w.slot);
+      const safeCount = Number.isFinite(slotNum) ? Math.max(0, Math.min(3, slotNum)) : 3;
+
+      if (category.includes('辿異')) {
+        const makeFusionIcon = (colorStyle) => `<span style="position:relative;display:inline-flex;align-items:center;justify-content:center;width:12px;height:12px;margin:0 0.5px;${colorStyle}"><span style="font-size:12px;line-height:1;">〇</span><span style="position:absolute;font-size:7px;line-height:1;top:50%;left:50%;transform:translate(-50%,-50%);">◇</span></span>`;
+        const emptyIcon = '<span style="display:inline-block;width:11px;text-align:center;">－</span>';
+        const isZenniEvo = category.includes('辿異');
+
+        let slotHtml = '';
+        for (let i = 0; i < 3; i++) {
+          if (i < safeCount) {
+            const color = (isZenniEvo && i === 0) ? 'color:#f87171;' : '';
+            slotHtml += makeFusionIcon(color);
+          } else {
+            slotHtml += emptyIcon;
+          }
+        }
+
+        const zenniStyle = 'display:inline-flex;align-items:center;background:rgba(14,165,233,0.15);color:#7dd3fc;border:1px solid rgba(14,165,233,0.45);border-radius:4px;padding:1px 6px;font-size:11px;line-height:1.4;white-space:nowrap;';
+        badges.push(`<span style="${zenniStyle}">スロ:${slotHtml}</span>`);
+      } else {
+        const isSigil = /(?:G級|進化)/.test(category);
+        const activeChar = isSigil ? '◇' : '◯';
+        const labelPrefix = isSigil ? 'シジル' : 'スロ';
+        const slotStr = activeChar.repeat(safeCount) + '－'.repeat(3 - safeCount);
+        badges.push(`<span style="${pillStyle}">${labelPrefix}:${escapeHtml(slotStr)}</span>`);
+      }
+    }
+
+    const level = getWeaponLevel(w);
+    if (level > 0) {
+      badges.push(`<span style="${pillStyle}">Lv:${level}</span>`);
+    }
+
+    const originArmorVal = Number(document.getElementById('skill-origin-armor')?.value || 0);
+    if (originArmorVal > 0 && isOriginOrSimilarWeapon(w)) {
+      badges.push('<span style="background: rgba(14, 165, 233, 0.22); color: #38bdf8; border: 1px solid rgba(14, 165, 233, 0.5); border-radius: 4px; padding: 1px 7px; font-size: 11px; line-height: 1.4; white-space: nowrap; font-weight: 700;">切れ味ランクUP</span>');
+    }
+
+    const mainDesc = (w.desc || w.description || w.flavor || '').trim();
+    const baseDesc = ((w._levelVariants && w._levelVariants[0] && w._levelVariants[0].desc) || '').trim();
+    let rawDesc = (baseDesc && !mainDesc.includes(baseDesc) && /辿異|≪|→|←/.test(baseDesc))
+      ? `${mainDesc} ${baseDesc}`.trim()
+      : (mainDesc || baseDesc);
+    const reachMatch = rawDesc.match(/リーチ[：:]\s*(極短|短|中|長|極長)/);
+    if (reachMatch) {
+      badges.push(`<span style="${pillStyle}">リーチ:${escapeHtml(reachMatch[1])}</span>`);
+      rawDesc = rawDesc.replace(reachMatch[0], '').trim();
+    } else if (w.reach) {
+      badges.push(`<span style="${pillStyle}">リーチ:${escapeHtml(String(w.reach))}</span>`);
+    }
+
+    let skillLine = '';
+    let flavorLine = '';
+
+    const zenniMatch = rawDesc.match(/(辿異[：:][^\s≪＜<+0-9]+(?:\+\d)?)\d*(?:GSR|GR)?/);
+    if (zenniMatch) {
+      skillLine = `≪${escapeHtml(zenniMatch[1])}≫`;
+      rawDesc = rawDesc.replace(zenniMatch[0], '').trim();
+    }
+
+    const skillSet = new Set();
+    if (skillLine) skillSet.add(skillLine);
+    const bracketMatches = [...rawDesc.matchAll(/(?:≪|&laquo;|＜)([^≫&raquo;＞]+)(?:≫|&raquo;|＞)/g)];
+    bracketMatches.forEach(m => {
+      if (!/^(?:(?:辿異|進化|始種|烈種|覇種|遷悠|[GＧ]級)武器|[GＧ]級技巧)$/.test(m[1].trim())) {
+        skillSet.add(`≪${escapeHtml(m[1].trim())}≫`);
+      }
+      rawDesc = rawDesc.replace(m[0], '').trim();
+    });
+    skillLine = [...skillSet].join(' ');
+
+    if (!skillLine && category === '辿異進化武器') {
+      skillLine = '≪辿異：スキル枠拡張+1≫';
+    }
+
+    flavorLine = escapeHtml(rawDesc)
+      .replace(/\s*(?:火|水|雷|氷|龍|炎|雷極|光|天翔|熾凍|黒焔|奏|闇|風|響|紅魔|灼零|皇鳴|毒|麻痺|睡眠|爆破)\s*\d+\s*$/, '')
+      .replace(/\s*\d*(?:GSR|GR)\s*$/, '')
+      .replace(/(?:\s*[^\s→←]+x\d+)+\s*$/g, '')
+      .replace(/\s*→\s*/g, '<br>→')
+      .replace(/^<br>/, '');
+
+    detailCard.style.cssText = 'display: flex; flex-direction: column; gap: 5px; background: rgba(15, 23, 42, 0.78); border: 1px solid rgba(148, 163, 184, 0.22); border-left: 3px solid #f59e0b; border-radius: 6px; padding: 7px 9px; margin-bottom: 6px; box-shadow: 0 2px 6px rgba(0,0,0,0.25);';
+
+    let html = '';
+    if (badges.length > 0) {
+      html += `<div style="display: flex; flex-wrap: wrap; align-items: center; gap: 4px;">${badges.join('')}</div>`;
+    }
+    if (skillLine) {
+      html += `<div style="color: #38bdf8; font-weight: 600; font-size: 11.5px; line-height: 1.35; letter-spacing: 0.02em;">${skillLine}</div>`;
+    }
+    if (flavorLine) {
+      html += `<div style="color: #cbd5e1; font-size: 11px; line-height: 1.4;">${flavorLine}</div>`;
+    }
+
+    const treeData = w.tree || w._levelVariants?.[0]?.tree || currentSelectedWeapon?.tree;
+    if (Array.isArray(treeData) && treeData.length > 0) {
+      const sources = treeData.filter(item => item.endsWith('←'));
+      const destinations = treeData.filter(item => item.startsWith('→'));
+      if (sources.length > 0 || destinations.length > 0) {
+        html += `<div style="border-top: 1px solid rgba(148, 163, 184, 0.16); padding-top: 4px; margin-top: 2px; display: flex; flex-direction: column; gap: 1px;">`;
+        sources.forEach(src => {
+          html += `<div style="color: #94a3b8; font-size: 10.5px; line-height: 1.3;">${escapeHtml(src)}</div>`;
+        });
+        destinations.forEach(dst => {
+          html += `<div style="color: #6ee7b7; font-size: 10.5px; line-height: 1.3;">${escapeHtml(dst)}</div>`;
+        });
+        html += `</div>`;
+      }
+    }
+
+    detailCard.innerHTML = html;
+  }
+
+  if (w.gauge) {
+    renderSharpnessGauges({ reach: w.reach || "中", normal: w.gauge.normal, plus1: w.gauge.plus1 });
+  } else {
+    renderSharpnessGauges(DEFAULT_GAUGE_DATA);
+  }
+}
+
+function getRankUpSegments(segments) {
+  if (!segments || typeof SHARPNESS_KEYS_LIST === 'undefined') return segments;
+  const shifted = {};
+  SHARPNESS_KEYS_LIST.forEach((color, idx) => {
+    const nextColor = SHARPNESS_KEYS_LIST[Math.min(idx + 1, SHARPNESS_KEYS_LIST.length - 1)];
+    shifted[nextColor] = (shifted[nextColor] || 0) + (segments[color] || 0);
+  });
+  return shifted;
+}
+
+function renderSharpnessGauges(gaugeData) {
+  currentGauge = gaugeData;
+  const reachEl = document.getElementById('weapon-reach');
+  if (reachEl) reachEl.textContent = `リーチ：${gaugeData.reach || "中"}`;
+
+  const originArmorVal = Number(document.getElementById('skill-origin-armor')?.value || 0);
+  const isRankUpActive = originArmorVal > 0 && currentSelectedWeapon && isOriginOrSimilarWeapon(currentSelectedWeapon);
+
+  const normalSegments = isRankUpActive ? getRankUpSegments(gaugeData.normal) : gaugeData.normal;
+  const plus1Segments = isRankUpActive ? getRankUpSegments(gaugeData.plus1) : gaugeData.plus1;
+
+  currentGauge = { ...gaugeData, normal: normalSegments, plus1: plus1Segments };
+
+  drawSingleBar('gauge-normal', normalSegments);
+  drawSingleBar('gauge-plus1', plus1Segments);
+  applyBestSharpnessFromGauge();
+}
+
+function drawSingleBar(elementId, segments) {
+  const bar = document.getElementById(elementId);
+  if (!bar) return;
+  bar.innerHTML = "";
+  if (!segments) return;
+  SHARPNESS_KEYS_LIST.forEach(color => {
+    const val = segments[color] || 0;
+    if (val > 0) {
+      const seg = document.createElement('div');
+      seg.className = `gauge-seg seg-${color}`;
+      seg.style.width = `${val}%`;
+      bar.appendChild(seg);
+    }
+  });
+}
+
+function applyBestSharpnessFromGauge() {
+  const sharpEl = document.getElementById('weapon-sharpness');
+  if (!sharpEl || !currentGauge) return;
+
+  const targetSegments = currentGauge.normal;
+  if (!targetSegments) return;
+
+  let bestColor = "white";
+  SHARPNESS_KEYS_LIST.forEach(color => {
+    if ((targetSegments[color] || 0) > 0) bestColor = color;
+  });
+  sharpEl.value = SHARPNESS_MULT_MAP[bestColor];
+}
+
+document.addEventListener('change', (e) => {
+  if (e.target && e.target.id === 'skill-origin-armor' && currentSelectedWeapon) {
+    applyWeaponLevelData(currentSelectedWeapon);
+    if (typeof calculate === 'function') calculate();
+  }
+});
+
+document.addEventListener('click', (e) => {
+  if (e.target.closest('#weapon-page-prev, #weapon-page-next')) {
+    const wl = document.getElementById('weapon-list');
+    if (wl) {
+      wl.scrollTop = 0;
+      if (wl.parentElement) wl.parentElement.scrollTop = 0;
+    }
+  }
+});
