@@ -264,12 +264,7 @@ function matchWeaponReach(w, selectedReaches) {
 function matchWeaponCategoryFilter(w, categoryFilter) {
   if (!categoryFilter) return true;
   const cat = detectWeaponCategory(w);
-  if (categoryFilter.includes('烈種') || categoryFilter.includes('覇種')) {
-    return /(?:烈種|覇種)/.test(cat);
-  }
-  const normalizedFilter = categoryFilter.replace(/武器$/, '');
-  const normalizedCat = cat.replace(/武器$/, '');
-  return normalizedCat === normalizedFilter;
+  return cat === categoryFilter;
 }
 
 // フィルタ状態の更新とUIバッジ・解除ボタン表示の制御
@@ -673,8 +668,19 @@ function detectWeaponCategory(w) {
     if (rawCat === '天廊' && (level === 50 || /Lv\.?\s*50/i.test(variantsStr) || (w._levelVariants && w._levelVariants.length > 0))) {
       return 'G級武器';
     }
-    return rawCat.includes('武器') ? rawCat : `${rawCat}武器`;
+    const normalizedRawCat = rawCat.includes('武器') ? rawCat : `${rawCat}武器`;
+    if (['剛種武器', '天嵐武器', '烈種武器', '覇種武器', '始種武器', '辿異武器', '遷悠武器', 'G級武器', 'G級技巧武器', '辿異進化武器', 'G級進化武器', '通常武器'].includes(normalizedRawCat)) {
+      return normalizedRawCat;
+    }
   }
+
+  if (/烈種/.test(name) || /烈種/.test(desc) || /烈種/.test(rawCat)) return '烈種武器';
+  if (/覇種/.test(name) || /覇種/.test(desc) || /覇種/.test(rawCat)) return '覇種武器';
+  if (/天嵐/.test(name) || /天嵐/.test(desc) || /天嵐/.test(rawCat)) return '天嵐武器';
+  if (/剛種/.test(name) || /剛種/.test(desc) || /剛種/.test(rawCat)) return '剛種武器';
+  if (/始種/.test(name) || /始種/.test(desc) || /始種/.test(rawCat)) return '始種武器';
+  if (/遷悠/.test(name) || /遷悠/.test(desc) || /遷悠/.test(rawCat)) return '遷悠武器';
+
   if (/GR(200|400|600|800)/i.test(variantsStr) || /辿異/.test(name)) {
     return '辿異武器';
   }
@@ -696,8 +702,20 @@ function getCategoryBadgeStyle(category) {
   if (category.includes('辿異')) {
     return 'background: rgba(14, 165, 233, 0.22); color: #38bdf8; border: 1px solid rgba(14, 165, 233, 0.5); font-weight: 700;';
   }
-  if (category.includes('始種') || category.includes('烈種') || category.includes('覇種')) {
-    return 'background: rgba(239, 68, 68, 0.22); color: #f87171; border: 1px solid rgba(239, 68, 68, 0.5); font-weight: 700;';
+  if (category === '烈種武器') {
+    return 'background: rgba(239, 68, 68, 0.25); color: #f87171; border: 1px solid rgba(239, 68, 68, 0.6); font-weight: 700;';
+  }
+  if (category === '覇種武器') {
+    return 'background: rgba(185, 28, 28, 0.25); color: #fca5a5; border: 1px solid rgba(185, 28, 28, 0.6); font-weight: 700;';
+  }
+  if (category === '天嵐武器') {
+    return 'background: rgba(99, 102, 241, 0.25); color: #818cf8; border: 1px solid rgba(99, 102, 241, 0.6); font-weight: 700;';
+  }
+  if (category === '剛種武器') {
+    return 'background: rgba(217, 119, 6, 0.25); color: #fbbf24; border: 1px solid rgba(217, 119, 6, 0.6); font-weight: 700;';
+  }
+  if (category.includes('始種')) {
+    return 'background: rgba(225, 29, 72, 0.22); color: #fda4af; border: 1px solid rgba(225, 29, 72, 0.5); font-weight: 700;';
   }
   if (category.includes('遷悠')) {
     return 'background: rgba(16, 185, 129, 0.22); color: #34d399; border: 1px solid rgba(16, 185, 129, 0.5); font-weight: 700;';
@@ -813,13 +831,23 @@ function applyWeaponLevelData(w) {
     }
 
     const skillSet = new Set();
-    if (skillLine) skillSet.add(skillLine);
+    if (skillLine) {
+      const cleanSkill = skillLine.replace(/^[≪&laquo;＜]|[≫&raquo;＞]$/g, '').trim();
+      const isPureCategory = /^(?:(?:剛種|天嵐|烈種|覇種|始種|辿異|進化|遷悠|[GＧ]級)武器|(?:剛種|天嵐|烈種|覇種|始種|辿異|遷悠|[GＧ]級)|[GＧ]級技巧)$/.test(cleanSkill);
+      if (!isPureCategory) {
+        skillSet.add(skillLine);
+      }
+    }
     const bracketMatches = [...rawDesc.matchAll(/(?:≪|&laquo;|＜)([^≫&raquo;＞]+)(?:≫|&raquo;|＞)/g)];
     bracketMatches.forEach(m => {
-      if (!/^(?:(?:辿異|進化|始種|烈種|覇種|遷悠|[GＧ]級)武器|[GＧ]級技巧)$/.test(m[1].trim())) {
-        skillSet.add(`≪${escapeHtml(m[1].trim())}≫`);
+      const inner = m[1].trim();
+      const isPureCategory = /^(?:(?:剛種|天嵐|烈種|覇種|始種|辿異|進化|遷悠|[GＧ]級)武器|(?:剛種|天嵐|烈種|覇種|始種|辿異|遷悠|[GＧ]級)|[GＧ]級技巧)$/.test(inner);
+      if (!isPureCategory) {
+        skillSet.add(`≪${escapeHtml(inner)}≫`);
+        rawDesc = rawDesc.replace(m[0], '').trim();
+      } else {
+        rawDesc = rawDesc.replace(m[0], '').trim();
       }
-      rawDesc = rawDesc.replace(m[0], '').trim();
     });
     skillLine = [...skillSet].join(' ');
 

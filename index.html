@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>MHF-ZZ ダメージシミュレータ</title>
-  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="style.css?v=30">
 </head>
 <body>
   <header class="app-header">
@@ -69,7 +69,10 @@
               <option value="辿異進化武器">辿異進化武器</option>
               <option value="G級進化武器">G級進化武器</option>
               <option value="始種武器">始種武器</option>
-              <option value="烈種・覇種武器">烈種・覇種武器</option>
+              <option value="烈種武器">烈種武器</option>
+              <option value="覇種武器">覇種武器</option>
+              <option value="天嵐武器">天嵐武器</option>
+              <option value="剛種武器">剛種武器</option>
               <option value="遷悠武器">遷悠武器</option>
               <option value="G級技巧武器">G級技巧武器</option>
               <option value="G級武器">G級武器</option>
@@ -713,7 +716,13 @@
 
     <!-- 右カラム：計算結果マトリクス -->
     <section class="card col-right">
-      <h2>5. 計算結果（部位 × モーション一覧）</h2>
+      <div class="card-header-flex" style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 6px; margin-bottom: 8px;">
+        <h2 style="margin-bottom: 0;">5. 計算結果（部位 × モーション一覧）</h2>
+        <div class="result-legend" style="display: flex; align-items: center; gap: 6px; font-size: 11px;">
+          <span class="legend-badge legend-max" title="ダメージ列の状態内最大比90%以上ハイライト（赤太字＋薄赤背景）" style="background: rgba(239, 68, 68, 0.14); color: #ff5c5c; border: 1px solid rgba(239, 68, 68, 0.45); border-radius: 4px; padding: 1px 5px; font-weight: 700;">ダメ90%+（状態内最大比）</span>
+          <span class="legend-badge legend-submax" title="ダメージ列の状態内最大比75%〜89%ハイライト（ゴールド太字）" style="background: rgba(245, 158, 11, 0.18); color: #fbbf24; border: 1px solid rgba(245, 158, 11, 0.45); border-radius: 4px; padding: 1px 5px; font-weight: 700;">ダメ75%〜（状態内最大比）</span>
+        </div>
+      </div>
       <div class="monster-controls">
         <div class="form-group">
           <label for="monster-search">モンスター検索（部分一致）</label>
@@ -800,10 +809,11 @@
     </section>
   </main>
 
-  <script src="js/config.js?v=26"></script>
-  <script src="js/calc.js?v=26"></script>
-  <script src="js/ui-controls.js?v=26"></script>
-  <script src="js/table-view.js?v=26"></script>
-  <script src="js/main.js?v=26"></script>
+  <script src="js/config.js?v=27"></script>
+  <script src="js/calc.js?v=27"></script>
+  <script src="js/ui-controls.js?v=27"></script>
+  <script src="js/table-view.js?v=27"></script>
+  <script src="js/main.js?v=27"></script>
+<!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "33a3ece23c95410e9fd55ca5b18d5846"}'></script><!-- End Cloudflare Web Analytics -->
 </body>
 </html>
