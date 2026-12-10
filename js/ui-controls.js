@@ -129,6 +129,16 @@ function populateMonsterQuestOptions(monster) {
     group.appendChild(option);
   });
   preset.appendChild(group);
+  const ulGroup = document.createElement('optgroup');
+  ulGroup.label = 'アンリミテッドモード（UL）目安';
+  const optUl20 = new Option('ULクエスト目安 (0.20)', '0.20');
+  optUl20.dataset.rate = '0.20';
+  const optUl15 = new Option('UL古龍目安 (0.15)', '0.15');
+  optUl15.dataset.rate = '0.15';
+  ulGroup.appendChild(optUl20);
+  ulGroup.appendChild(optUl15);
+  preset.appendChild(ulGroup);
+
 }
 
 async function loadWeaponsForType(type) {

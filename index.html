@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>MHF-ZZ ダメージシミュレータ</title>
-  <link rel="stylesheet" href="style.css?v=30">
+  <link rel="stylesheet" href="style.css?v=31">
 </head>
 <body>
   <header class="app-header">
@@ -742,6 +742,8 @@
           <label for="defense-rate-preset">クエスト防御率</label>
           <select id="defense-rate-preset">
             <option value="custom" selected>カスタム / モンスター初期値</option>
+            <option value="0.20" data-rate="0.20">ULクエスト目安 (0.20)</option>
+            <option value="0.15" data-rate="0.15">UL古龍目安 (0.15)</option>
             <option value="0.05">無双襲撃戦・高難度 (0.05)</option>
             <option value="0.15">至天征伐戦 / 無双・低難度 (0.15)</option>
             <option value="0.25">辿異種 ★4 / GR800 (0.25)</option>
@@ -811,7 +813,7 @@
 
   <script src="js/config.js?v=27"></script>
   <script src="js/calc.js?v=27"></script>
-  <script src="js/ui-controls.js?v=27"></script>
+  <script src="js/ui-controls.js?v=31"></script>
   <script src="js/table-view.js?v=27"></script>
   <script src="js/main.js?v=27"></script>
 <!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "33a3ece23c95410e9fd55ca5b18d5846"}'></script><!-- End Cloudflare Web Analytics -->
