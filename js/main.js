@@ -18,9 +18,9 @@ const SHARPNESS_MULT_MAP = {
 };
 
 const DEFAULT_GAUGE_DATA = {
-  reach: "長",
-  normal: { white: 10, purple: 65, cyan: 10 },
-  plus1:  { white: 10, purple: 65, cyan: 25 }
+  reach: "-",
+  normal: {},
+  plus1: {}
 };
 
 const PAGE_SIZE = 20;
@@ -94,116 +94,7 @@ function populateSharpnessSelect() {
   select.value = "1.80";
 }
 
-function populateMonsterSelect() {
-  const select = document.getElementById('monster-select');
-  if (!select) return;
-
-  const search = document.getElementById('monster-search')?.value.trim().toLocaleLowerCase() || '';
-  const previous = select.value;
-  const monsters = new Map();
-  (Array.isArray(monstersData) ? monstersData : []).forEach(monster => {
-    if (typeof monster?.name !== 'string' || !monster.name.trim()) return;
-    const key = getMonsterKey(monster);
-    const state = typeof monster.state === 'string' ? monster.state : '';
-    const label = state ? `${monster.name}（${state}）` : monster.name;
-    const entry = monsters.get(key) || {
-      label,
-      sourcePage: monster.sourcePage || `${monster.monsterId || ''}.htm`,
-      conditions: new Set()
-    };
-    if (typeof monster.condition === 'string' && monster.condition) {
-      entry.conditions.add(monster.condition);
-    }
-    entry.searchText = `${label} ${[...entry.conditions].join(' ')}`.toLocaleLowerCase();
-    monsters.set(key, entry);
-  });
-
-  const labelCounts = new Map();
-  monsters.forEach(entry => {
-    labelCounts.set(entry.label, (labelCounts.get(entry.label) || 0) + 1);
-  });
-  const options = [...monsters.entries()]
-    .filter(([, entry]) => entry.searchText.includes(search))
-    .map(([key, entry]) => {
-      const page = String(entry.sourcePage || '').replace(/\.htm$/i, '');
-      const label = labelCounts.get(entry.label) > 1
-        ? `${entry.label}（${page || '別個体'}）`
-        : entry.label;
-      return [key, label];
-    })
-    .sort((a, b) => a[1].localeCompare(b[1], 'ja'));
-  select.replaceChildren(new Option('モンスターを選択', ''));
-  options.forEach(([key, label]) => select.add(new Option(label, key)));
-  if (options.some(([key]) => key === previous)) {
-    select.value = previous;
-  } else if (!previous && options.length) {
-    select.value = options[0][0];
-    setMonsterDefenseRate(select.value);
-  } else {
-    select.value = '';
-  }
-}
-
-function getMonsterKey(monster) {
-  return String(monster.monsterId || JSON.stringify([monster.name, monster.state || '']));
-}
-
-function setMonsterDefenseRate(monsterKey) {
-  const defenseInput = document.getElementById('defense-rate');
-  if (!defenseInput || !monsterKey) return;
-  const monster = (Array.isArray(monstersData) ? monstersData : [])
-    .find(row => getMonsterKey(row) === monsterKey);
-  if (!monster) return;
-  populateMonsterQuestOptions(monster);
-  const defenseRate = Number(monster.def);
-  defenseInput.value = Number.isFinite(defenseRate) ? defenseRate.toFixed(2) : '1.00';
-  const quests = Array.isArray(monster.quests) ? monster.quests : [];
-  selectedMonsterQuest = quests.find(quest =>
-    Number.isFinite(Number(quest.def)) && Math.abs(Number(quest.def) - defenseRate) < 0.0001
-  ) || null;
-  const preset = document.getElementById('defense-rate-preset');
-  if (preset) preset.value = 'custom';
-}
-
-function populateMonsterQuestOptions(monster) {
-  const preset = document.getElementById('defense-rate-preset');
-  if (!preset) return;
-  preset.querySelector('optgroup[data-monster-quests]')?.remove();
-
-  const quests = Array.isArray(monster.quests) ? monster.quests : [];
-  if (!quests.length) return;
-
-  const defaultRate = Number(monster.def);
-  const choices = [];
-  const seen = new Set();
-  quests.forEach((quest, index) => {
-    const rate = Number(quest.def);
-    if (!Number.isFinite(rate)) return;
-    const sourceLabel = String(quest.sourceLabel || '').trim();
-    if (!sourceLabel && (Math.abs(rate - defaultRate) < 0.0001 || Math.abs(rate - 1) < 0.0001)) return;
-
-    const label = String(quest.name || quest.rank || `クエスト ${quest.questId ?? index}`);
-    const key = sourceLabel
-      ? `${label}|${rate}|${quest.staggerMultiplier ?? ''}`
-      : `rate|${rate}|${quest.staggerMultiplier ?? ''}`;
-    if (seen.has(key)) return;
-    seen.add(key);
-    choices.push({ index, quest, label, rate });
-  });
-  if (!choices.length) return;
-
-  const group = document.createElement('optgroup');
-  group.label = '選択モンスターのクエスト';
-  group.dataset.monsterQuests = 'true';
-  choices.forEach(({ index, quest, label, rate }) => {
-    const option = new Option(`${label} (${rate.toFixed(2)})`, `quest:${index}`);
-    option.dataset.rate = String(rate);
-    option.dataset.staggerMultiplier = String(quest.staggerMultiplier ?? '');
-    option.title = `体力: ${quest.hp ?? '不明'} / 攻撃倍率: ${quest.attackMultiplier ?? '不明'}`;
-    group.appendChild(option);
-  });
-  preset.appendChild(group);
-}
+// (populateMonsterSelect およびモンスター関連関数は ui-controls.js に集約済み)
 
 async function loadWeaponsForType(type) {
   if (weaponsCache[type]) return weaponsCache[type];
@@ -295,150 +186,6 @@ function getWeaponElementType(weapon) {
 function getWeaponStatusType(weapon) {
   return weapon.statusType || weapon.statuses?.[0]?.type || '';
 }
-
-function populateWeaponList() {
-  const type = document.getElementById('weapon-type')?.value || 'sns';
-  const sortMode = document.getElementById('weapon-sort')?.value || 'raw-desc';
-  const searchQuery = (document.getElementById('weapon-search')?.value || '').trim().toLowerCase();
-  const eleFilter = document.getElementById('weapon-element-filter')?.value || '';
-  const statusFilter = document.getElementById('weapon-status-filter')?.value || '';
-
-  const rawList = [...(weaponsCache[type] || [])].map(weapon => ({
-    ...weapon,
-    _levelNumber: getWeaponLevel(weapon)
-  }));
-
-  // レベル違いを先にまとめ、フィルターで個々のレベルが欠けないようにする
-  const groupedMap = new Map();
-  rawList.forEach(w => {
-    const hasLevel = w._levelNumber > 0;
-    const baseName = getWeaponBaseName(w.name);
-    const groupKey = hasLevel
-      ? `${baseName}__${w.sourcePage || ''}`
-      : w._id;
-
-    if (!groupedMap.has(groupKey)) {
-      groupedMap.set(groupKey, {
-        ...w,
-        displayName: hasLevel ? baseName : w.name,
-        _levelVariants: hasLevel ? [w] : []
-      });
-    } else if (hasLevel) {
-      const entry = groupedMap.get(groupKey);
-      entry._levelVariants.push(w);
-      if (w._levelNumber >= (entry._levelNumber || 0)) {
-        const variants = entry._levelVariants;
-        const groupId = entry._id;
-        Object.assign(entry, w, {
-          _id: groupId,
-          displayName: baseName,
-          _levelVariants: variants
-        });
-      }
-    }
-  });
-
-  let list = Array.from(groupedMap.values());
-  list.forEach(entry => {
-    if (entry._levelVariants.length > 1) {
-      entry._levelVariants.sort((a, b) => a._levelNumber - b._levelNumber);
-    }
-    entry._levelVariants = entry._levelVariants.filter(w => w._levelNumber > 0);
-    if (entry._levelVariants.length) {
-      const highestLevel = entry._levelVariants[entry._levelVariants.length - 1];
-      const variants = entry._levelVariants;
-      const groupId = entry._id;
-      Object.assign(entry, highestLevel, {
-        _id: groupId,
-        displayName: getWeaponBaseName(highestLevel.name),
-        _levelVariants: variants
-      });
-    }
-    entry._effRaw = Math.round((entry.raw || 0) * (1 + 0.25 * ((entry.affinity || 0) / 100)));
-    entry._trueEle = Math.floor((entry.ele || 0) / 10);
-    entry._trueStatus = Math.floor((entry.status || 0) / 10);
-  });
-
-  list = list.filter(entry => {
-    const variants = entry._levelVariants.length ? entry._levelVariants : [entry];
-    if (searchQuery && !variants.some(w => (w.name || '').toLowerCase().includes(searchQuery))) return false;
-    if (eleFilter && !variants.some(w => getWeaponElementType(w) === eleFilter)) return false;
-    if (statusFilter && !variants.some(w => getWeaponStatusType(w) === statusFilter)) return false;
-    return true;
-  });
-
-  // ソート
-  let getGroupLabel = null;
-  if (sortMode === 'raw-desc') {
-    list.sort((a, b) => (b.raw || 0) - (a.raw || 0) || b._effRaw - a._effRaw);
-    getGroupLabel = w => `－武器倍率:${w.raw || 0}－`;
-  } else if (sortMode === 'eff-raw-desc') {
-    list.sort((a, b) => b._effRaw - a._effRaw || (b.raw || 0) - (a.raw || 0));
-    getGroupLabel = w => `－会心付倍率:${w._effRaw}－`;
-  } else if (sortMode === 'ele-desc') {
-    list = list.filter(w => w._trueEle > 0);
-    list.sort((a, b) => b._trueEle - a._trueEle);
-    getGroupLabel = w => `－属性値:${w._trueEle}－`;
-  } else if (sortMode === 'status-desc') {
-    list = list.filter(w => w._trueStatus > 0);
-    list.sort((a, b) => b._trueStatus - a._trueStatus);
-    getGroupLabel = w => `－状態異常値:${w._trueStatus}－`;
-  } else if (sortMode === 'name-asc') {
-    list.sort((a, b) => (a.displayName || '').localeCompare(b.displayName || '', 'ja'));
-  }
-
-  // ページネーション更新
-  const totalItems = list.length;
-  const totalPages = Math.max(1, Math.ceil(totalItems / PAGE_SIZE));
-  if (currentPage > totalPages) currentPage = totalPages;
-
-  const countEl = document.getElementById('weapon-count-info');
-  if (countEl) countEl.textContent = `該当武器: ${totalItems}件`;
-
-  const pageEl = document.getElementById('weapon-page-info');
-  if (pageEl) pageEl.textContent = `${currentPage} / ${totalPages}`;
-
-  const prevBtn = document.getElementById('weapon-page-prev');
-  const nextBtn = document.getElementById('weapon-page-next');
-  if (prevBtn) prevBtn.disabled = currentPage <= 1;
-  if (nextBtn) nextBtn.disabled = currentPage >= totalPages;
-
-  // リスト描画
-  const container = document.getElementById('weapon-list');
-  if (!container) return;
-  container.innerHTML = "";
-
-  const startIdx = (currentPage - 1) * PAGE_SIZE;
-  const pageItems = list.slice(startIdx, startIdx + PAGE_SIZE);
-  let lastLabel = null;
-
-  pageItems.forEach(w => {
-    if (getGroupLabel) {
-      const label = getGroupLabel(w);
-      if (label !== lastLabel) {
-        const div = document.createElement('div');
-        div.className = 'weapon-group-divider';
-        div.textContent = label;
-        container.appendChild(div);
-        lastLabel = label;
-      }
-    }
-
-    const btn = document.createElement('button');
-    btn.type = 'button';
-    btn.className = 'weapon-list-item';
-    btn.dataset.entryId = w._id;
-    if (selectedWeaponEntryId === w._id) btn.classList.add('active');
-
-    const badgeHtml = formatAttributeBadges(w);
-    const subText = `倍率:${w.raw} / 会心:${w.affinity || 0}%`;
-    btn.innerHTML = `<span class="w-name">${escapeHtml(w.displayName || w.name)}</span><span class="w-meta"><span class="w-stats">${escapeHtml(subText)}</span>${badgeHtml}</span>`;
-    btn.addEventListener('click', () => selectWeapon(w));
-    container.appendChild(btn);
-  });
-}
-
-
 
 function selectWeapon(w) {
   currentSelectedWeapon = w;
@@ -618,7 +365,34 @@ function attachEvents() {
     calculate();
   });
 
-  ['weapon-sort', 'weapon-element-filter', 'weapon-status-filter'].forEach(id => {
+  // 3軸フィルタのイベント登録
+  const filterToggle = document.getElementById('weapon-filter-toggle');
+  const filterPanel = document.getElementById('weapon-filter-panel');
+  if (filterToggle && filterPanel) {
+    filterToggle.addEventListener('click', () => {
+      const isHidden = filterPanel.style.display === 'none';
+      filterPanel.style.display = isHidden ? 'flex' : 'none';
+      filterToggle.setAttribute('aria-expanded', String(isHidden));
+      updateWeaponFilterStateUI();
+    });
+  }
+
+  document.getElementById('weapon-category-filter')?.addEventListener('change', () => {
+    currentPage = 1;
+    populateWeaponList();
+    updateWeaponFilterStateUI();
+  });
+
+  document.querySelectorAll('.weapon-filter-chip').forEach(chip => {
+    chip.addEventListener('click', () => {
+      chip.classList.toggle('active');
+      currentPage = 1;
+      populateWeaponList();
+      updateWeaponFilterStateUI();
+    });
+  });
+
+  ['weapon-sort', 'weapon-element-filter', 'weapon-status-filter', 'weapon-ele-type', 'weapon-status-type', 'weapon-ele', 'weapon-status'].forEach(id => {
     document.getElementById(id)?.addEventListener('change', () => {
       currentPage = 1;
       populateWeaponList();
@@ -740,11 +514,12 @@ function calculate() {
 }
 
 function updateDamageStats(weaponState) {
+  const isUnselected = !currentSelectedWeapon && (Number(document.getElementById('weapon-raw')?.value || 0) === 0);
   const values = {
-    'stat-display-attack': weaponState.displayAttack.toLocaleString('ja-JP'),
-    'stat-effective-raw': weaponState.totalRaw.toLocaleString('ja-JP'),
-    'stat-total-affinity': `${weaponState.rawTotalAff}%`,
-    'stat-crit-multiplier': `×${weaponState.critMult.toFixed(2)}`
+    'stat-display-attack': isUnselected ? '-' : weaponState.displayAttack.toLocaleString('ja-JP'),
+    'stat-effective-raw': isUnselected ? '-' : weaponState.totalRaw.toLocaleString('ja-JP'),
+    'stat-total-affinity': isUnselected ? '-' : `${weaponState.rawTotalAff}%`,
+    'stat-crit-multiplier': isUnselected ? '-' : `×${weaponState.critMult.toFixed(2)}`
   };
   Object.entries(values).forEach(([id, value]) => {
     const element = document.getElementById(id);
@@ -908,8 +683,9 @@ function renderMatrixTable(weaponState) {
   thead.innerHTML = headHtml;
 
   const selectedMonster = document.getElementById('monster-select')?.value || '';
-  const targetList = (Array.isArray(monstersData) ? monstersData : [])
-    .filter(row => selectedMonster && getMonsterKey(row) === selectedMonster);
+  const targetList = selectedMonster
+    ? (Array.isArray(monstersData) ? monstersData : []).filter(row => getMonsterKey(row) === selectedMonster)
+    : [];
   const staggerDamageByPart = {};
   const phaseGroups = [];
   targetList.forEach(row => {
@@ -1258,17 +1034,23 @@ function renderStatusAndStagger(targetList, staggerDamageByPart) {
   const staggerBody = document.getElementById('stagger-body');
   if (!statusBody || !staggerBody) return;
 
+  const weaponType = document.getElementById('weapon-type')?.value || 'sns';
   const metadata = targetList.find(row =>
     Array.isArray(row.statusRes) || Array.isArray(row.stagger) || Array.isArray(row.quests)
   ) || targetList[0];
   const statusRows = Array.isArray(metadata?.statusRes) ? metadata.statusRes : [];
+  const customStatusType = document.getElementById('weapon-status-type')?.value;
+  const customStatusVal = Number(document.getElementById('weapon-status')?.value) || 0;
   const weapon = currentSelectedWeapon || {};
-  const weaponStatuses = [
-    ...(Array.isArray(weapon.statuses) ? weapon.statuses : []),
-    ...(Array.isArray(weapon.additionalStatuses) ? weapon.additionalStatuses : [])
-  ];
-  if (!weaponStatuses.length && (weapon.statusType || weapon.status > 0)) {
-    weaponStatuses.push({ type: weapon.statusType || '', value: weapon.status || 0 });
+  const weaponStatuses = [];
+  if (customStatusType && customStatusVal > 0) {
+    weaponStatuses.push({ type: customStatusType, value: customStatusVal });
+  } else {
+    weaponStatuses.push(...(Array.isArray(weapon.statuses) ? weapon.statuses : []));
+    weaponStatuses.push(...(Array.isArray(weapon.additionalStatuses) ? weapon.additionalStatuses : []));
+    if (!weaponStatuses.length && (weapon.statusType || weapon.status > 0)) {
+      weaponStatuses.push({ type: weapon.statusType || '', value: weapon.status || 0 });
+    }
   }
   const canonicalStatus = value => {
     const key = String(value || '').trim().toLocaleLowerCase();
@@ -1298,12 +1080,17 @@ function renderStatusAndStagger(targetList, staggerDamageByPart) {
   const shishifunjinEleMap = { 0: 1.0, 1: 1.05, 2: 1.10, 3: 1.20 };
   const shishifunjinStatusMult = shishifunjinEleMap[shishifunjinLv] || 1.0;
   const statusMultiplier = document.getElementById('skill-status-up')?.checked ? 1.125 : 1;
+  const isFeatureWeaponActive = Boolean(document.getElementById('skill-feature-weapon')?.checked);
+  const selectedCrystalKey = document.getElementById('skill-sword-crystal')?.value || 'none';
+  const hasCrystal = selectedCrystalKey !== 'none';
+  const featureStatusMultiplier = (isFeatureWeaponActive && weaponType === 'sns' && !hasCrystal) ? 1.2 : 1;
   const isTheatricalPoison = Boolean(document.getElementById('skill-theatrical-poison')?.checked);
   const statusAnalysis = statusRows
     .filter(status => statusValues.has(status.status) && statusValues.get(status.status) > 0)
     .map(status => {
       const displayedValue = statusValues.get(status.status);
-      const effectiveValue = (((displayedValue + sigilStatus) * shishifunjinStatusMult) / 10) * statusMultiplier;
+      const totalDisplay = Math.round(displayedValue * featureStatusMultiplier);
+      const effectiveValue = Math.floor(totalDisplay / 10);
       const buildupPerEffect = isTheatricalPoison
         ? Math.max(1, Math.floor(effectiveValue * 0.375))
         : Math.floor(effectiveValue * 0.3);
@@ -1319,7 +1106,7 @@ function renderStatusAndStagger(targetList, staggerDamageByPart) {
       ].filter(Boolean).join(' / ') || '—';
       return `<tr>
         <td>${escapeHtml(status.status)}</td>
-        <td title="状態異常攻撃強化・劇物・獅子奮迅・シジル・剣晶補正後">${Math.round(effectiveValue * 10) / 10}（1回 ${buildupPerEffect}）</td>
+        <td title="状態異常攻撃強化・劇物・獅子奮迅・シジル・剣晶補正後">${effectiveValue}（1回 ${buildupPerEffect}）</td>
         <td>${hitText}</td>
         <td>${escapeHtml(status.naturalDecrease || '—')}</td>
         <td>${escapeHtml(effectText)}</td>
