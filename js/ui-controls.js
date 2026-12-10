@@ -665,6 +665,9 @@ function detectWeaponCategory(w) {
   const level = getWeaponLevel(w);
   const rawCat = (w.category || '').trim();
 
+  if (rawCat === '辿異進化') return '辿異進化武器';
+  if (rawCat === 'G級進化') return 'G級進化武器';
+  if (rawCat === '進化') return '進化武器';
   if (/【(玲瓏|燦然|絢爛|煌然)】/.test(name) || level === 100 || /Lv\.?\s*100/i.test(variantsStr)) {
     if (/^極/.test(name) || /辿異/.test(name) || rawCat === '辿異') {
       return '辿異進化武器';
@@ -679,7 +682,7 @@ function detectWeaponCategory(w) {
       return 'G級武器';
     }
     const normalizedRawCat = rawCat.includes('武器') ? rawCat : `${rawCat}武器`;
-    if (['剛種武器', '天嵐武器', '烈種武器', '覇種武器', '始種武器', '辿異武器', '遷悠武器', 'G級武器', 'G級技巧武器', '辿異進化武器', 'G級進化武器', '通常武器'].includes(normalizedRawCat)) {
+    if (['剛種武器', '天嵐武器', '烈種武器', '覇種武器', '始種武器', '辿異武器', '遷悠武器', 'G級武器', 'G級技巧武器', '辿異進化武器', 'G級進化武器', '進化武器', '通常武器'].includes(normalizedRawCat)) {
       return normalizedRawCat;
     }
   }
@@ -706,11 +709,11 @@ function isOriginOrSimilarWeapon(w) {
 }
 
 function getCategoryBadgeStyle(category) {
-  if (category.includes('進化')) {
-    return 'background: rgba(245, 158, 11, 0.22); color: #fbbf24; border: 1px solid rgba(245, 158, 11, 0.5); font-weight: 700;';
-  }
   if (category.includes('辿異')) {
     return 'background: rgba(14, 165, 233, 0.22); color: #38bdf8; border: 1px solid rgba(14, 165, 233, 0.5); font-weight: 700;';
+  }
+  if (category.includes('進化')) {
+    return 'background: rgba(245, 158, 11, 0.22); color: #fbbf24; border: 1px solid rgba(245, 158, 11, 0.5); font-weight: 700;';
   }
   if (category === '烈種武器') {
     return 'background: rgba(239, 68, 68, 0.25); color: #f87171; border: 1px solid rgba(239, 68, 68, 0.6); font-weight: 700;';
