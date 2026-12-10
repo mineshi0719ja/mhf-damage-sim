@@ -706,6 +706,130 @@ function renderMatrixTable(weaponState) {
     bodyHtml += `<tr class="phase-group-row"><th class="phase-cell" colspan="${tableColumnCount}">▼ ${escapeHtml(group.phase)}</th></tr>`;
 
     // 事前計算：このフェーズ内の各モーション列ごとの最大ダメージ値（maxVal）を算出
+    // 事前計算：このフェーズ内（状態ブロック内）の全部位×全モーション中の最大ダメージ値（stateMaxDamage）を算出
+    let stateMaxDamage = 0;
+    const precalculatedRowDamages = [];
+
+    group.rows.forEach(row => {
+      const { hitEle, elementSkillMultiplier } = getEffectiveElementParams(
+        row, elementType, hasFutai, elementWeakpointActive
+      );
+      const defenseInput = document.getElementById('defense-rate')?.value;
+      const enteredDefense = defenseInput === undefined || defenseInput.trim() === ''
+        ? Number(row.def)
+        : Number(defenseInput);
+      const defRate = Number.isFinite(enteredDefense) ? enteredDefense : 1.0;
+
+      const rowDamages = [];
+      dynamicMotions.forEach((m) => {
+        const hits = m.hits || [{ type: m.type || 'cut', mv: m.mv || 15, sigilMv: m.sigilMv, eleMod: m.eleMod ?? 1.0 }];
+        let sumNorm = 0;
+        let sumCrit = 0;
+        let sumEle = 0;
+        let sumFixed = 0;
+        let supportedHitCount = 0;
+
+        hits.forEach(h => {
+          if (h.mv === null || h.unsupported) {
+            const fixedDamage = getFixedDamageForHit(
+              weaponType, m, h, fixedHitDamage, fixedHitMultiplier,
+              gunnerPhysicalMultiplier, rapidShotMultiplier
+            );
+            if (fixedDamage > 0) {
+              const fixed = fixedDamage * sigilSpecialMultiplier;
+              sumNorm += fixed;
+              sumCrit += fixed;
+              sumFixed += fixed;
+              supportedHitCount++;
+            }
+            return;
+          }
+          const sigilMv = h.sigilMv ?? h.sigilBonus;
+          const mv = (useMotionSigil && sigilMv) ? sigilMv : h.mv;
+          const attackType = getEffectiveAttackType(weaponType, modeId, h, lanceHitZoneMode);
+          const physicalHitzoneType = attackType !== 'ignore' && adaptabilityActive
+            ? 'best'
+            : (weaponType === 'tonfa' && attackType !== 'ignore' ? 'impact' : attackType);
+          let targetZone = physicalHitzoneType === 'best'
+            ? Math.max(
+              getAttackHitzone(row, 'cut'),
+              getAttackHitzone(row, 'impact'),
+              getAttackHitzone(row, 'shot')
+            )
+            : getAttackHitzone(row, physicalHitzoneType);
+          const painBonus = weakpointSkillActive && targetZone >= 35 ? 5 : 0;
+          const hitZone = Math.min(100, targetZone
+            + (attackType === 'ignore' ? 0 : weakpointBonus + painBonus + magneticSoftening));
+          const sharpMod = attackType === 'shot'
+            ? 1
+            : (['白', 'white'].includes(h.sharpness) ? 1.50 : sharpness);
+          const wepMod = (attackType === 'cut' && weaponType === 'sns') ? 1.25 : 1.0;
+          let motionPhysicalMultiplier = physicalMultiplier;
+          let motionElementMultiplier = weaponElementMultiplier;
+
+          if (weaponType === 'gs') motionPhysicalMultiplier *= gsCenterMultiplier;
+          if (weaponType === 'ms') motionPhysicalMultiplier *= magneticMultiplier;
+          if (weaponType === 'lance') {
+            if (m.name.includes('フィニッシュ')) motionPhysicalMultiplier *= lanceFinisherMultiplier;
+            if (['heaven', 'extreme'].includes(styleKey)) {
+              motionPhysicalMultiplier *= lanceStyleMultiplier;
+            }
+          }
+          if (attackType === 'shot') {
+            const ammoCategory = getRangedAttackCategory(m.name);
+            const ammoMultiplier = ammoCategory === gunnerAmmoBoost
+              ? (GUNNER_AMMO_MULTIPLIERS[ammoCategory] || 1)
+              : 1;
+            motionPhysicalMultiplier *= gunnerDistanceMultiplier * ammoMultiplier;
+            if (weaponType === 'lbg') motionPhysicalMultiplier *= rapidShotMultiplier * gunnerPhysicalMultiplier;
+            if (weaponType === 'hbg') motionPhysicalMultiplier *= gunnerPhysicalMultiplier;
+            if (weaponType === 'bow') {
+              motionPhysicalMultiplier *= bowPhysicalMultiplier;
+              motionElementMultiplier *= bowElementMultiplier;
+            }
+          }
+          const physN = totalRaw * (mv / 100) * sharpMod * wepMod * (hitZone / 100)
+            * motionPhysicalMultiplier;
+          const physNWithPursuit = physN * (1 + swordArtMultiplier);
+          const physC = physNWithPursuit * (m.critEligible === false || h.critEligible === false ? 1 : critMult);
+          const eleD = (attackType === 'impact' || attackType === 'ignore')
+            ? 0
+            : (totalEleDisplay / 10) * (h.eleMod ?? m.eleMod ?? 1.0)
+              * (hitEle / 100) * motionElementMultiplier * elementSkillMultiplier;
+
+          const physicalNorm = physNWithPursuit * sigilSpecialMultiplier;
+          const physicalCrit = physC * sigilSpecialMultiplier;
+          sumNorm += physicalNorm;
+          sumCrit += physicalCrit;
+          sumEle += eleD * sigilSpecialMultiplier;
+          supportedHitCount++;
+        });
+
+        if (henkaDamage > 0 && supportedHitCount > 0) {
+          const statusDamage = henkaDamage * sigilSpecialMultiplier;
+          sumNorm += statusDamage;
+          sumCrit += statusDamage;
+        }
+
+        const calcFinal = (p, e) => {
+          if (eleMode === 'phys') return Math.max(1, floorWithPrecision(p * defRate));
+          if (eleMode === 'ele') return floorWithPrecision(e * defRate);
+          return Math.max(1, floorWithPrecision((p + e) * defRate));
+        };
+
+        const valNorm = calcFinal(sumNorm, sumEle);
+        const valCrit = calcFinal(sumCrit, sumEle);
+        const valExp = Math.round((valNorm * (100 - effectiveAff) + valCrit * effectiveAff) / 100);
+        const displayVal = critMode === 'normal' ? valNorm : (critMode === 'crit' ? valCrit : valExp);
+
+        if (supportedHitCount > 0 && displayVal > stateMaxDamage) {
+          stateMaxDamage = displayVal;
+        }
+        rowDamages.push({ displayVal, supportedHitCount });
+      });
+      precalculatedRowDamages.push({ row, rowDamages });
+    });
+
     const maxDamageByMotion = {};
     dynamicMotions.forEach((m, mIndex) => {
       let maxD = 0;
@@ -976,8 +1100,11 @@ function renderMatrixTable(weaponState) {
       }
 
       const displayVal = critMode === 'normal' ? valNorm : (critMode === 'crit' ? valCrit : valExp);
-      const isMaxDamage = supportedHitCount > 0 && maxDamageByMotion[mIndex] > 0 && displayVal === maxDamageByMotion[mIndex];
-      const damageHighlightStyle = isMaxDamage ? ' style="color: #ff5c5c; font-weight: 700;"' : '';
+      const dmgRatio = (supportedHitCount > 0 && stateMaxDamage > 0) ? (displayVal / stateMaxDamage) : 0;
+      const isTopTier = dmgRatio >= 0.90;
+      const isSubTier = !isTopTier && dmgRatio >= 0.75;
+      const damageHighlightStyle = isTopTier ? ' style="color: #ff5c5c; font-weight: 700;"' : (isSubTier ? ' style="color: #fbbf24; font-weight: 700;"' : '');
+      const tdBgStyle = isTopTier ? ' style="background: rgba(239, 68, 68, 0.14);"' : (isSubTier ? ' style="background: rgba(245, 158, 11, 0.12);"' : '');
 
       let cellValue = supportedHitCount === 0 && hasUnsupportedHit
         ? '—'
@@ -996,15 +1123,14 @@ function renderMatrixTable(weaponState) {
         const breakdownTitle = sumFixed > 0
           ? '物理 + 属性 + 固定ダメージ（砲撃・変撃など）'
           : '物理 + 属性';
-        const breakdownStyle = isMaxDamage ? ' style="color: #ff5c5c; font-weight: 700;"' : '';
-        cellValue = `<span${damageHighlightStyle}>${displayVal}${hasUnsupportedHit ? '†' : ''}</span> <span class="damage-breakdown"${breakdownStyle} title="${breakdownTitle}">(${breakdown.join('+')})</span>`;
+        cellValue = `<span${damageHighlightStyle}>${displayVal}${hasUnsupportedHit ? '†' : ''}</span> <span class="damage-breakdown"${damageHighlightStyle} title="${breakdownTitle}">(${breakdown.join('+')})</span>`;
       }
       const titleText = [
         m.note,
         hasUnsupportedHit ? '元資料に数値モーション値がなく、該当Hitは別計算です' : ''
       ].filter(Boolean).join(' / ');
       const title = titleText ? escapeHtml(titleText) : '';
-      bodyHtml += `<td${title ? ` title="${title}"` : ''}>${cellValue}</td>`;
+      bodyHtml += `<td${tdBgStyle}${title ? ` title="${title}"` : ''}>${cellValue}</td>`;
     });
 
     staggerDamageByPart[row.part || ''] = representativeDamage ?? 0;
