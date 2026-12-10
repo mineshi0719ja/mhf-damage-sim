@@ -252,9 +252,17 @@ function getWeaponStateForCalculation() {
   } else if (type === 'gs' && isChecked('gs-center-hit')) {
     gsCenterMultiplier = WEAPON_GIMMICK_CONFIG.gs.midsectionMultiplier;
   }
-  if (type === 'gl') {
-    fixedHitDamage = Math.max(0, readNumber('gl-shell-damage'))
-      * Math.max(0, readNumber('gl-shell-multiplier', 1));
+  const featureActive = isChecked('skill-feature-weapon');
+  if (featureActive) {
+    if (type === 'sns' || type === 'saf') {
+      weaponElementMultiplier *= 1.2;
+    } else if (type === 'gs') {
+      gsCenterMultiplier *= 1.1; // 溜め斬り威力1.1倍相当
+    } else if (['gl', 'tonfa'].includes(type)) {
+      fixedHitMultiplier *= 1.2;
+    } else if (type === 'hbg') {
+      fixedHitMultiplier *= 1.2; // 排熱等
+    }
   }
   if (type === 'gl' && forceCritical) effectiveAff = 100;
   const uncappedRaw = floorWithPrecision(totalRaw * weaponPhysicalMultiplier);
@@ -267,8 +275,13 @@ function getWeaponStateForCalculation() {
   const elementItemMultiplier = isChecked('item-element-potion') ? 1.1 : 1;
   const totalEleDisplay = ((crystal ? crystal.value : safElementValue || baseElement) + sigilElement)
     * elementItemMultiplier * (shishifunjinEleMap[shishifunjinLv] || 1.0);
+  const customEleType = document.getElementById('weapon-ele-type')?.value;
+  const customStatusType = document.getElementById('weapon-status-type')?.value;
+  const customStatusVal = readNumber('weapon-status');
+
   const elementType = crystal?.type
     || (safElementValue > 0 ? '龍' : null)
+    || (customEleType !== undefined && customEleType !== '' ? customEleType : null)
     || currentSelectedWeapon?.eleType
     || currentSelectedWeapon?.elements?.[0]?.type
     || '火';
@@ -329,24 +342,27 @@ function getWeaponStateForCalculation() {
     })[key] || String(value || '').trim();
   };
   const statusValuesMap = new Map();
-  weaponStatuses.forEach(status => {
-    const type = canonicalStatus(status.type || status.statusType || status.status);
-    if (!type) return;
-    statusValuesMap.set(type, (statusValuesMap.get(type) || 0) + Math.max(0, Number(status.value) || 0));
-  });
-  if (crystal?.statusType && Number(crystal.statusValue) > 0) {
-    const type = canonicalStatus(crystal.statusType);
-    statusValuesMap.set(type, (statusValuesMap.get(type) || 0) + Number(crystal.statusValue));
+  if (customStatusType && customStatusVal > 0) {
+    const type = canonicalStatus(customStatusType);
+    statusValuesMap.set(type, customStatusVal);
+  } else {
+    weaponStatuses.forEach(status => {
+      const type = canonicalStatus(status.type || status.statusType || status.status);
+      if (!type) return;
+      statusValuesMap.set(type, (statusValuesMap.get(type) || 0) + Math.max(0, Number(status.value) || 0));
+    });
   }
   const sigilStatus = readNumber('sigil-status');
+  const hasCrystal = Boolean(crystal && crystal.type && crystal.type !== 'none');
+  const featureStatusMultiplier = (featureActive && (type === 'sns' || (type === 'saf' && safInSwordMode)) && !hasCrystal) ? 1.2 : 1;
+  const statusUpMult = isChecked('skill-status-up') ? 1.125 : 1;
   const shishifunjinStatusMult = shishifunjinEleMap[shishifunjinLv] || 1.0;
-  const statusMultiplier = isChecked('skill-status-up') ? 1.125 : 1;
 
   let statusType = null;
   let totalStatusDisplay = 0;
   for (const [stType, baseVal] of statusValuesMap.entries()) {
     if (['毒', '麻痺', '睡眠', '爆破'].includes(stType) && baseVal > 0) {
-      const computed = Math.round((baseVal + sigilStatus) * shishifunjinStatusMult * statusMultiplier);
+      const computed = Math.floor((baseVal + sigilStatus) * statusUpMult * shishifunjinStatusMult * featureStatusMultiplier);
       if (computed > totalStatusDisplay) {
         statusType = stType;
         totalStatusDisplay = computed;

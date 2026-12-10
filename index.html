@@ -49,11 +49,63 @@
         </div>
       </div>
 
-      <div class="form-grid-3">
-        <div class="form-group">
-          <label for="weapon-search">武器検索</label>
-          <input type="text" id="weapon-search" placeholder="例: ガラティーン">
+      <div class="form-group" style="margin-top: 6px; margin-bottom: 4px;">
+        <label for="weapon-search">武器名検索（部分一致）</label>
+        <input type="text" id="weapon-search" placeholder="例: ガラティーン">
+      </div>
+
+      <!-- 小部屋準拠 3軸フィルタリング機能 -->
+      <div id="weapon-filter-container" style="margin-top: 6px; margin-bottom: 4px;">
+        <button type="button" id="weapon-filter-toggle" aria-expanded="false" style="width: 100%; display: flex; align-items: center; justify-content: space-between; background: rgba(15, 23, 42, 0.85); border: 1px solid rgba(148, 163, 184, 0.25); border-radius: 6px; color: #e2e8f0; font-size: 11.5px; padding: 5px 9px; cursor: pointer;">
+          <span id="weapon-filter-toggle-label">▼ 3軸フィルタ（種類・リーチ・入手区分）</span>
+          <span id="weapon-filter-badge-area" style="display: flex; align-items: center; gap: 6px;"></span>
+        </button>
+        <div id="weapon-filter-panel" style="display: none; margin-top: 5px; padding: 6px; background: rgba(15, 23, 42, 0.92); border: 1px solid rgba(148, 163, 184, 0.25); border-radius: 6px; flex-direction: column; gap: 6px;">
+          <div style="margin: 0;">
+            <label for="weapon-category-filter" style="font-size: 11px; color: #94a3b8; margin-bottom: 2px; display: block;">種類</label>
+            <select id="weapon-category-filter" style="width: 100%; background: #0f172a; border: 1px solid rgba(148, 163, 184, 0.28); border-radius: 4px; color: #e2e8f0; padding: 3px 6px; font-size: 11px;">
+              <option value="">すべて</option>
+              <option value="辿異武器">辿異武器</option>
+              <option value="辿異進化武器">辿異進化武器</option>
+              <option value="G級進化武器">G級進化武器</option>
+              <option value="始種武器">始種武器</option>
+              <option value="烈種・覇種武器">烈種・覇種武器</option>
+              <option value="遷悠武器">遷悠武器</option>
+              <option value="G級技巧武器">G級技巧武器</option>
+              <option value="G級武器">G級武器</option>
+              <option value="通常武器">通常武器</option>
+            </select>
+          </div>
+          <div style="margin: 0;">
+            <span style="font-size: 11px; color: #94a3b8; margin-bottom: 2px; display: block;">リーチ（複数選択可）</span>
+            <div id="filter-reach-chips" style="display: flex; flex-wrap: wrap; gap: 3px;">
+              <button type="button" class="weapon-filter-chip" data-filter-reach="特">特</button>
+              <button type="button" class="weapon-filter-chip" data-filter-reach="極短">極短</button>
+              <button type="button" class="weapon-filter-chip" data-filter-reach="短">短</button>
+              <button type="button" class="weapon-filter-chip" data-filter-reach="中">中</button>
+              <button type="button" class="weapon-filter-chip" data-filter-reach="長">長</button>
+              <button type="button" class="weapon-filter-chip" data-filter-reach="極長">極長</button>
+            </div>
+          </div>
+          <div style="margin: 0;">
+            <span style="font-size: 11px; color: #94a3b8; margin-bottom: 2px; display: block;">入手区分（複数選択可）</span>
+            <div id="filter-origin-chips" style="display: flex; flex-wrap: wrap; gap: 3px;">
+              <button type="button" class="weapon-filter-chip" data-filter-origin="通常">通常</button>
+              <button type="button" class="weapon-filter-chip" data-filter-origin="猟団">猟団</button>
+              <button type="button" class="weapon-filter-chip" data-filter-origin="祭">祭</button>
+              <button type="button" class="weapon-filter-chip" data-filter-origin="狩衛戦">狩衛戦</button>
+              <button type="button" class="weapon-filter-chip" data-filter-origin="パローネ">パローネ</button>
+              <button type="button" class="weapon-filter-chip" data-filter-origin="韋駄天">韋駄天</button>
+              <button type="button" class="weapon-filter-chip" data-filter-origin="イベント">イベント</button>
+              <button type="button" class="weapon-filter-chip" data-filter-origin="カフェ">カフェ</button>
+              <button type="button" class="weapon-filter-chip" data-filter-origin="ガチャ">ガチャ</button>
+              <button type="button" class="weapon-filter-chip" data-filter-origin="キット">キット</button>
+              <button type="button" class="weapon-filter-chip" data-filter-origin="パッケ">パッケ</button>
+              <button type="button" class="weapon-filter-chip" data-filter-origin="特典">特典</button>
+            </div>
+          </div>
         </div>
+      <div class="form-grid-3">
         <div class="form-group">
           <label for="weapon-element-filter">属性</label>
           <select id="weapon-element-filter">
@@ -132,11 +184,11 @@
         <div class="form-grid-4">
           <div class="form-group">
             <label for="weapon-raw" id="label-weapon-raw" title="表示攻撃力 ÷ 武器種係数">武器倍率</label>
-            <input type="number" id="weapon-raw" value="540" step="1">
+            <input type="number" id="weapon-raw" value="0" step="1">
           </div>
           <div class="form-group">
             <label for="weapon-affinity">会心率(%)</label>
-            <input type="number" id="weapon-affinity" value="10" step="1">
+            <input type="number" id="weapon-affinity" value="0" step="1">
           </div>
           <div class="form-group">
             <label for="weapon-sharpness">計算切れ味</label>
@@ -144,7 +196,48 @@
           </div>
           <div class="form-group">
             <label for="weapon-ele">属性値</label>
-            <input type="number" id="weapon-ele" value="2500" step="10">
+            <input type="number" id="weapon-ele" value="0" step="10">
+          </div>
+        </div>
+
+        <div class="form-grid-3" style="margin-top: 6px;">
+          <div class="form-group">
+            <label for="weapon-ele-type">属性種別</label>
+            <select id="weapon-ele-type">
+              <option value="" selected>なし</option>
+              <option value="火">火</option>
+              <option value="水">水</option>
+              <option value="雷">雷</option>
+              <option value="氷">氷</option>
+              <option value="龍">龍</option>
+              <option value="炎" title="炎 (火70%+龍70%)">炎</option>
+              <option value="雷極" title="雷極 (雷70%+龍70%)">雷極</option>
+              <option value="光" title="光 (火70%+雷70%)">光</option>
+              <option value="天翔" title="天翔 (火30%+水100%+雷70%)">天翔</option>
+              <option value="熾凍" title="熾凍 (火80%+氷80%+龍40%)">熾凍</option>
+              <option value="黒焔" title="黒焔 (火50%+龍150%)">黒焔</option>
+              <option value="奏" title="奏 (水100%+氷100%)">奏</option>
+              <option value="闇" title="闇 (氷80%+龍80%)">闇</option>
+              <option value="風" title="風 (雷80%+氷80%)">風</option>
+              <option value="響" title="響 (水100%+龍100%)">響</option>
+              <option value="紅魔" title="紅魔 (火150%+龍50%)">紅魔</option>
+              <option value="灼零" title="灼零 (火125%+氷125%)">灼零</option>
+              <option value="皇鳴" title="皇鳴 (雷150%+龍50%)">皇鳴</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="weapon-status-type">状態異常種別</label>
+            <select id="weapon-status-type">
+              <option value="" selected>なし</option>
+              <option value="毒">毒</option>
+              <option value="麻痺">麻痺</option>
+              <option value="睡眠">睡眠</option>
+              <option value="爆破">爆破</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="weapon-status">状態異常値</label>
+            <input type="number" id="weapon-status" value="0" min="0" step="10">
           </div>
         </div>
         <div class="damage-stats" id="damage-stats" aria-live="polite">
@@ -170,33 +263,33 @@
             <div class="form-group">
               <label for="skill-gougeki">剛撃</label>
               <select id="skill-gougeki" title="剛撃スキルによる攻撃力上昇">
-                <option value="0" title="なし (+0)">なし</option>
+                <option value="0" selected title="なし (+0)">なし</option>
                 <option value="20" title="剛撃+1 (+20)">剛撃+1</option>
                 <option value="35" title="剛撃+2 (+35)">剛撃+2</option>
                 <option value="50" title="剛撃+3 (+50)">剛撃+3</option>
                 <option value="80" title="剛撃+4 (+80)">剛撃+4</option>
-                <option value="150" selected title="剛撃+5 (+150)">剛撃+5</option>
+                <option value="150" title="剛撃+5 (+150)">剛撃+5</option>
                 <option value="200" title="剛撃+6 (+200)">剛撃+6</option>
               </select>
             </div>
             <div class="form-group">
               <label for="skill-issen">一閃</label>
               <select id="skill-issen" title="一閃スキルによる会心率・会心ダメージ倍率上昇">
-                <option value="0" title="なし">なし</option>
+                <option value="0" selected title="なし">なし</option>
                 <option value="1" title="一閃+1（会心+5% / 会心ダメージ1.35倍）">一閃+1</option>
                 <option value="2" title="一閃+2（会心+10% / 会心ダメージ1.40倍）">一閃+2</option>
-                <option value="3" selected title="一閃+3（会心+20% / 会心ダメージ1.50倍）">一閃+3</option>
+                <option value="3" title="一閃+3（会心+20% / 会心ダメージ1.50倍）">一閃+3</option>
               </select>
             </div>
             <div class="form-group">
               <label for="skill-mikiri">見切り</label>
               <select id="skill-mikiri" title="見切りスキルによる会心率上昇">
-                <option value="0" title="なし">なし</option>
+                <option value="0" selected title="なし">なし</option>
                 <option value="10" title="見切り+1（会心+10%）">見切り+1</option>
                 <option value="20" title="見切り+2（会心+20%）">見切り+2</option>
                 <option value="30" title="見切り+3（会心+30%）">見切り+3</option>
                 <option value="40" title="見切り+4（会心+40%）">見切り+4</option>
-                <option value="50" selected title="見切り+5（会心+50%）">見切り+5</option>
+                <option value="50" title="見切り+5（会心+50%）">見切り+5</option>
               </select>
             </div>
             <div class="form-group">
@@ -238,7 +331,7 @@
           </div>
           <div class="skill-check-grid">
             <label class="inline-check" title="武器倍率+100 / 会心+100% / 会心倍率1.5倍"><input type="checkbox" id="skill-futai"> 不退ノ構</label>
-            <label class="inline-check" title="秘伝書スキルの補正を適用"><input type="checkbox" id="skill-hiden" checked> <span id="label-hiden">秘伝スキル</span></label>
+            <label class="inline-check" title="秘伝書スキルの補正を適用"><input type="checkbox" id="skill-hiden"> <span id="label-hiden">秘伝スキル</span></label>
             <label class="inline-check" title="武器倍率1.20倍"><input type="checkbox" id="skill-touha"> 闘覇</label>
             <label class="inline-check" title="物理追撃"><input type="checkbox" id="skill-kenjutsu"> 剣術+2</label>
             <label class="inline-check" title="弱点特効"><input type="checkbox" id="skill-weakpoint"> 痛撃</label>
@@ -247,14 +340,14 @@
             <div class="form-group">
               <label for="weapon-style">スタイル（型）</label>
               <select id="weapon-style">
-                <option value="earth">地ノ型</option>
+                <option value="earth" selected>地ノ型</option>
                 <option value="heaven">天ノ型</option>
                 <option value="storm">嵐ノ型</option>
-                <option value="extreme" selected>極ノ型</option>
+                <option value="extreme">極ノ型</option>
               </select>
             </div>
             <div class="form-group check-align">
-              <label class="inline-check" title="モーション強化シジル適用"><input type="checkbox" id="skill-motion-sigil" checked> モーション強化シジル</label>
+              <label class="inline-check" title="モーション強化シジル適用"><input type="checkbox" id="skill-motion-sigil"> モーション強化シジル</label>
             </div>
           </div>
           <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; width: 100%; margin-bottom: 8px;">
@@ -359,6 +452,7 @@
             <label class="inline-check" title="氷属性攻撃強化【大】" style="white-space: nowrap;"><input type="checkbox" id="skill-element-ice-large"> 氷属性【大】</label>
             <label class="inline-check" title="龍属性攻撃強化【大】" style="white-space: nowrap;"><input type="checkbox" id="skill-element-dragon-large"> 龍属性【大】</label>
             <label class="inline-check" title="属性肉質20以上+5" style="white-space: nowrap;"><input type="checkbox" id="skill-element-weakpoint"> 属性特効</label>
+            <label class="inline-check" title="MHF-Z/ZZ フィーチャー武器補正（片手:属性/異常1.2倍, 大剣:溜め1.1倍, ガンランス/穿龍棍/排熱HBG:威力1.2倍, 他武器種:ユーティリティ効果）" style="white-space: nowrap;"><input type="checkbox" id="skill-feature-weapon"> フィーチャー武器</label>
           </div>
           </div>
         <div class="skill-panel" id="panel-items" role="tabpanel" aria-labelledby="tab-items" hidden>
@@ -706,10 +800,10 @@
     </section>
   </main>
 
-  <script src="js/config.js"></script>
-  <script src="js/calc.js"></script>
-  <script src="js/ui-controls.js"></script>
-  <script src="js/table-view.js"></script>
-  <script src="js/main.js"></script>
+  <script src="js/config.js?v=26"></script>
+  <script src="js/calc.js?v=26"></script>
+  <script src="js/ui-controls.js?v=26"></script>
+  <script src="js/table-view.js?v=26"></script>
+  <script src="js/main.js?v=26"></script>
 </body>
 </html>

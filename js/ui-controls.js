@@ -55,11 +55,9 @@ function populateMonsterSelect() {
   options.forEach(([key, label]) => select.add(new Option(label, key)));
   if (options.some(([key]) => key === previous)) {
     select.value = previous;
-  } else if (!previous && options.length) {
-    select.value = options[0][0];
-    setMonsterDefenseRate(select.value);
   } else {
     select.value = '';
+    setMonsterDefenseRate('');
   }
 }
 
@@ -69,7 +67,17 @@ function getMonsterKey(monster) {
 
 function setMonsterDefenseRate(monsterKey) {
   const defenseInput = document.getElementById('defense-rate');
-  if (!defenseInput || !monsterKey) return;
+  const preset = document.getElementById('defense-rate-preset');
+  if (!defenseInput) return;
+  if (!monsterKey) {
+    defenseInput.value = '1.00';
+    if (preset) {
+      preset.querySelector('optgroup[data-monster-quests]')?.remove();
+      preset.value = '1.00';
+    }
+    selectedMonsterQuest = null;
+    return;
+  }
   const monster = (Array.isArray(monstersData) ? monstersData : [])
     .find(row => getMonsterKey(row) === monsterKey);
   if (!monster) return;
@@ -80,7 +88,6 @@ function setMonsterDefenseRate(monsterKey) {
   selectedMonsterQuest = quests.find(quest =>
     Number.isFinite(Number(quest.def)) && Math.abs(Number(quest.def) - defenseRate) < 0.0001
   ) || null;
-  const preset = document.getElementById('defense-rate-preset');
   if (preset) preset.value = 'custom';
 }
 
@@ -211,6 +218,113 @@ function getWeaponStatusType(weapon) {
   return weapon.statusType || weapon.statuses?.[0]?.type || '';
 }
 
+// 武器の入手区分判定ヘルパー
+function matchWeaponOrigin(w, selectedOrigins) {
+  if (!selectedOrigins || selectedOrigins.length === 0) return true;
+  const originField = String(w.origin || '').trim();
+  const descField = `${w.desc || ''} ${w.description || ''} ${w.flavor || ''} ${w.sourceLabel || ''}`;
+  const textToSearch = `${originField} ${descField}`;
+
+  const originMapping = {
+    '猟団': ['猟団'],
+    '祭': ['祭', '狩人祭'],
+    '狩衛戦': ['狩衛戦', '迎撃'],
+    'パローネ': ['パローネ', '大航祭'],
+    '韋駄天': ['韋駄天'],
+    'イベント': ['イベント'],
+    'カフェ': ['カフェ', 'ネカフェ'],
+    'ガチャ': ['ガチャ', 'くじ'],
+    'キット': ['キット'],
+    'パッケ': ['パッケ'],
+    '特典': ['特典', 'シリアル']
+  };
+
+  const allSpecialKeywords = Object.values(originMapping).flat();
+
+  return selectedOrigins.some(orig => {
+    if (orig === '通常') {
+      return !allSpecialKeywords.some(kw => textToSearch.includes(kw));
+    }
+    const keywords = originMapping[orig] || [orig];
+    return keywords.some(kw => textToSearch.includes(kw));
+  });
+}
+
+// 武器のリーチ判定ヘルパー
+function matchWeaponReach(w, selectedReaches) {
+  if (!selectedReaches || selectedReaches.length === 0) return true;
+  const rawDesc = `${w.desc || ''} ${w.description || ''} ${w.flavor || ''}`;
+  const descMatch = rawDesc.match(/リーチ[：:]\s*(特殊|極短|極長|特|短|中|長)/);
+  let reach = (w.reach || (descMatch ? descMatch[1] : '') || '中').trim();
+  if (reach === '特殊') reach = '特';
+  return selectedReaches.includes(reach);
+}
+
+// 武器の種類（カテゴリ）判定ヘルパー
+function matchWeaponCategoryFilter(w, categoryFilter) {
+  if (!categoryFilter) return true;
+  const cat = detectWeaponCategory(w);
+  if (categoryFilter.includes('烈種') || categoryFilter.includes('覇種')) {
+    return /(?:烈種|覇種)/.test(cat);
+  }
+  const normalizedFilter = categoryFilter.replace(/武器$/, '');
+  const normalizedCat = cat.replace(/武器$/, '');
+  return normalizedCat === normalizedFilter;
+}
+
+// フィルタ状態の更新とUIバッジ・解除ボタン表示の制御
+function updateWeaponFilterStateUI() {
+  const categoryFilter = document.getElementById('weapon-category-filter')?.value || '';
+  const selectedReaches = Array.from(document.querySelectorAll('[data-filter-reach].active')).map(btn => btn.dataset.filterReach);
+  const selectedOrigins = Array.from(document.querySelectorAll('[data-filter-origin].active')).map(btn => btn.dataset.filterOrigin);
+
+  let activeCount = 0;
+  if (categoryFilter) activeCount++;
+  activeCount += selectedReaches.length;
+  activeCount += selectedOrigins.length;
+
+  const badgeArea = document.getElementById('weapon-filter-badge-area');
+  const toggleLabel = document.getElementById('weapon-filter-toggle-label');
+
+  if (badgeArea) {
+    badgeArea.innerHTML = '';
+    if (activeCount > 0) {
+      const countBadge = document.createElement('span');
+      countBadge.className = 'weapon-filter-badge';
+      countBadge.textContent = `絞り込み中: ${activeCount}件`;
+      badgeArea.appendChild(countBadge);
+
+      const resetBtn = document.createElement('button');
+      resetBtn.type = 'button';
+      resetBtn.className = 'weapon-filter-reset-btn';
+      resetBtn.textContent = '解除';
+      resetBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        resetWeaponFilters();
+      });
+      badgeArea.appendChild(resetBtn);
+    }
+  }
+
+  if (toggleLabel) {
+    const isExpanded = document.getElementById('weapon-filter-panel')?.style.display !== 'none';
+    const arrow = isExpanded ? '▲' : '▼';
+    toggleLabel.textContent = activeCount > 0
+      ? `${arrow} 3軸フィルタ（種類・リーチ・入手区分） [有効: ${activeCount}]`
+      : `${arrow} 3軸フィルタ（種類・リーチ・入手区分）`;
+  }
+}
+
+function resetWeaponFilters() {
+  const catSelect = document.getElementById('weapon-category-filter');
+  if (catSelect) catSelect.value = '';
+  document.querySelectorAll('.weapon-filter-chip.active').forEach(btn => btn.classList.remove('active'));
+  currentPage = 1;
+  populateWeaponList();
+  updateWeaponFilterStateUI();
+}
+
+
 function populateWeaponList() {
   const type = document.getElementById('weapon-type')?.value || 'sns';
   const sortMode = document.getElementById('weapon-sort')?.value || 'raw-desc';
@@ -218,6 +332,9 @@ function populateWeaponList() {
   const eleFilter = document.getElementById('weapon-element-filter')?.value || '';
   const statusFilter = document.getElementById('weapon-status-filter')?.value || '';
 
+  const categoryFilter = document.getElementById('weapon-category-filter')?.value || '';
+  const selectedReaches = Array.from(document.querySelectorAll('[data-filter-reach].active')).map(btn => btn.dataset.filterReach);
+  const selectedOrigins = Array.from(document.querySelectorAll('[data-filter-origin].active')).map(btn => btn.dataset.filterOrigin);
   const rawList = [...(weaponsCache[type] || [])].map(weapon => ({
     ...weapon,
     _levelNumber: getWeaponLevel(weapon)
@@ -278,6 +395,9 @@ function populateWeaponList() {
     if (searchQuery && !variants.some(w => (w.name || '').toLowerCase().includes(searchQuery))) return false;
     if (eleFilter && !variants.some(w => getWeaponElementType(w) === eleFilter)) return false;
     if (statusFilter && !variants.some(w => getWeaponStatusType(w) === statusFilter)) return false;
+    if (categoryFilter && !matchWeaponCategoryFilter(entry, categoryFilter)) return false;
+    if (selectedReaches.length > 0 && !variants.some(w => matchWeaponReach(w, selectedReaches))) return false;
+    if (selectedOrigins.length > 0 && !variants.some(w => matchWeaponOrigin(w, selectedOrigins))) return false;
     return true;
   });
 
@@ -398,6 +518,20 @@ function selectCustomWeapon(shouldCalculate = true) {
   selectedWeaponEntryId = null;
   const lvGroup = document.getElementById('weapon-level-group');
   if (lvGroup) lvGroup.style.display = "none";
+
+  const rawInput = document.getElementById('weapon-raw');
+  const affInput = document.getElementById('weapon-affinity');
+  const eleInput = document.getElementById('weapon-ele');
+  const eleTypeSelect = document.getElementById('weapon-ele-type');
+  const statusTypeSelect = document.getElementById('weapon-status-type');
+  const statusInput = document.getElementById('weapon-status');
+
+  if (rawInput) rawInput.value = 0;
+  if (affInput) affInput.value = 0;
+  if (eleInput) eleInput.value = 0;
+  if (eleTypeSelect) eleTypeSelect.value = '';
+  if (statusTypeSelect) statusTypeSelect.value = '';
+  if (statusInput) statusInput.value = 0;
 
   const infoEl = document.getElementById('selected-weapon-info');
   if (infoEl) infoEl.textContent = "カスタム入力中";
@@ -524,10 +658,10 @@ function detectWeaponCategory(w) {
   const desc = `${w.desc || ''} ${w.description || ''} ${w.flavor || ''}`;
   const variantsStr = JSON.stringify(w._levelVariants || w.levels || '');
   const level = getWeaponLevel(w);
-  const rawCat = w.category || w.rank || (w.type && !['sns','ds','gs','ls','hammer','hh','lance','gl','saf','tonfa','ms','lbg','hbg','bow'].includes(w.type) ? w.type : '');
+  const rawCat = (w.category || '').trim();
 
   if (/【(玲瓏|燦然|絢爛|煌然)】/.test(name) || level === 100 || /Lv\.?\s*100/i.test(variantsStr)) {
-    if (/^極/.test(name) || /辿異/.test(name) || /辿異/.test(desc) || rawCat === '辿異') {
+    if (/^極/.test(name) || /辿異/.test(name) || rawCat === '辿異') {
       return '辿異進化武器';
     }
     return 'G級進化武器';
@@ -536,6 +670,9 @@ function detectWeaponCategory(w) {
     return 'G級技巧武器';
   }
   if (rawCat) {
+    if (rawCat === '天廊' && (level === 50 || /Lv\.?\s*50/i.test(variantsStr) || (w._levelVariants && w._levelVariants.length > 0))) {
+      return 'G級武器';
+    }
     return rawCat.includes('武器') ? rawCat : `${rawCat}武器`;
   }
   if (/GR(200|400|600|800)/i.test(variantsStr) || /辿異/.test(name)) {
@@ -574,7 +711,22 @@ function getCategoryBadgeStyle(category) {
 function applyWeaponLevelData(w) {
   document.getElementById('weapon-raw').value = w.raw ?? 500;
   document.getElementById('weapon-affinity').value = w.affinity ?? 0;
-  document.getElementById('weapon-ele').value = w.ele ?? 0;
+  document.getElementById('weapon-ele').value = w.ele ?? (w.elements?.[0]?.value || 0);
+
+  const eleTypeSelect = document.getElementById('weapon-ele-type');
+  if (eleTypeSelect) {
+    const eleType = w.eleType || w.elements?.[0]?.type || '';
+    eleTypeSelect.value = eleType;
+  }
+
+  const statusTypeSelect = document.getElementById('weapon-status-type');
+  const statusInput = document.getElementById('weapon-status');
+  if (statusTypeSelect && statusInput) {
+    const stType = w.statusType || w.statuses?.[0]?.type || '';
+    const stVal = w.status || w.statuses?.[0]?.value || 0;
+    statusTypeSelect.value = stType;
+    statusInput.value = stVal;
+  }
 
   const infoEl = document.getElementById('selected-weapon-info');
   if (infoEl) {
@@ -770,13 +922,16 @@ function applyBestSharpnessFromGauge() {
   if (!sharpEl || !currentGauge) return;
 
   const targetSegments = currentGauge.normal;
-  if (!targetSegments) return;
+  if (!targetSegments || Object.keys(targetSegments).length === 0) {
+    sharpEl.value = "1.50"; // デフォルト白 (1.50)
+    return;
+  }
 
   let bestColor = "white";
   SHARPNESS_KEYS_LIST.forEach(color => {
     if ((targetSegments[color] || 0) > 0) bestColor = color;
   });
-  sharpEl.value = SHARPNESS_MULT_MAP[bestColor];
+  sharpEl.value = SHARPNESS_MULT_MAP[bestColor] || "1.50";
 }
 
 document.addEventListener('change', (e) => {
