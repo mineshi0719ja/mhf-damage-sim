@@ -5,6 +5,20 @@
   let currentLang = localStorage.getItem(STORAGE_KEY) || 'ja';
 
   const DICT = {
+    '更新履歴 (Changelog)': 'Changelog',
+    '更新履歴 Ver 1.0.1': 'Changelog Ver 1.0.1',
+    'DPS予測テーブルのコンボ列の非表示・カスタム削除・初期コンボ復元・共有コピーボタンの動作を修正': 'Fixed hide, delete, restore, and share-copy actions for combo columns in the DPS table',
+    '画面右下に更新履歴（Changelog）パネルを追加': 'Added the Changelog panel at the bottom-right corner',
+    '一般公開リリース（3カラム構成・全武器種対応）': 'Public release (3-column layout, all weapon types supported)',
+    '連続狩猟（最大5頭）＆制限時間クリア判定を追加': 'Added Consecutive Hunt queue (up to 5 monsters) & quest time-limit clear check',
+    'UIの日英切り替え（JP / EN）対応（順次拡大中）': 'Added JP / EN UI language toggle (expanding incrementally)',
+    'ヘッダにGitHub Issuesフィードバックリンクを設置': 'Added GitHub Issues feedback link in the header',
+    '・DPS予測テーブルのコンボ列の非表示・カスタム削除・初期コンボ復元・共有コピーボタンの動作を修正': '・Fixed hide, delete, restore, and share-copy actions for combo columns in the DPS table',
+    '・画面右下に更新履歴（Changelog）パネルを追加': '・Added the Changelog panel at the bottom-right corner',
+    '・一般公開リリース（3カラム構成・全武器種対応）': '・Public release (3-column layout, all weapon types supported)',
+    '・連続狩猟（最大5頭）＆制限時間クリア判定を追加': '・Added Consecutive Hunt queue (up to 5 monsters) & quest time-limit clear check',
+    '・UIの日英切り替え（JP / EN）対応（順次拡大中）': '・Added JP / EN UI language toggle (expanding incrementally)',
+    '・ヘッダにGitHub Issuesフィードバックリンクを設置': '・Added GitHub Issues feedback link in the header',
     'MHF-ZZ ダメージシミュレータ': 'MHF-ZZ Damage Simulator',
     '1. 武器設定': '1. Weapon Setup',
     '1. 武器選択': '1. Weapon Setup',
