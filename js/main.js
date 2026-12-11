@@ -1871,7 +1871,8 @@ function renderDpsTable(weaponState, targetList, dpsMatrixRows) {
     ? allQuests.find((q) => Number.isFinite(Number(q.def)) && Math.abs(Number(q.def) - defRateNow) < 0.0001 && Number(q.hp) > 0)
     : null;
   const maxQuestHp = allQuests.reduce((mx, q) => Math.max(mx, Number(q.hp) || 0), 0);
-  const monsterHp = Number(selectedMonsterQuest?.hp || rateMatchedQuest?.hp || baseRowHp || metaRow.hp || maxQuestHp || 0);
+  const rawMonsterHp = Number(selectedMonsterQuest?.hp || rateMatchedQuest?.hp || baseRowHp || metaRow.hp || maxQuestHp || 0);
+  const monsterHp = rawMonsterHp > 30000 ? 30000 : rawMonsterHp;
 
   if (summaryEl) {
     const descList = presets.map((p) => {
@@ -1899,6 +1900,7 @@ function renderDpsTable(weaponState, targetList, dpsMatrixRows) {
   });
   headHtml += '</tr>';
   thead.innerHTML = headHtml;
+  if (typeof syncHuntComboSelectorOptions === 'function') syncHuntComboSelectorOptions(presets);
 
   const phaseGroups = [];
   dpsMatrixRows.forEach((item) => {
@@ -1990,179 +1992,776 @@ function renderDpsTable(weaponState, targetList, dpsMatrixRows) {
   });
 
   tbody.innerHTML = bodyHtml;
+  lastDpsSnapshot = weaponState;
+  if (typeof renderDpsHuntQueue === 'function') renderDpsHuntQueue(weaponState);
 }
 
-function estimateMotionFrames(motionName, totalMv, hitCount) {
-  const name = String(motionName || '');
-  const mv = Number(totalMv) || 0;
-  const hits = Number(hitCount) || 1;
+// [CONSECUTIVE_HUNT_START]
 
-  if (/真空|極|溜め|フィニッシュ|竜撃|昇龍|穿極|解放|天翔/.test(name) || mv >= 75 || hits >= 4) {
-    return 48;
+// 連続狩猟（連戦）＆制限時間クリア判定
+// [CONSECUTIVE_HUNT_START]
+const CONSECUTIVE_HUNT_KEY = 'mhf_dps_hunt_queue_v3';
+
+function loadHuntQueue() {
+  try {
+    const raw = localStorage.getItem(CONSECUTIVE_HUNT_KEY);
+    if (!raw) return [];
+    const parsed = JSON.parse(raw);
+    if (!Array.isArray(parsed)) return [];
+    const cleaned = parsed.filter(item => {
+      if (!item || typeof (item.mLabel || item.monsterName || 'モンスター') !== 'string') return false;
+      const s = (item.mLabel || item.monsterName || 'モンスター').trim();
+      if (!s) return false;
+      if (s.includes('�') || /^[\s■-◿�?]+$/.test(s)) return false;
+      return true;
+    }).slice(0, 5);
+    if (cleaned.length !== parsed.length) {
+      saveHuntQueue(cleaned);
+    }
+    return cleaned;
+  } catch (e) {
+    return [];
   }
-  if (/突き|斬り上げ|横斬り|回避|ステップ|ジャブ|切り上げ/.test(name) || (mv > 0 && mv <= 28 && hits === 1)) {
-    return 20;
+}
+
+function saveHuntQueue(list) {
+  try {
+    localStorage.setItem(CONSECUTIVE_HUNT_KEY, JSON.stringify(list.slice(0, 5)));
+  } catch (e) {}
+}
+
+function syncHuntComboSelectorOptions(combos) {
+  const sel = document.getElementById('dps-hunt-combo-mode');
+  if (!sel) return;
+  const prev = sel.value || 'avg';
+  const baseOpts = [
+    { value: 'avg', label: '全コンボ平均' },
+    { value: 'max', label: '最大DPSコンボ' }
+  ];
+  const seen = new Set(['avg', 'max']);
+  (combos || []).forEach(c => {
+    const name = String(c.name || '').trim();
+    if (name && !seen.has('combo:' + name)) {
+      seen.add('combo:' + name);
+      baseOpts.push({ value: 'combo:' + name, label: name });
+    }
+  });
+  sel.innerHTML = baseOpts.map(o => `<option value="${o.value.replace(/"/g, '&quot;')}">${o.label.replace(/</g, '&lt;')}</option>`).join('');
+  if (seen.has(prev)) {
+    sel.value = prev;
+  } else {
+    sel.value = 'avg';
   }
-  return 30;
+}
+
+function getCleanDpsHeaderName(th) {
+  if (!th) return "";
+  const clone = th.cloneNode(true);
+  clone.querySelectorAll('button, .dps-custom-badge, span[style*="border-radius"], small, div').forEach(el => el.remove());
+  let name = (clone.textContent || "").split("\n")[0].trim();
+  name = name.replace(/カスタム\s*$/, "").replace(/[🔗×]+/g, "").trim();
+  return name;
+}
+
+function getCurrentMonsterSnapInfo() {
+  const monSel = document.getElementById('monster-select');
+  let mKey = '';
+  let mName = '';
+  if (monSel && monSel.selectedIndex >= 0) {
+    const opt = monSel.options[monSel.selectedIndex];
+    mKey = (monSel.value || (opt ? opt.value : '') || '').trim();
+    const optTxt = opt ? opt.textContent.trim() : '';
+    if (optTxt && optTxt !== 'モンスターを選択') {
+      mName = optTxt;
+    }
+  }
+  if (!mName && mKey) mName = mKey;
+  if (!mKey && !mName) return null;
+  if (!mKey) mKey = mName;
+
+  const defPreset = document.getElementById('defense-rate-preset');
+  let qName = '通常';
+  if (defPreset && defPreset.selectedIndex >= 0) {
+    const qOpt = defPreset.options[defPreset.selectedIndex];
+    const qTxt = qOpt ? qOpt.textContent.trim() : '';
+    if (qTxt) {
+      if (qTxt.includes('カスタム')) {
+        qName = 'カスタム';
+      } else {
+        qName = qTxt.replace(/\s*\([0-9.]+\)\s*$/, '').trim() || qTxt;
+      }
+    }
+  }
+
+  let hp = 0;
+  const hpInput = document.getElementById('monster-hp-display') || document.getElementById('dps-monster-hp');
+  if (hpInput) {
+    const num = parseInt(String(hpInput.value || hpInput.textContent || '').replace(/[^0-9]/g, ''), 10);
+    if (num > 0) hp = num;
+  }
+  if (!hp && typeof monstersData !== 'undefined' && Array.isArray(monstersData)) {
+    const found = monstersData.find(r => (typeof getMonsterKey === 'function' ? getMonsterKey(r) : r.name) === mKey || r.name === mName);
+    if (found && Number(found.hp) > 0) {
+      hp = Number(found.hp);
+    }
+  }
+  if (hp > 30000) hp = 30000;
+  if (!hp) hp = 30000;
+
+  const targetModeSel = document.getElementById('dps-hunt-target-mode');
+  const targetMode = targetModeSel ? targetModeSel.value : 'avg';
+  const partName = targetMode === 'max' ? '最大DPS部位' : '全部位平均';
+
+  const comboSel = document.getElementById('dps-hunt-combo-mode');
+  const comboVal = comboSel ? String(comboSel.value || 'avg') : 'avg';
+  const comboOptText = (comboSel && comboSel.selectedIndex >= 0)
+    ? comboSel.options[comboSel.selectedIndex].textContent.trim()
+    : '';
+
+  const ths = Array.from(document.querySelectorAll('#dps-matrix-head th'));
+  const comboCols = [];
+  ths.forEach((th, idx) => {
+    if (idx < 2) return;
+    const clone = th.cloneNode(true);
+    clone.querySelectorAll('button, .dps-custom-badge, span[style*="border-radius"], small, div').forEach(el => el.remove());
+    let name = clone.textContent.replace(/\s+/g, ' ').trim();
+    name = name.replace(/カスタム\s*$/, '').replace(/[🔗×]+/g, '').trim();
+    if (name) {
+      comboCols.push({ colIdx: idx, name: name });
+    }
+  });
+
+  const rows = Array.from(document.querySelectorAll('#dps-matrix-body tr'));
+  const colStats = comboCols.map(c => ({ colIdx: c.colIdx, name: c.name, vals: [] }));
+
+  rows.forEach(tr => {
+    const tds = Array.from(tr.querySelectorAll('td'));
+    if (tds.length <= 2) return;
+    colStats.forEach(cs => {
+      const td = tds[cs.colIdx];
+      if (!td) return;
+      const txt = td.textContent || '';
+      const m = txt.match(/([0-9]+(?:\.[0-9]+)?)\s*\/s/);
+      if (m) {
+        const v = parseFloat(m[1]);
+        if (v > 0) cs.vals.push(v);
+      }
+    });
+  });
+
+  const validCols = colStats.filter(cs => cs.vals.length > 0).map(cs => {
+    const avg = cs.vals.reduce((a, b) => a + b, 0) / cs.vals.length;
+    const max = Math.max(...cs.vals);
+    return {
+      name: cs.name,
+      dps: targetMode === 'max' ? max : avg
+    };
+  });
+
+  let selectedDps = 0;
+  let comboLabel = '全コンボ平均';
+
+  if (validCols.length > 0) {
+    if (comboVal === 'avg') {
+      selectedDps = validCols.reduce((a, b) => a + b.dps, 0) / validCols.length;
+      comboLabel = '全コンボ平均';
+    } else if (comboVal === 'max') {
+      const best = validCols.reduce((a, b) => (b.dps > a.dps ? b : a), validCols[0]);
+      selectedDps = best.dps;
+      comboLabel = best.name;
+    } else {
+      const cleanVal = comboVal.replace(/^preset:/, '').trim();
+      const matched = validCols.find(c =>
+        c.name === comboVal ||
+        c.name === cleanVal ||
+        (comboOptText && c.name === comboOptText) ||
+        (comboOptText && c.name.includes(comboOptText)) ||
+        (comboOptText && comboOptText.includes(c.name))
+      );
+      if (matched) {
+        selectedDps = matched.dps;
+        comboLabel = matched.name;
+      } else {
+        selectedDps = validCols.reduce((a, b) => a + b.dps, 0) / validCols.length;
+        comboLabel = comboOptText || '全コンボ平均';
+      }
+    }
+  }
+
+  selectedDps = Math.round(selectedDps * 10) / 10;
+  const estSec = selectedDps > 0 ? Math.round(hp / selectedDps) : 0;
+
+  return {
+    mKey: mKey,
+    mName: mName,
+    mLabel: mName,
+    monsterName: mName,
+    qName: qName,
+    qLabel: qName,
+    questName: qName,
+    hp: hp,
+    dps: selectedDps,
+    estSec: estSec,
+    comboName: comboLabel,
+    partName: partName
+  };
+}
+
+function renderHuntQueueBar() {
+  const bar = document.getElementById("dps-hunt-queue-bar");
+  if (!bar) return;
+
+  const queue = loadHuntQueue();
+  if (!queue.length) {
+    bar.style.display = "none";
+    bar.innerHTML = "";
+    return;
+  }
+
+  bar.style.display = "flex";
+  bar.style.flexWrap = "wrap";
+  bar.style.alignItems = "center";
+  bar.style.gap = "6px";
+
+  const intervalSec = Math.max(0, parseInt(document.getElementById("dps-hunt-interval")?.value || "25", 10) || 0);
+  const limitSec = Math.max(60, parseInt(document.getElementById("dps-hunt-time-limit")?.value || "3000", 10) || 3000);
+
+  let totalHuntSec = 0;
+  let validCount = 0;
+
+  const badgesHtml = queue.map((item, idx) => {
+    const useHp = Number(item.hp) || 0;
+    const useDps = Number(item.dps) || 0;
+    const useSec = Number(item.estSec) || (useHp > 0 && useDps > 0 ? Math.round(useHp / useDps) : 0);
+    const useCombo = item.comboName || "全コンボ平均";
+    const usePart = item.partName || "全部位平均";
+    const mTitle = item.mLabel || item.monsterName || "モンスター";
+    const qTitle = item.qLabel || item.questName || "通常";
+
+    if (useSec > 0) {
+      totalHuntSec += useSec;
+      validCount += 1;
+    }
+
+    const timeLabel = useSec > 0
+      ? `${formatClearSeconds(useSec)} (${escapeHtml(useCombo)}/${escapeHtml(usePart)} ${useDps.toFixed(1)}/s)`
+      : "算出不可";
+
+    return `<span style="display:inline-flex;align-items:center;gap:5px;padding:3px 8px;border-radius:4px;background:rgba(30,41,59,0.95);border:1px solid #475569;color:#e2e8f0;font-size:11px;">` +
+      `<strong style="color:#38bdf8;">#${idx + 1}</strong> ` +
+      `<span>${escapeHtml(mTitle)}</span> ` +
+      `<span style="color:#94a3b8;">[${escapeHtml(qTitle)}]</span> ` +
+      `<span style="color:#fbbf24;font-weight:600;">${timeLabel}</span> ` +
+      `<button type="button" data-hunt-del-id="${escapeHtml(item.id)}" title="削除" style="background:none;border:none;color:#f87171;cursor:pointer;font-weight:700;padding:0 2px;font-size:13px;">×</button>` +
+      `</span>`;
+  }).join("");
+
+  const totalWaitSec = Math.max(0, queue.length - 1) * intervalSec;
+  const grandTotalSec = totalHuntSec + totalWaitSec;
+  const limitMin = Math.floor(limitSec / 60);
+
+  let statusHtml = "";
+  if (validCount > 0) {
+    const diffSec = limitSec - grandTotalSec;
+    if (diffSec >= 0) {
+      statusHtml = `<span style="margin-left:auto;padding:3px 10px;border-radius:4px;background:rgba(6,78,59,0.9);border:1px solid #10b981;color:#6ee7b7;font-size:11px;font-weight:700;white-space:nowrap;">` +
+        `合計 ${formatClearSeconds(grandTotalSec)} (討伐${formatClearSeconds(totalHuntSec)} + 移動${formatClearSeconds(totalWaitSec)}) / 制限${limitMin}分 → ✅ クリア可能 (残り ${formatClearSeconds(diffSec)})` +
+        `</span>`;
+    } else {
+      statusHtml = `<span style="margin-left:auto;padding:3px 10px;border-radius:4px;background:rgba(127,29,29,0.9);border:1px solid #ef4444;color:#fca5a5;font-size:11px;font-weight:700;white-space:nowrap;">` +
+        `合計 ${formatClearSeconds(grandTotalSec)} (討伐${formatClearSeconds(totalHuntSec)} + 移動${formatClearSeconds(totalWaitSec)}) / 制限${limitMin}分 → ❌ 時間切れ (${formatClearSeconds(Math.abs(diffSec))} 超過)` +
+        `</span>`;
+    }
+  }
+
+  bar.innerHTML = badgesHtml + statusHtml;
 }
 
 document.addEventListener('click', (e) => {
   const el = e.target instanceof Element ? e.target : e.target?.parentElement;
   if (!el) return;
 
-  const copyBtn = el.closest('[data-custom-copy-id]');
-  if (copyBtn) {
-    e.preventDefault();
-    const copyId = copyBtn.getAttribute('data-custom-copy-id');
-    const cur = getCustomPresetsForCurrentScope();
-    const item = cur.find((p) => String(p.id) === String(copyId));
-    if (!item) {
-      showDpsCustomFeedback('対象のカスタムコンボが見つかりません', true);
+  if (el.closest('#dps-hunt-add-btn')) {
+    const queue = loadHuntQueue();
+    if (queue.length >= 5) {
+      if (typeof showDpsCustomFeedback === 'function') showDpsCustomFeedback('連戦リストは最大5頭までです', true);
       return;
     }
-    const payload = {
-      w: document.getElementById('weapon-type')?.value || 'sns',
-      s: document.getElementById('weapon-style')?.value || 'extreme',
-      m: document.getElementById('weapon-motion-mode')?.value || 'default',
-      presets: [{ name: item.name, steps: item.steps }]
-    };
-    const code = 'MHF_DPS:' + encodeDpsSharePayload(payload);
-    copyTextToClipboardSafe(code, `「${item.name}」の共有コードをコピーしました`);
-    return;
-  }
-
-  if (el.closest('#dps-custom-import-btn')) {
-    const input = window.prompt('共有コード（MHF_DPS:...）または共有URLを貼り付けてください:');
-    if (input !== null) {
-      importDpsComboFromInput(input);
-    }
-    return;
-  }
-
-  if (el.closest('#dps-step-add-btn')) {
-    const motion = document.getElementById('dps-motion-picker')?.value || '';
-    const frames = Math.max(1, parseInt(document.getElementById('dps-step-frames')?.value || '30', 10) || 30);
-    if (!motion) {
-      showDpsCustomFeedback('モーションを選択してください', true);
+    const snap = getCurrentMonsterSnapInfo();
+    if (!snap.mKey || snap.dps <= 0 || snap.hp <= 0) {
+      if (typeof showDpsCustomFeedback === 'function') showDpsCustomFeedback('先に対象モンスターを選択してDPSを計算してください', true);
       return;
     }
-    dpsDraftSteps.push({ motion, frames, count: 1 });
-    renderDpsDraftSteps();
+    queue.push(snap);
+    saveHuntQueue(queue);
+    renderHuntQueueBar();
+    if (typeof showDpsCustomFeedback === 'function') showDpsCustomFeedback(`「${snap.mLabel}」を連戦リストに追加しました (${queue.length}/5頭)`);
     return;
   }
 
-  const delBtn = el.closest('[data-draft-del]');
+  const delBtn = el.closest('[data-hunt-del-id]');
   if (delBtn) {
-    const idx = parseInt(delBtn.getAttribute('data-draft-del'), 10);
-    if (!Number.isNaN(idx)) {
-      dpsDraftSteps.splice(idx, 1);
-      renderDpsDraftSteps();
-    }
+    const delId = delBtn.getAttribute('data-hunt-del-id');
+    const queue = loadHuntQueue().filter((x) => String(x.id) !== String(delId));
+    saveHuntQueue(queue);
+    renderHuntQueueBar();
     return;
   }
 
-  if (el.closest('#dps-step-clear-btn')) {
-    dpsDraftSteps = [];
-    renderDpsDraftSteps();
-    return;
+  if (el.closest('#dps-hunt-clear-btn')) {
+    saveHuntQueue([]);
+    renderHuntQueueBar();
+    if (typeof showDpsCustomFeedback === 'function') showDpsCustomFeedback('連戦リストをクリアしました');
   }
+});
 
-  if (el.closest('#dps-custom-add-btn')) {
-    if (!dpsDraftSteps.length) {
-      showDpsCustomFeedback('先に「+技追加」で技を追加してください', true);
+['dps-hunt-target-mode', 'dps-hunt-interval', 'dps-hunt-time-limit'].forEach((id) => {
+  document.getElementById(id)?.addEventListener('change', renderHuntQueueBar);
+  document.getElementById(id)?.addEventListener('input', renderHuntQueueBar);
+});
+
+const origRenderDpsTable = renderDpsTable;
+renderDpsTable = function(...args) {
+  origRenderDpsTable.apply(this, args);
+  renderHuntQueueBar();
+};
+
+if (document.readyState === 'loading') {
+  document.addEventListener('DOMContentLoaded', () => setTimeout(renderHuntQueueBar, 200));
+} else {
+  setTimeout(renderHuntQueueBar, 200);
+}
+// [CONSECUTIVE_HUNT_END]
+
+// [COMBO_BUILDER_RESTORED_EVENTS]
+(function restoreComboBuilderEvents() {
+  if (window.__comboBuilderRestored) return;
+  window.__comboBuilderRestored = true;
+
+  document.addEventListener('click', (e) => {
+    const el = e.target instanceof Element ? e.target : e.target?.parentElement;
+    if (!el) return;
+
+    if (el.closest('#dps-step-add-btn')) {
+      const motion = document.getElementById('dps-motion-picker')?.value || '';
+      const frames = Math.max(1, parseInt(document.getElementById('dps-step-frames')?.value || '30', 10) || 30);
+      if (!motion) {
+        if (typeof showDpsCustomFeedback === 'function') showDpsCustomFeedback('モーションを選択してください', true);
+        return;
+      }
+      if (!Array.isArray(window.dpsDraftSteps)) {
+        window.dpsDraftSteps = (typeof dpsDraftSteps !== 'undefined' && Array.isArray(dpsDraftSteps)) ? dpsDraftSteps : [];
+      }
+      window.dpsDraftSteps.push({ motion, frames, count: 1 });
+      if (typeof dpsDraftSteps !== 'undefined' && dpsDraftSteps !== window.dpsDraftSteps) {
+        dpsDraftSteps.length = 0;
+        dpsDraftSteps.push(...window.dpsDraftSteps);
+      }
+      if (typeof renderDpsDraftSteps === 'function') renderDpsDraftSteps();
       return;
     }
-    const all = loadAllCustomDpsPresets();
-    const scope = getDpsScopeKey();
-    const cur = Array.isArray(all[scope]) ? all[scope] : [];
-    const nameInput = document.getElementById('dps-custom-name');
-    const name = (nameInput?.value || '').trim() || `カスタム${cur.length + 1}`;
-    cur.push({
-      id: 'custom_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
-      name,
-      isCustom: true,
-      steps: dpsDraftSteps.map((s) => ({ ...s }))
-    });
-    all[scope] = cur;
-    saveAllCustomDpsPresets(all);
-    dpsDraftSteps = [];
-    if (nameInput) nameInput.value = '';
-    renderDpsDraftSteps();
-    showDpsCustomFeedback(`「${name}」を登録しました`);
-    if (typeof calculate === 'function') calculate();
-    return;
+
+    const delDraftBtn = el.closest('[data-draft-del]');
+    if (delDraftBtn) {
+      const idx = parseInt(delDraftBtn.getAttribute('data-draft-del'), 10);
+      if (!Number.isNaN(idx) && typeof dpsDraftSteps !== 'undefined' && Array.isArray(dpsDraftSteps)) {
+        dpsDraftSteps.splice(idx, 1);
+        if (typeof renderDpsDraftSteps === 'function') renderDpsDraftSteps();
+      }
+      return;
+    }
+
+    if (el.closest('#dps-step-clear-btn')) {
+      if (typeof dpsDraftSteps !== 'undefined' && Array.isArray(dpsDraftSteps)) {
+        dpsDraftSteps.length = 0;
+      }
+      if (typeof renderDpsDraftSteps === 'function') renderDpsDraftSteps();
+      return;
+    }
+
+    if (el.closest('#dps-custom-add-btn')) {
+      const steps = (typeof dpsDraftSteps !== 'undefined' && Array.isArray(dpsDraftSteps)) ? dpsDraftSteps : [];
+      if (!steps.length) {
+        if (typeof showDpsCustomFeedback === 'function') showDpsCustomFeedback('先に「+技追加」で技を追加してください', true);
+        return;
+      }
+      if (typeof loadAllCustomDpsPresets === 'function' && typeof getDpsScopeKey === 'function' && typeof saveAllCustomDpsPresets === 'function') {
+        const all = loadAllCustomDpsPresets();
+        const scope = getDpsScopeKey();
+        const cur = Array.isArray(all[scope]) ? all[scope] : [];
+        const nameInput = document.getElementById('dps-custom-name');
+        const name = (nameInput?.value || '').trim() || `カスタム${cur.length + 1}`;
+        cur.push({
+          id: 'custom_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+          name,
+          isCustom: true,
+          steps: steps.map((s) => ({ ...s }))
+        });
+        all[scope] = cur;
+        saveAllCustomDpsPresets(all);
+        steps.length = 0;
+        if (nameInput) nameInput.value = '';
+        if (typeof renderDpsDraftSteps === 'function') renderDpsDraftSteps();
+        if (typeof showDpsCustomFeedback === 'function') showDpsCustomFeedback(`「${name}」を登録しました`);
+        if (typeof calculate === 'function') calculate();
+      }
+      return;
+    }
+
+    if (el.closest('#dps-custom-import-btn')) {
+      const input = window.prompt('共有コード（MHF_DPS:...）または共有URLを貼り付けてください:');
+      if (input !== null && typeof importDpsComboFromInput === 'function') {
+        importDpsComboFromInput(input);
+      }
+      return;
+    }
+
+    const customDelBtn = el.closest('[data-custom-del-id]');
+    if (customDelBtn) {
+      const customDelId = customDelBtn.getAttribute('data-custom-del-id');
+      if (typeof loadAllCustomDpsPresets === 'function' && typeof getDpsScopeKey === 'function' && typeof saveAllCustomDpsPresets === 'function') {
+        const all = loadAllCustomDpsPresets();
+        const scope = getDpsScopeKey();
+        const cur = Array.isArray(all[scope]) ? all[scope] : [];
+        all[scope] = cur.filter((p) => String(p.id) !== String(customDelId));
+        saveAllCustomDpsPresets(all);
+        if (typeof showDpsCustomFeedback === 'function') showDpsCustomFeedback('カスタムコンボを削除しました');
+        if (typeof calculate === 'function') calculate();
+      }
+      return;
+    }
+
+    const builtinHideBtn = el.closest('[data-builtin-hide-id]');
+    if (builtinHideBtn) {
+      const hideId = builtinHideBtn.getAttribute('data-builtin-hide-id');
+      if (typeof loadAllHiddenDpsPresets === 'function' && typeof getDpsScopeKey === 'function' && typeof saveAllHiddenDpsPresets === 'function') {
+        const all = loadAllHiddenDpsPresets();
+        const scope = getDpsScopeKey();
+        const cur = Array.isArray(all[scope]) ? all[scope] : [];
+        if (!cur.includes(hideId)) cur.push(hideId);
+        all[scope] = cur;
+        saveAllHiddenDpsPresets(all);
+        if (typeof showDpsCustomFeedback === 'function') showDpsCustomFeedback('初期プリセットを非表示にしました');
+        if (typeof calculate === 'function') calculate();
+      }
+      return;
+    }
+  });
+})();
+
+// [MOTION_PICKER_AUTO_FRAMES_START]
+(function bindAutoMotionFrames() {
+  if (window.__autoMotionFramesBound) return;
+  window.__autoMotionFramesBound = true;
+
+  function estimateFrames(motionName, totalMv, hitCount) {
+    const name = String(motionName || '');
+    const mv = Number(totalMv) || 0;
+    const hits = Number(hitCount) || 1;
+
+    if (/真空|極|溜め|フィニッシュ|竜撃|昇龍|穿極|解放|天翔/.test(name) || mv >= 75 || hits >= 4) {
+      return 48;
+    }
+    if (/突き|斬り上げ|横斬り|回避|ステップ|ジャブ|切り上げ/.test(name) || (mv > 0 && mv <= 28 && hits === 1)) {
+      return 20;
+    }
+    return 30;
   }
 
-  const hideBtn = el.closest('[data-builtin-hide-id]');
-  if (hideBtn) {
-    const builtinHideId = hideBtn.getAttribute('data-builtin-hide-id');
-    const all = loadAllHiddenBuiltins();
-    const scope = getDpsScopeKey();
-    const cur = Array.isArray(all[scope]) ? all[scope] : [];
-    if (!cur.includes(builtinHideId)) cur.push(builtinHideId);
-    all[scope] = cur;
-    saveAllHiddenBuiltins(all);
-    showDpsCustomFeedback('初期コンボを非表示にしました');
-    if (typeof calculate === 'function') calculate();
-    return;
-  }
+  document.addEventListener('change', (e) => {
+    const picker = e.target && e.target.closest ? e.target.closest('#dps-motion-picker') : null;
+    if (!picker) return;
+    const mName = picker.value;
+    const framesInput = document.getElementById('dps-step-frames');
+    if (!mName || !framesInput) return;
 
-  if (el.closest('#dps-restore-builtins-btn')) {
-    const all = loadAllHiddenBuiltins();
-    delete all[getDpsScopeKey()];
-    saveAllHiddenBuiltins(all);
-    showDpsCustomFeedback('初期コンボを復元しました');
-    if (typeof calculate === 'function') calculate();
-    return;
-  }
-
-  const customDelBtn = el.closest('[data-custom-del-id]');
-  if (customDelBtn) {
-    const customDelId = customDelBtn.getAttribute('data-custom-del-id');
-    const all = loadAllCustomDpsPresets();
-    const scope = getDpsScopeKey();
-    const cur = Array.isArray(all[scope]) ? all[scope] : [];
-    all[scope] = cur.filter((p) => p.id !== customDelId);
-    saveAllCustomDpsPresets(all);
-    showDpsCustomFeedback('カスタムコンボを削除しました');
-    if (typeof calculate === 'function') calculate();
-    return;
-  }
-});
-
-document.getElementById('dps-uptime-rate')?.addEventListener('change', () => {
-  if (typeof calculate === 'function') calculate();
-});
-
-document.getElementById('dps-motion-picker')?.addEventListener('change', (e) => {
-  const mName = e.target.value;
-  const framesInput = document.getElementById('dps-step-frames');
-  if (!mName || !framesInput) return;
-
-  let mv = 0;
-  let hits = 1;
-  if (typeof motionsData !== 'undefined' && motionsData?.weapons) {
+    let mv = 0;
+    let hits = 1;
     const wType = document.getElementById('weapon-type')?.value || 'sns';
-    const modes = motionsData.weapons[wType]?.modes || [];
-    for (const md of modes) {
-      const found = (md.motions || []).find((m) => m.name === mName);
+    const wData = (typeof motionsData !== 'undefined' && motionsData?.weapons)
+      ? (motionsData.weapons[wType] || motionsData[wType])
+      : null;
+
+    if (wData) {
+      const candidates = [];
+      if (Array.isArray(wData.modes)) {
+        wData.modes.forEach((md) => {
+          if (Array.isArray(md.motions)) candidates.push(...md.motions);
+          if (md.styles && typeof md.styles === 'object') {
+            Object.values(md.styles).forEach((arr) => {
+              if (Array.isArray(arr)) candidates.push(...arr);
+            });
+          }
+        });
+      } else if (Array.isArray(wData.motions)) {
+        candidates.push(...wData.motions);
+      } else if (Array.isArray(wData)) {
+        candidates.push(...wData);
+      } else if (typeof wData === 'object') {
+        Object.values(wData).forEach((arr) => {
+          if (Array.isArray(arr)) candidates.push(...arr);
+        });
+      }
+
+      const found = candidates.find((m) => m && m.name === mName)
+        || candidates.find((m) => m && typeof m.name === 'string' && mName.startsWith(m.name));
       if (found) {
         const hList = Array.isArray(found.hits) ? found.hits : [{ mv: found.mv || 15 }];
         mv = hList.reduce((acc, h) => acc + (Number(h.mv) || 0), 0);
         hits = hList.length;
-        break;
       }
     }
-  }
-  framesInput.value = String(estimateMotionFrames(mName, mv, hits));
-});
 
-if (document.readyState === 'loading') {
-  document.addEventListener('DOMContentLoaded', () => {
-    applyDpsSharedUrlIfPresent();
-    updateDpsRestoreButton();
+    framesInput.value = String(estimateFrames(mName, mv, hits));
   });
-} else {
-  applyDpsSharedUrlIfPresent();
-  updateDpsRestoreButton();
+})();
+// [MOTION_PICKER_AUTO_FRAMES_END]
+
+
+
+// --- 連戦バッジ個別削除 & 全クリア 確実ハンドラ ---
+if (!window.__huntDeleteWired) {
+  window.__huntDeleteWired = true;
+  document.addEventListener('click', (e) => {
+    const delBtn = e.target && e.target.closest ? e.target.closest('[data-hunt-del-id]') : null;
+    if (delBtn) {
+      e.preventDefault();
+      e.stopPropagation();
+      const delId = delBtn.getAttribute('data-hunt-del-id');
+      const curList = typeof loadHuntQueue === 'function' ? loadHuntQueue() : [];
+      const nextList = curList.filter(item => String(item.id) !== String(delId));
+      if (typeof saveHuntQueue === 'function') saveHuntQueue(nextList);
+      if (typeof renderHuntQueueBar === 'function') renderHuntQueueBar();
+      return;
+    }
+    const clearBtn = e.target && e.target.closest ? e.target.closest('#dps-hunt-clear-btn') : null;
+    if (clearBtn) {
+      e.preventDefault();
+      e.stopPropagation();
+      if (typeof saveHuntQueue === 'function') saveHuntQueue([]);
+      if (typeof renderHuntQueueBar === 'function') renderHuntQueueBar();
+      return;
+    }
+  }, true);
 }
+
+
+if (!window.__mhfHuntDeleteBound) {
+  window.__mhfHuntDeleteBound = true;
+  document.addEventListener('click', (e) => {
+    const delBtn = e.target.closest('[data-hunt-del-id]');
+    if (delBtn) {
+      e.preventDefault();
+      e.stopPropagation();
+      const delId = delBtn.getAttribute('data-hunt-del-id');
+      if (typeof loadHuntQueue === 'function' && typeof saveHuntQueue === 'function') {
+        const nextQ = loadHuntQueue().filter((it) => String(it.id) !== String(delId));
+        saveHuntQueue(nextQ);
+        if (typeof renderHuntQueueBar === 'function') renderHuntQueueBar();
+      }
+      return;
+    }
+    const clearBtn = e.target.closest('#dps-hunt-clear-btn');
+    if (clearBtn) {
+      e.preventDefault();
+      if (typeof saveHuntQueue === 'function') {
+        saveHuntQueue([]);
+        if (typeof renderHuntQueueBar === 'function') renderHuntQueueBar();
+      }
+    }
+  });
+}
+
+/* === CONSECUTIVE HUNT CLICK LISTENER START === */
+(function initConsecutiveHuntDelegation() {
+  if (window.__mhfHuntDelegationBound) return;
+  window.__mhfHuntDelegationBound = true;
+
+  document.addEventListener('click', (e) => {
+    const addBtn = e.false && target.closest('#dps-hunt-add-btn');
+    if (addBtn) {
+      e.preventDefault();
+      const monSel = document.getElementById('monster-select');
+      const mKey = monSel ? monSel.value : '';
+      if (!mKey) {
+        if (typeof showDpsToast === 'function') showDpsToast('先に対象モンスターを選択してください', true);
+        return;
+      }
+      const queue = typeof loadHuntQueue === 'function' ? loadHuntQueue() : [];
+      if (queue.length >= 5) {
+        if (typeof showDpsToast === 'function') showDpsToast('連戦リストは最大5頭までです', true);
+        return;
+      }
+      const snap = getCurrentMonsterSnapInfo();
+      const item = {
+        id: 'hunt_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+        mKey: snap.mKey,
+        mLabel: snap.mLabel,
+        monsterName: snap.monsterName,
+        qLabel: snap.qLabel,
+        questName: snap.questName,
+        hp: snap.hp,
+        dps: snap.dps,
+        estSec: snap.estSec,
+        comboName: snap.comboName,
+        partName: snap.partName
+      };
+      queue.push(item);
+      if (typeof saveHuntQueue === 'function') saveHuntQueue(queue);
+      if (typeof renderHuntQueueBar === 'function') renderHuntQueueBar();
+      if (typeof showDpsToast === 'function') {
+        showDpsToast(`${item.mLabel} [${item.qLabel}] を連戦リストに追加しました`);
+      }
+      return;
+    }
+
+    const delBtn = e.target.closest('[data-hunt-del-id]');
+    if (delBtn) {
+      e.preventDefault();
+      const delId = delBtn.getAttribute('data-hunt-del-id');
+      const queue = (typeof loadHuntQueue === 'function' ? loadHuntQueue() : []).filter(x => x.id !== delId);
+      if (typeof saveHuntQueue === 'function') saveHuntQueue(queue);
+      if (typeof renderHuntQueueBar === 'function') renderHuntQueueBar();
+      return;
+    }
+
+    const clearBtn = e.target.closest('#dps-hunt-clear-btn');
+    if (clearBtn) {
+      e.preventDefault();
+      if (typeof saveHuntQueue === 'function') saveHuntQueue([]);
+      if (typeof renderHuntQueueBar === 'function') renderHuntQueueBar();
+      if (typeof showDpsToast === 'function') showDpsToast('連戦リストを全クリアしました');
+      return;
+    }
+  });
+
+  ['dps-hunt-interval', 'dps-hunt-time-limit', 'dps-hunt-target-mode', 'dps-hunt-combo-mode'].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) {
+      el.addEventListener('change', () => {
+        if (typeof renderHuntQueueBar === 'function') renderHuntQueueBar();
+      });
+      if (el.tagName === 'INPUT') {
+        el.addEventListener('input', () => {
+          if (typeof renderHuntQueueBar === 'function') renderHuntQueueBar();
+        });
+      }
+    }
+  });
+
+  if (typeof renderHuntQueueBar === 'function') {
+    setTimeout(renderHuntQueueBar, 50);
+  }
+})();
+/* === CONSECUTIVE HUNT CLICK LISTENER END === */
+
+(function installSingleHuntHandler() {
+  if (window.__mhfSingleHuntHandlerInstalled) return;
+  window.__mhfSingleHuntHandlerInstalled = true;
+  let lastAddAt = 0;
+
+  document.addEventListener("click", (e) => {
+    const addBtn = e.target && e.target.closest ? e.target.closest("#dps-hunt-add-btn") : null;
+    if (addBtn) {
+      e.preventDefault();
+      e.stopImmediatePropagation();
+      const now = Date.now();
+      if (now - lastAddAt < 350) return;
+      lastAddAt = now;
+
+      const queue = loadHuntQueue();
+      if (queue.length >= 5) {
+        if (typeof showDpsCustomStatus === "function") {
+          showDpsCustomStatus("連戦リストは最大5頭までです", true);
+        }
+        return;
+      }
+
+      const snap = getCurrentMonsterSnapInfo();
+      if (!snap || !snap.dps || snap.dps <= 0) {
+        if (typeof showDpsCustomStatus === "function") {
+          showDpsCustomStatus("先にモンスターと武器を選択してDPSを計算してください", true);
+        }
+        return;
+      }
+
+      queue.push({
+        id: "hunt_" + now + "_" + Math.random().toString(36).slice(2, 6),
+        ...snap
+      });
+      saveHuntQueue(queue);
+      renderHuntQueueBar();
+      if (typeof showDpsCustomStatus === "function") {
+        showDpsCustomStatus(`「${snap.mLabel}」を連戦リストに追加しました (${queue.length}/5頭)`, false);
+      }
+      return;
+    }
+
+    const delBtn = e.target && e.target.closest ? e.target.closest("[data-hunt-del-id]") : null;
+    if (delBtn) {
+      e.preventDefault();
+      e.stopImmediatePropagation();
+      const delId = delBtn.getAttribute("data-hunt-del-id");
+      const next = loadHuntQueue().filter(item => item.id !== delId);
+      saveHuntQueue(next);
+      renderHuntQueueBar();
+      return;
+    }
+
+    const clearBtn = e.target && e.target.closest ? e.target.closest("#dps-hunt-clear-btn") : null;
+    if (clearBtn) {
+      e.preventDefault();
+      e.stopImmediatePropagation();
+      saveHuntQueue([]);
+      renderHuntQueueBar();
+      if (typeof showDpsCustomStatus === "function") {
+        showDpsCustomStatus("連戦リストをすべてクリアしました", false);
+      }
+      return;
+    }
+  }, true);
+})();
+
+/* === AUTO_RESET_HUNT_ON_BUILD_CHANGE === */
+(function initAutoResetHuntOnBuildChange() {
+  if (window.__mhfHuntAutoResetInitialized) return;
+  window.__mhfHuntAutoResetInitialized = true;
+
+  const PRESERVE_IDS = new Set([
+    'monster-select',
+    'monster-search',
+    'monster-filter',
+    'defense-rate-preset',
+    'defense-rate',
+    'custom-defense-rate',
+    'dps-uptime',
+    'dps-hunt-target-mode',
+    'dps-hunt-combo-mode',
+    'dps-hunt-interval',
+    'dps-hunt-time-limit',
+    'dps-custom-name',
+    'dps-step-motion',
+    'dps-step-frames',
+    'dps-step-count'
+  ]);
+
+  function clearHuntQueueAutomatically() {
+    if (typeof loadHuntQueue !== 'function' || typeof saveHuntQueue !== 'function') return;
+    const current = loadHuntQueue();
+    if (!Array.isArray(current) || current.length === 0) return;
+    saveHuntQueue([]);
+    if (typeof renderHuntQueueBar === 'function') {
+      renderHuntQueueBar();
+    }
+    if (typeof showDpsCustomStatus === 'function') {
+      showDpsCustomStatus('装備・スキル・スタイルの変更に伴い連戦リストをリセットしました', false);
+    }
+  }
+
+  document.addEventListener('change', (e) => {
+    const target = e.target;
+    if (!target || !target.id) return;
+    if (PRESERVE_IDS.has(target.id)) return;
+    clearHuntQueueAutomatically();
+  });
+})();

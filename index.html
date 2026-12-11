@@ -849,7 +849,38 @@
         </div>
 
         <div class="table-wrapper analysis-table-scroll">
-          <div class="matrix-scroll-area">
+                  </div>
+<div id="dps-consecutive-bar" style="display:flex;flex-wrap:wrap;align-items:center;gap:6px;padding:6px 10px;margin-bottom:6px;background:rgba(15,23,42,0.75);border:1px solid #30363d;border-radius:6px;font-size:12px;">
+  <span style="color:#38bdf8;font-weight:700;white-space:nowrap;">連続狩猟:</span>
+  <select id="dps-hunt-target-mode" style="padding:3px 6px;font-size:12px;background:#0d1117;color:#e6edf3;border:1px solid #30363d;border-radius:4px;max-width:190px;">
+    <option value="best">最大DPS部位(弱点狙い)</option>
+    <option value="avg">全部位平均DPS</option>
+  </select>
+          <select id="dps-hunt-combo-mode" style="padding:3px 6px;font-size:12px;background:#0d1117;color:#e6edf3;border:1px solid #30363d;border-radius:4px;max-width:170px;">
+            <option value="avg" selected>全コンボ平均</option>
+            <option value="max">最大DPSコンボ</option>
+          </select>
+  <button type="button" id="dps-hunt-add-btn" style="padding:3px 10px;font-size:12px;font-weight:700;background:#1f6feb;color:#fff;border:1px solid #388bfd;border-radius:4px;cursor:pointer;white-space:nowrap;">＋連戦リストに追加 (最大5頭)</button>
+  <label style="display:inline-flex;align-items:center;gap:4px;color:#94a3b8;white-space:nowrap;">
+    移動待機:
+    <input type="number" id="dps-hunt-interval" value="25" min="0" max="300" style="width:48px;padding:2px 4px;font-size:12px;background:#0d1117;color:#e6edf3;border:1px solid #30363d;border-radius:4px;text-align:right;">
+    秒/頭
+  </label>
+  <label style="display:inline-flex;align-items:center;gap:4px;color:#94a3b8;white-space:nowrap;">
+    制限時間:
+    <select id="dps-hunt-time-limit" style="padding:3px 6px;font-size:12px;background:#0d1117;color:#e6edf3;border:1px solid #30363d;border-radius:4px;">
+      <option value="3000" selected>50分 (通常クエスト)</option>
+      <option value="1800">30分</option>
+      <option value="1200">20分</option>
+      <option value="900">15分</option>
+      <option value="600">10分 (至天・極み等)</option>
+      <option value="300">5分</option>
+    </select>
+  </label>
+  <button type="button" id="dps-hunt-clear-btn" style="padding:3px 8px;font-size:11px;background:rgba(248,113,113,0.15);color:#f87171;border:1px solid rgba(248,113,113,0.4);border-radius:4px;cursor:pointer;white-space:nowrap;">全クリア</button>
+</div>
+<div id="dps-hunt-queue-bar" style="display:none;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px;padding:6px 10px;margin-bottom:6px;background:rgba(15,23,42,0.88);border:1px solid #30363d;border-radius:6px;font-size:12px;"></div>
+<div class="matrix-scroll-area">
         <table class="damage-matrix">
           <thead id="dps-matrix-head"></thead>
             <tbody id="dps-matrix-body">
@@ -866,7 +897,7 @@
   <script src="js/calc.js?v=28"></script>
   <script src="js/ui-controls.js?v=32"></script>
   <script src="js/table-view.js?v=28"></script>
-  <script src="js/main.js?v=63"></script>
+  <script src="js/main.js?v=2026121199"></script>
 <!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "33a3ece23c95410e9fd55ca5b18d5846"}'></script><!-- End Cloudflare Web Analytics -->
 </body>
 </html>
