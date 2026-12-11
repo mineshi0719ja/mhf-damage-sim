@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>MHF-ZZ ダメージシミュレータ</title>
-  <link rel="stylesheet" href="style.css?v=31">
+  <link rel="stylesheet" href="style.css?v=33">
 </head>
 <body>
   <header class="app-header">
@@ -779,6 +779,8 @@
           aria-controls="result-panel-damage" data-result-tab="result-panel-damage">ダメージ・肉質一覧</button>
         <button type="button" class="result-tab" role="tab" aria-selected="false"
           aria-controls="result-panel-status" data-result-tab="result-panel-status">状態異常・部位怯み・破壊</button>
+        <button type="button" class="result-tab" role="tab" aria-selected="false"
+          aria-controls="result-panel-dps" data-result-tab="result-panel-dps">DPS予測（代表コンボ）</button>
       </div>
       <div class="result-panel" id="result-panel-damage" role="tabpanel">
         <div class="matrix-scroll-area">
@@ -809,6 +811,30 @@
           </table>
         </div>
       </div>
+      <div class="result-panel" id="result-panel-dps" role="tabpanel" hidden>
+        <div style="display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 8px; background: rgba(15, 23, 42, 0.75); padding: 6px 10px; border: 1px solid #30363d; border-radius: 4px; font-size: 11px;">
+          <div style="display: flex; align-items: center; gap: 6px;">
+            <label for="dps-uptime-rate" style="margin-bottom: 0; color: #e2e8f0; font-weight: 600;">実戦稼働率:</label>
+            <select id="dps-uptime-rate" style="width: auto; height: 24px; padding: 1px 6px; font-size: 11px;">
+                <option value="1.0">1.0 (壁殴り・拘束100%)</option>
+                <option value="0.8">0.8 (張り付き・高稼働80%)</option>
+                <option value="0.5">0.5 (攻め継続・50%)</option>
+                <option value="0.35" selected>0.35 (実戦標準・立ち回り35%)</option>
+                <option value="0.25">0.25 (高難度・ターン制25%)</option>
+              </select>
+          </div>
+          <span style="font-size: 11px; color: #fbbf24; background: rgba(245, 158, 11, 0.12); border: 1px solid rgba(245, 158, 11, 0.35); border-radius: 4px; padding: 2px 7px; white-space: nowrap;">※コンボプリセット・F数はテスト運用中（順次調整予定）</span>
+            <div id="dps-presets-summary" style="color: #94a3b8; font-size: 10.5px;">選択武器種の代表コンボによる理論DPS予測</div>
+        </div>
+        <div class="matrix-scroll-area" style="max-height: 560px;">
+          <table class="damage-matrix" id="dps-matrix-table">
+            <thead id="dps-matrix-head"></thead>
+            <tbody id="dps-matrix-body">
+              <tr><td colspan="100" style="text-align: center; padding: 20px; color: #8b949e;">モンスターを選択してください</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
     </section>
   </main>
 
@@ -816,7 +842,7 @@
   <script src="js/calc.js?v=27"></script>
   <script src="js/ui-controls.js?v=31"></script>
   <script src="js/table-view.js?v=27"></script>
-  <script src="js/main.js?v=27"></script>
+  <script src="js/main.js?v=33"></script>
 <!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "33a3ece23c95410e9fd55ca5b18d5846"}'></script><!-- End Cloudflare Web Analytics -->
 </body>
 </html>
