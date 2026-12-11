@@ -1137,7 +1137,12 @@ function renderMatrixTable(weaponState) {
     });
 
     staggerDamageByPart[row.part || ''] = representativeDamage ?? 0;
-    dpsMatrixRows.push({ phase: group.phase, row, motionDamages: currentRowMotionDamages });
+    const currentRowMotionHits = {};
+    dynamicMotions.forEach((m) => {
+      const hList = Array.isArray(m.hits) ? m.hits : [{ mv: m.mv || 15 }];
+      currentRowMotionHits[m.name] = Math.max(1, hList.length);
+    });
+    dpsMatrixRows.push({ phase: group.phase, row, motionDamages: currentRowMotionDamages, motionHits: currentRowMotionHits });
     bodyHtml += '</tr>';
     });
   });
@@ -1424,14 +1429,14 @@ function escapeHtml(value) {
 
 init();
 
-function findMotionDamageByName(motionDmgMap, targetName) {
-  if (!motionDmgMap || !targetName) return 0;
-  if (Object.prototype.hasOwnProperty.call(motionDmgMap, targetName)) {
-    return motionDmgMap[targetName];
+function findMotionValueByName(mapObj, targetName, fallback = 0) {
+  if (!mapObj || !targetName) return fallback;
+  if (Object.prototype.hasOwnProperty.call(mapObj, targetName)) {
+    return mapObj[targetName];
   }
-  const keys = Object.keys(motionDmgMap);
+  const keys = Object.keys(mapObj);
   const partial = keys.find((k) => k.startsWith(targetName));
-  return partial ? motionDmgMap[partial] : 0;
+  return partial ? mapObj[partial] : fallback;
 }
 
 function formatClearSeconds(sec) {
@@ -1440,6 +1445,100 @@ function formatClearSeconds(sec) {
   const m = Math.floor(total / 60);
   const s = total % 60;
   return `${m}分${String(s).padStart(2, '0')}秒`;
+}
+
+function getSlipDpsContext(targetList, uptimeRate) {
+  const weaponType = document.getElementById('weapon-type')?.value || 'sns';
+  const defRateInput = parseFloat(document.getElementById('defense-rate')?.value || '');
+  const metaRow = (Array.isArray(targetList) ? targetList.find(r => Array.isArray(r.statusRes) || Number(r.def) > 0) : null) || targetList?.[0] || {};
+  const defRate = Number.isFinite(defRateInput) ? defRateInput : (Number(metaRow.def) || 1.0);
+
+  let hyokaiDps = 0;
+  const hyokaiStage = Number(document.getElementById('skill-hyokaisosei')?.value || 0);
+  if (hyokaiStage > 0) {
+    const coefficients = { 1: 0.042, 2: 0.096, 3: 0.150 };
+    const coeff = coefficients[hyokaiStage] || 0.042;
+    const baseRaw = Number(document.getElementById('weapon-raw')?.value || 500);
+    const perSec = Math.floor(baseRaw * coeff * defRate);
+    hyokaiDps = Math.round(perSec * uptimeRate * 10) / 10;
+  }
+
+  const statusRows = Array.isArray(metaRow?.statusRes) ? metaRow.statusRes : [];
+  const customStatusType = document.getElementById('weapon-status-type')?.value;
+  const customStatusVal = Number(document.getElementById('weapon-status')?.value) || 0;
+  const weapon = currentSelectedWeapon || {};
+  const weaponStatuses = [];
+  if (customStatusType && customStatusVal > 0) {
+    weaponStatuses.push({ type: customStatusType, value: customStatusVal });
+  } else {
+    weaponStatuses.push(...(Array.isArray(weapon.statuses) ? weapon.statuses : []));
+    weaponStatuses.push(...(Array.isArray(weapon.additionalStatuses) ? weapon.additionalStatuses : []));
+    if (!weaponStatuses.length && (weapon.statusType || weapon.status > 0)) {
+      weaponStatuses.push({ type: weapon.statusType || '', value: weapon.status || 0 });
+    }
+  }
+  const canonicalStatus = v => ({ '毒': '毒', poison: '毒', '爆破': '爆破', blast: '爆破' }[String(v || '').trim().toLowerCase()] || '');
+  const statusMap = new Map();
+  weaponStatuses.forEach(st => {
+    const t = canonicalStatus(st.type || st.statusType || st.status);
+    if (t) statusMap.set(t, (statusMap.get(t) || 0) + Math.max(0, Number(st.value) || 0));
+  });
+  const selectedCrystal = (typeof SWORD_CRYSTAL_CONFIG !== 'undefined')
+    ? SWORD_CRYSTAL_CONFIG[document.getElementById('skill-sword-crystal')?.value || 'none']
+    : null;
+  if (selectedCrystal?.statusType && Number(selectedCrystal.statusValue) > 0) {
+    const t = canonicalStatus(selectedCrystal.statusType);
+    if (t) statusMap.set(t, (statusMap.get(t) || 0) + Number(selectedCrystal.statusValue));
+  }
+
+  const sigilStatus = Math.max(0, Number(document.getElementById('sigil-status')?.value) || 0);
+  const shishifunjinLv = Number(document.getElementById('skill-shishifunjin')?.value || 0);
+  const shishifunjinEleMap = { 0: 1.0, 1: 1.05, 2: 1.10, 3: 1.20 };
+  const shishifunjinMult = shishifunjinEleMap[shishifunjinLv] || 1.0;
+  const statusUpMult = document.getElementById('skill-status-up')?.checked ? 1.125 : 1.0;
+
+  const isFeatureActive = Boolean(document.getElementById('skill-feature-weapon')?.checked);
+  const hasCrystal = (document.getElementById('skill-sword-crystal')?.value || 'none') !== 'none';
+  const featureMult = (isFeatureActive && weaponType === 'sns' && !hasCrystal) ? 1.2 : 1.0;
+  const isTheatrical = Boolean(document.getElementById('skill-theatrical-poison')?.checked);
+
+  let poisonSpec = null;
+  let blastSpec = null;
+
+  statusRows.forEach(st => {
+    if (st.immune) return;
+    const sName = canonicalStatus(st.status);
+    const rawVal = statusMap.get(sName) || 0;
+    if (rawVal <= 0) return;
+
+    const totalDisplay = Math.round((rawVal + sigilStatus) * featureMult * statusUpMult * shishifunjinMult);
+    const effVal = Math.floor(totalDisplay / 10);
+    const avgBuildupPerHit = isTheatrical
+      ? Math.max(1, Math.floor(effVal * 0.375))
+      : (Math.floor(effVal * 0.3) / 3);
+    if (avgBuildupPerHit <= 0) return;
+
+    const initTol = Number(st.initial ?? st.tolerance ?? 150) || 150;
+    const incTol = Number(st.increase ?? 50) || 50;
+    const maxTol = Number(st.max ?? (initTol + incTol * 4)) || (initTol + incTol * 4);
+    const avgTol = (initTol + Math.min(maxTol, initTol + incTol) + Math.min(maxTol, initTol + incTol * 2)) / 3;
+
+    const parsedDmgMatch = String(st.damage ?? st.effect ?? '').match(/(\d+)\s*(?:ダメージ|dmg|ダメ)?/i);
+    const totalDmg = Number(st.damage) || (parsedDmgMatch ? Number(parsedDmgMatch[1]) : 0);
+
+    if (sName === '毒' && totalDmg > 0) {
+      const dur = Number(st.durationSeconds) || 30;
+      poisonSpec = { avgBuildupPerHit, avgTol, totalDmg, dur };
+    } else if (sName === '爆破' && totalDmg > 0) {
+      blastSpec = { avgBuildupPerHit, avgTol, totalDmg };
+    }
+  });
+
+  return { hyokaiDps, poisonSpec, blastSpec };
+}
+
+function formatSlipVal(v) {
+  return Number.isInteger(v) ? String(v) : v.toFixed(1);
 }
 
 function renderDpsTable(weaponState, targetList, dpsMatrixRows) {
@@ -1466,12 +1565,7 @@ function renderDpsTable(weaponState, targetList, dpsMatrixRows) {
     return;
   }
 
-  const currentStyle = document.getElementById('weapon-style')?.value || 'earth';
   const currentMode = document.getElementById('weapon-motion-mode')?.value || 'default';
-  const typeMotions = motionsData?.weapons?.[wType] ?? motionsData?.[wType] ?? motionsData;
-  const activeMotions = getMotionsForStyle(typeMotions, currentStyle, currentMode);
-  const activeMotionNames = new Set(activeMotions.map(m => m.name));
-
   const sampleDamages = dpsMatrixRows[0]?.motionDamages || {};
   const availableKeys = Object.keys(sampleDamages);
 
@@ -1493,7 +1587,9 @@ function renderDpsTable(weaponState, targetList, dpsMatrixRows) {
     return;
   }
 
-  const uptimeRate = parseFloat(document.getElementById('dps-uptime-rate')?.value || '1.0') || 1.0;
+  const uptimeRate = parseFloat(document.getElementById('dps-uptime-rate')?.value || '0.35') || 0.35;
+  const slipCtx = getSlipDpsContext(targetList, uptimeRate);
+
   const metaRow = (Array.isArray(targetList) ? targetList.find((r) => Number(r.hp) > 0) : null) || {};
   const monsterSelectVal = document.getElementById('monster-select')?.value || '';
   const matchedRows = (typeof monstersData !== 'undefined' && Array.isArray(monstersData) && monsterSelectVal)
@@ -1513,9 +1609,12 @@ function renderDpsTable(weaponState, targetList, dpsMatrixRows) {
       const totalF = (p.steps || []).reduce((acc, st) => acc + (Number(st.frames) || 0) * (Number(st.count) || 1), 0);
       return `${p.name}(${(totalF / 30).toFixed(2)}s)`;
     }).join(' / ');
-    summaryEl.textContent = monsterHp > 0
-      ? `基準体力: ${monsterHp.toLocaleString()} ｜ ${descList}`
-      : descList;
+    const slipNotes = [];
+    if (slipCtx.poisonSpec) slipNotes.push(`毒(${slipCtx.poisonSpec.totalDmg}dmg/${slipCtx.poisonSpec.dur}s)`);
+    if (slipCtx.blastSpec) slipNotes.push(`爆破(${slipCtx.blastSpec.totalDmg}dmg)`);
+    if (slipCtx.hyokaiDps > 0) slipNotes.push(`氷界創生(+${formatSlipVal(slipCtx.hyokaiDps)}/s)`);
+    const slipHeader = slipNotes.length ? ` ｜ スリップ反映: ${slipNotes.join('・')}` : '';
+    summaryEl.textContent = (monsterHp > 0 ? `基準体力: ${monsterHp.toLocaleString()} ｜ ` : '') + descList + slipHeader;
   }
 
   let headHtml = '<tr><th>部位</th><th>肉質(斬/打/弾)</th>';
@@ -1542,19 +1641,45 @@ function renderDpsTable(weaponState, targetList, dpsMatrixRows) {
     bodyHtml += `<tr class="phase-group-row"><th class="phase-cell" colspan="${colCount}">▼ ${escapeHtml(group.phase)}</th></tr>`;
 
     let stateMaxDps = 0;
-    const computedRows = group.items.map(({ row, motionDamages }) => {
+    const computedRows = group.items.map(({ row, motionDamages, motionHits }) => {
       const comboVals = presets.map((p) => {
         const steps = p.steps || [];
         const totalF = steps.reduce((acc, st) => acc + (Number(st.frames) || 0) * (Number(st.count) || 1), 0);
         const loopSec = totalF > 0 ? totalF / 30 : 1;
         const loopDmg = steps.reduce((acc, st) => {
-          const dmg = findMotionDamageByName(motionDamages, st.motion);
+          const dmg = findMotionValueByName(motionDamages, st.motion, 0);
           return acc + dmg * (Number(st.count) || 1);
         }, 0);
-        const dps = Math.round((loopDmg / loopSec) * uptimeRate);
-        const estSec = (monsterHp > 0 && dps > 0) ? (monsterHp / dps) : 0;
-        if (dps > stateMaxDps) stateMaxDps = dps;
-        return { dps, loopDmg: Math.round(loopDmg), estSec };
+        const loopHits = steps.reduce((acc, st) => {
+          const hits = findMotionValueByName(motionHits, st.motion, 1);
+          return acc + hits * (Number(st.count) || 1);
+        }, 0);
+
+        const hitDps = Math.round((loopDmg / loopSec) * uptimeRate);
+        const hitsPerSec = (loopHits / loopSec) * uptimeRate;
+
+        let poisonDps = 0;
+        if (slipCtx.poisonSpec && hitsPerSec > 0) {
+          const buildupPerSec = hitsPerSec * slipCtx.poisonSpec.avgBuildupPerHit;
+          const procSec = slipCtx.poisonSpec.avgTol / buildupPerSec;
+          const cycleSec = Math.max(slipCtx.poisonSpec.dur, procSec);
+          poisonDps = Math.round((slipCtx.poisonSpec.totalDmg / cycleSec) * 10) / 10;
+        }
+
+        let blastDps = 0;
+        if (slipCtx.blastSpec && hitsPerSec > 0) {
+          const buildupPerSec = hitsPerSec * slipCtx.blastSpec.avgBuildupPerHit;
+          const procSec = slipCtx.blastSpec.avgTol / buildupPerSec;
+          if (procSec > 0) blastDps = Math.round((slipCtx.blastSpec.totalDmg / procSec) * 10) / 10;
+        }
+
+        const hyokaiDps = slipCtx.hyokaiDps;
+        const totalSlipDps = Math.round((poisonDps + blastDps + hyokaiDps) * 10) / 10;
+        const exactTotalDps = hitDps + totalSlipDps;
+        const displayTotalDps = Math.round(exactTotalDps);
+        const estSec = (monsterHp > 0 && exactTotalDps > 0) ? (monsterHp / exactTotalDps) : 0;
+        if (exactTotalDps > stateMaxDps) stateMaxDps = exactTotalDps;
+        return { exactTotalDps, displayTotalDps, hitDps, poisonDps, blastDps, hyokaiDps, totalSlipDps, loopDmg: Math.round(loopDmg), estSec };
       });
       return { row, comboVals };
     });
@@ -1566,7 +1691,7 @@ function renderDpsTable(weaponState, targetList, dpsMatrixRows) {
       bodyHtml += `<tr><td class="part-cell">${escapeHtml(row.part || '—')}</td>`;
       bodyHtml += `<td class="hitzone-cell" style="font-size:11px;">${cut} / ${impact} / ${shot}</td>`;
       comboVals.forEach((c) => {
-        const ratio = stateMaxDps > 0 ? c.dps / stateMaxDps : 0;
+        const ratio = stateMaxDps > 0 ? c.exactTotalDps / stateMaxDps : 0;
         const isTop = ratio >= 0.90;
         const isSub = !isTop && ratio >= 0.75;
         const txtStyle = isTop
@@ -1575,8 +1700,18 @@ function renderDpsTable(weaponState, targetList, dpsMatrixRows) {
         const tdStyle = isTop
           ? ' style="background:rgba(239,68,68,0.14);"'
           : (isSub ? ' style="background:rgba(245,158,11,0.12);"' : '');
+
+        const slipBadges = [];
+        if (c.poisonDps > 0) slipBadges.push(`<span style="display:inline-block;font-size:10px;padding:0 4px;border-radius:3px;background:rgba(168,85,247,0.22);color:#d8b4fe;border:1px solid rgba(168,85,247,0.45);margin-left:4px;">+${formatSlipVal(c.poisonDps)}毒</span>`);
+        if (c.blastDps > 0) slipBadges.push(`<span style="display:inline-block;font-size:10px;padding:0 4px;border-radius:3px;background:rgba(249,115,22,0.22);color:#fdba74;border:1px solid rgba(249,115,22,0.45);margin-left:4px;">+${formatSlipVal(c.blastDps)}爆破</span>`);
+        if (c.hyokaiDps > 0) slipBadges.push(`<span style="display:inline-block;font-size:10px;padding:0 4px;border-radius:3px;background:rgba(56,189,248,0.22);color:#7dd3fc;border:1px solid rgba(56,189,248,0.45);margin-left:4px;">+${formatSlipVal(c.hyokaiDps)}氷界</span>`);
+
         const timeText = c.estSec > 0 ? ` ｜ 討伐 ${formatClearSeconds(c.estSec)}` : '';
-        bodyHtml += `<td${tdStyle}><span style="${txtStyle}">${c.dps.toLocaleString()} /s</span> <span style="font-size:10px;color:#94a3b8;">(${c.loopDmg.toLocaleString()}dmg${timeText})</span></td>`;
+        const subText = c.totalSlipDps > 0
+          ? `(殴り ${c.hitDps.toLocaleString()} + スリップ ${formatSlipVal(c.totalSlipDps)}${timeText})`
+          : `(${c.loopDmg.toLocaleString()}dmg${timeText})`;
+
+        bodyHtml += `<td${tdStyle}><span style="${txtStyle}">${c.displayTotalDps.toLocaleString()} /s</span>${slipBadges.join('')}<br><span style="font-size:10px;color:#94a3b8;">${subText}</span></td>`;
       });
       bodyHtml += '</tr>';
     });
