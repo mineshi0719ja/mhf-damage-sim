@@ -574,6 +574,7 @@
   "斬": "Cut",
   "打": "Impact",
   "弾": "Shot",
+  "・連続狩猟（最大5頭）＆制限時間クリア判定・JP/EN切替・フィードバックリンクを設置": "• Added Consecutive Hunt queue (up to 5 monsters), time-limit clear check, JP/EN toggle, and feedback link",
   "リーチモード": "Reach Mode",
     "形態・物理倍率": "Form Raw Mult",
     "形態・属性倍率": "Form Elem Mult",
@@ -692,6 +693,8 @@
   }
 
   function applyLanguage(lang) {
+  if (lang === "ja") { document.querySelectorAll("option").forEach(o => { const t = o.textContent.trim(); if (t === "All Combos Avg") o.textContent = "全コンボ平均"; if (t === "Max DPS Combo") o.textContent = "最大DPSコンボ"; }); }
+
     currentLang = lang === 'en' ? 'en' : 'ja';
     localStorage.setItem(STORAGE_KEY, currentLang);
     document.documentElement.lang = currentLang;
@@ -838,4 +841,5 @@
   } else {
     init();
   }
+  const lang=localStorage.getItem("mhf_sim_lang_v1")||"ja"; document.querySelectorAll("option").forEach(o => { const t=o.textContent.trim(); if(lang==="ja"){ if(t==="All Combos Avg") o.textContent="全コンボ平均"; if(t==="Max DPS Combo") o.textContent="最大DPSコンボ"; } else { if(t==="全コンボ平均") o.textContent="All Combos Avg"; if(t==="最大DPSコンボ") o.textContent="Max DPS Combo"; } });
 })();
