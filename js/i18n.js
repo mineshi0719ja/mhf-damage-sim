@@ -576,6 +576,8 @@
   "弾": "Shot",
   "・連続狩猟（最大5頭）＆制限時間クリア判定・JP/EN切替・フィードバックリンクを設置": "• Added Consecutive Hunt queue (up to 5 monsters), time-limit clear check, JP/EN toggle, and feedback link",
   "🔮 シジルビューア": "🔮 Sigil Viewer",
+  "・ヘッダにMHFシジル解析・ボックスビューアへの導線リンクを追加": "• Added header link to MHF Sigil Analyzer & Box Viewer",
+  "・状態異常・部位破壊タブの氷界創生スリップダメージ表示位置を調整": "• Adjusted Hyokai Sosei slip damage placement under the Status table",
   "リーチモード": "Reach Mode",
     "形態・物理倍率": "Form Raw Mult",
     "形態・属性倍率": "Form Elem Mult",
