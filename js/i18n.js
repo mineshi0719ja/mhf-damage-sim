@@ -83,6 +83,7 @@
     '適応撃': 'Adaptation',
     '餓狼': 'Starving Wolf',
     '閃転': 'Critical Conversion',
+    '更新履歴': 'Changelog',
     '不退ノ構': 'Determination',
     '秘伝スキル': 'Hiden Skill',
     '闘覇': 'Combat Supremacy',

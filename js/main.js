@@ -2434,13 +2434,13 @@ if (document.readyState === 'loading') {
     const builtinHideBtn = el.closest('[data-builtin-hide-id]');
     if (builtinHideBtn) {
       const hideId = builtinHideBtn.getAttribute('data-builtin-hide-id');
-      if (typeof loadAllHiddenDpsPresets === 'function' && typeof getDpsScopeKey === 'function' && typeof saveAllHiddenDpsPresets === 'function') {
-        const all = loadAllHiddenDpsPresets();
+      if (typeof loadAllHiddenBuiltins === 'function' && typeof getDpsScopeKey === 'function' && typeof saveAllHiddenBuiltins === 'function') {
+        const all = loadAllHiddenBuiltins();
         const scope = getDpsScopeKey();
         const cur = Array.isArray(all[scope]) ? all[scope] : [];
         if (!cur.includes(hideId)) cur.push(hideId);
         all[scope] = cur;
-        saveAllHiddenDpsPresets(all);
+        saveAllHiddenBuiltins(all);
         if (typeof showDpsCustomFeedback === 'function') showDpsCustomFeedback('初期プリセットを非表示にしました');
         if (typeof calculate === 'function') calculate();
       }
@@ -2763,5 +2763,54 @@ if (!window.__mhfHuntDeleteBound) {
     if (!target || !target.id) return;
     if (PRESERVE_IDS.has(target.id)) return;
     clearHuntQueueAutomatically();
+  });
+})();
+// --- DPSテーブル列のコンボ復元・共有コピー確実ハンドラ ---
+(function bindComboRestoreAndCopyExact() {
+  if (window.__mhfComboRestoreCopyBound) return;
+  window.__mhfComboRestoreCopyBound = true;
+
+  document.addEventListener('click', (e) => {
+    const el = e.target instanceof Element ? e.target : e.target?.parentElement;
+    if (!el) return;
+
+    const restoreBtn = el.closest('#dps-restore-builtins-btn');
+    if (restoreBtn) {
+      e.preventDefault();
+      e.stopPropagation();
+      if (typeof loadAllHiddenBuiltins === 'function' && typeof getDpsScopeKey === 'function' && typeof saveAllHiddenBuiltins === 'function') {
+        const all = loadAllHiddenBuiltins();
+        const scope = getDpsScopeKey();
+        delete all[scope];
+        saveAllHiddenBuiltins(all);
+        if (typeof showDpsCustomFeedback === 'function') {
+          showDpsCustomFeedback('初期コンボを復元しました');
+        }
+        if (typeof calculate === 'function') calculate();
+      }
+      return;
+    }
+
+    const copyBtn = el.closest('[data-custom-copy-id]');
+    if (copyBtn) {
+      e.preventDefault();
+      e.stopPropagation();
+      const copyId = copyBtn.getAttribute('data-custom-copy-id');
+      if (typeof getCustomPresetsForCurrentScope === 'function' && typeof encodeDpsSharePayload === 'function' && typeof copyTextToClipboardSafe === 'function') {
+        const list = getCustomPresetsForCurrentScope();
+        const targetPreset = list.find((p) => String(p.id) === String(copyId));
+        if (targetPreset) {
+          const w = document.getElementById('weapon-type')?.value || 'sns';
+          const s = document.getElementById('weapon-style')?.value || 'extreme';
+          const m = document.getElementById('weapon-motion-mode')?.value || 'default';
+          const code = 'MHF_DPS:' + encodeDpsSharePayload({
+            w, s, m,
+            presets: [{ name: targetPreset.name, steps: targetPreset.steps }]
+          });
+          copyTextToClipboardSafe(code, `「${targetPreset.name}」の共有コードをコピーしました`);
+        }
+      }
+      return;
+    }
   });
 })();
