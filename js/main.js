@@ -1430,7 +1430,7 @@ function findMotionDamageByName(motionDmgMap, targetName) {
     return motionDmgMap[targetName];
   }
   const keys = Object.keys(motionDmgMap);
-  const partial = keys.find((k) => k.includes(targetName) || targetName.includes(k));
+  const partial = keys.find((k) => k.startsWith(targetName));
   return partial ? motionDmgMap[partial] : 0;
 }
 
@@ -1466,9 +1466,32 @@ function renderDpsTable(weaponState, targetList, dpsMatrixRows) {
     return;
   }
 
+  const currentStyle = document.getElementById('weapon-style')?.value || 'earth';
   const currentMode = document.getElementById('weapon-motion-mode')?.value || 'default';
-  let presets = allPresets.filter((p) => !Array.isArray(p.modes) || p.modes.length === 0 || p.modes.includes(currentMode));
-  if (!presets.length) presets = allPresets;
+  const typeMotions = motionsData?.weapons?.[wType] ?? motionsData?.[wType] ?? motionsData;
+  const activeMotions = getMotionsForStyle(typeMotions, currentStyle, currentMode);
+  const activeMotionNames = new Set(activeMotions.map(m => m.name));
+
+  const sampleDamages = dpsMatrixRows[0]?.motionDamages || {};
+  const availableKeys = Object.keys(sampleDamages);
+
+  let presets = allPresets.filter((p) => {
+    if (Array.isArray(p.modes) && p.modes.length > 0 && !p.modes.includes(currentMode)) return false;
+    if (availableKeys.length > 0 && Array.isArray(p.steps)) {
+      return p.steps.every((st) =>
+        Object.prototype.hasOwnProperty.call(sampleDamages, st.motion) ||
+        availableKeys.some((k) => k.startsWith(st.motion))
+      );
+    }
+    return true;
+  });
+
+  if (!presets.length) {
+    thead.innerHTML = '';
+    tbody.innerHTML = '<tr><td colspan="100" style="text-align: center; padding: 20px; color: #8b949e;">現在のスタイル・モードに対応する代表コンボプリセットが未登録です</td></tr>';
+    if (summaryEl) summaryEl.textContent = '選択中の型に対応するコンボプリセット未登録';
+    return;
+  }
 
   const uptimeRate = parseFloat(document.getElementById('dps-uptime-rate')?.value || '1.0') || 1.0;
   const metaRow = (Array.isArray(targetList) ? targetList.find((r) => Number(r.hp) > 0) : null) || {};
