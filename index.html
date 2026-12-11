@@ -9,8 +9,12 @@
 <body>
   <header class="app-header">
     <h1>MHF-ZZ ダメージシミュレータ</h1>
-    <span class="header-sub">Ver 0.8（3カラム1画面構成）</span>
-  </header>
+    <span class="header-sub" style="display:inline-flex;align-items:center;margin-left:12px;padding:2px 10px;border-radius:999px;font-size:0.75rem;font-weight:700;letter-spacing:0.04em;color:#e2e8f0;background:rgba(148,163,184,0.16);border:1px solid rgba(148,163,184,0.35);vertical-align:middle;">Ver 1.0.0</span>
+        <div id="header-top-actions" style="margin-left:auto;display:inline-flex;align-items:center;gap:8px;white-space:nowrap;">
+      <a id="header-feedback-link" href="https://github.com/mineshi0719ja/mhf-damage-sim/issues" target="_blank" rel="noopener noreferrer" style="display:inline-flex;align-items:center;gap:4px;padding:5px 10px;border-radius:6px;border:1px solid rgba(148,163,184,0.35);background:rgba(30,41,59,0.85);color:#e2e8f0;font-size:0.8rem;font-weight:600;text-decoration:none;white-space:nowrap;cursor:pointer;" title="不具合報告・要望・フィードバック (GitHub Issues)">💬 フィードバック</a>
+      <button id="i18n-lang-toggle" type="button" style="display:inline-flex;align-items:center;gap:4px;padding:5px 10px;border-radius:6px;border:1px solid rgba(148,163,184,0.35);background:rgba(30,41,59,0.85);color:#e2e8f0;font-size:0.8rem;font-weight:600;cursor:pointer;white-space:nowrap;" title="Switch Language (Japanese / English)">🌐 JP / EN</button>
+    </div>
+</header>
 
   <main class="app-layout">
     <!-- 左カラム：武器設定 -->
@@ -372,7 +376,6 @@
                 <option value="120" title="雌伏 3回 (+120)">3回</option>
                 <option value="200" title="雌伏 5回 (+200)">5回</option>
                 <option value="300" title="雌伏 最大 (+300)">最大</option>
-                <option value="450" title="雌伏【強化】最大 (+450)">【強化】最大</option>
               </select>
             </div>
             <div class="form-group" style="min-width: 0;">
@@ -899,5 +902,6 @@
   <script src="js/table-view.js?v=28"></script>
   <script src="js/main.js?v=2026121199"></script>
 <!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "33a3ece23c95410e9fd55ca5b18d5846"}'></script><!-- End Cloudflare Web Analytics -->
+  <script src="js/i18n.js"></script>
 </body>
 </html>
