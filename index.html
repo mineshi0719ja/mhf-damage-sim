@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>MHF-ZZ ダメージシミュレータ</title>
-  <link rel="stylesheet" href="style.css?v=33">
+  <link rel="stylesheet" href="style.css?v=37">
 </head>
 <body>
   <header class="app-header">
@@ -812,27 +812,51 @@
         </div>
       </div>
       <div class="result-panel" id="result-panel-dps" role="tabpanel" hidden>
-        <div style="display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 8px; background: rgba(15, 23, 42, 0.75); padding: 6px 10px; border: 1px solid #30363d; border-radius: 4px; font-size: 11px;">
-          <div style="display: flex; align-items: center; gap: 6px;">
-            <label for="dps-uptime-rate" style="margin-bottom: 0; color: #e2e8f0; font-weight: 600;">実戦稼働率:</label>
-            <select id="dps-uptime-rate" style="width: auto; height: 24px; padding: 1px 6px; font-size: 11px;">
+        <div class="dps-toolbar" style="display: flex; flex-direction: column; gap: 6px; margin-bottom: 8px; padding: 8px 10px; background: rgba(15, 23, 42, 0.7); border: 1px solid #334155; border-radius: 6px;">
+          <div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px;">
+            <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
+              <label for="dps-uptime-rate" style="font-size: 12px; color: #cbd5e1; font-weight: 600;">実戦稼働率:</label>
+              <select id="dps-uptime-rate" style="padding: 3px 8px; font-size: 12px; background: #1e293b; color: #f8fafc; border: 1px solid #475569; border-radius: 4px;">
                 <option value="1.0">1.0 (壁殴り・拘束100%)</option>
                 <option value="0.8">0.8 (張り付き・高稼働80%)</option>
                 <option value="0.5">0.5 (攻め継続・50%)</option>
                 <option value="0.35" selected>0.35 (実戦標準・立ち回り35%)</option>
                 <option value="0.25">0.25 (高難度・ターン制25%)</option>
               </select>
+              <span style="font-size: 11px; color: #fbbf24; background: rgba(245, 158, 11, 0.12); border: 1px solid rgba(245, 158, 11, 0.35); border-radius: 4px; padding: 2px 7px; white-space: nowrap;">※コンボプリセット・F数はテスト運用中（順次調整予定）</span>
+            </div>
+            <div id="dps-presets-summary" style="font-size: 11px; color: #94a3b8;">選択武器種の代表コンボによる理論DPS・討伐時間予測</div>
           </div>
-          <span style="font-size: 11px; color: #fbbf24; background: rgba(245, 158, 11, 0.12); border: 1px solid rgba(245, 158, 11, 0.35); border-radius: 4px; padding: 2px 7px; white-space: nowrap;">※コンボプリセット・F数はテスト運用中（順次調整予定）</span>
-            <div id="dps-presets-summary" style="color: #94a3b8; font-size: 10.5px;">選択武器種の代表コンボによる理論DPS予測</div>
+
+          <div id="dps-custom-bar" style="display: flex; flex-wrap: wrap; align-items: center; gap: 6px; padding-top: 6px; border-top: 1px dashed #334155;">
+            <span style="font-size: 11px; color: #38bdf8; font-weight: 600;">カスタム登録:</span>
+            <input type="text" id="dps-custom-name" placeholder="コンボ名(任意)" style="width: 110px; padding: 3px 6px; font-size: 12px; background: #0f172a; color: #f8fafc; border: 1px solid #475569; border-radius: 4px;">
+            <select id="dps-motion-picker" style="max-width: 170px; padding: 3px 6px; font-size: 12px; background: #1e293b; color: #e2e8f0; border: 1px solid #475569; border-radius: 4px;">
+              <option value="">モーション選択...</option>
+            </select>
+            <input type="number" id="dps-step-frames" value="30" min="1" max="600" title="フレーム数 (30fps基準)" style="width: 52px; padding: 3px 5px; font-size: 12px; background: #0f172a; color: #f8fafc; border: 1px solid #475569; border-radius: 4px; text-align: right;">
+            <span style="font-size: 11px; color: #94a3b8;">F</span>
+            <button type="button" id="dps-step-add-btn" style="padding: 3px 8px; font-size: 11px; background: #334155; color: #f8fafc; border: 1px solid #475569; border-radius: 4px; cursor: pointer;">+技追加</button>
+            <div id="dps-draft-steps" style="display: inline-flex; flex-wrap: wrap; align-items: center; gap: 4px; min-height: 22px; padding: 1px 6px; background: rgba(15, 23, 42, 0.8); border: 1px solid #334155; border-radius: 4px; font-size: 11px; color: #94a3b8;">技を追加してください</div>
+            <button type="button" id="dps-step-clear-btn" style="padding: 3px 6px; font-size: 11px; background: transparent; color: #94a3b8; border: 1px solid #475569; border-radius: 4px; cursor: pointer;">クリア</button>
+            <button type="button" id="dps-custom-add-btn" style="padding: 3px 10px; font-size: 11px; font-weight: 600; background: #0284c7; color: #ffffff; border: none; border-radius: 4px; cursor: pointer;">コンボ登録</button>
+          <button type="button" id="dps-custom-import-btn" style="padding: 3px 8px; font-size: 11px; border-radius: 4px; border: 1px solid #30363d; background: #21262d; color: #e2e8f0; cursor: pointer;">📥 インポート</button>
+          <button type="button" id="dps-restore-builtin-btn" style="display: none; padding: 3px 8px; font-size: 11px; border-radius: 4px; border: 1px solid #30363d; background: #21262d; color: #fbbf24; cursor: pointer;">初期コンボ復元</button>
+            
+            
+            <span id="dps-custom-feedback" style="font-size: 11px; color: #38bdf8;"></span>
+          </div>
         </div>
-        <div class="matrix-scroll-area" style="max-height: 560px;">
-          <table class="damage-matrix" id="dps-matrix-table">
-            <thead id="dps-matrix-head"></thead>
+
+        <div class="table-wrapper analysis-table-scroll">
+          <div class="matrix-scroll-area">
+        <table class="damage-matrix">
+          <thead id="dps-matrix-head"></thead>
             <tbody id="dps-matrix-body">
-              <tr><td colspan="100" style="text-align: center; padding: 20px; color: #8b949e;">モンスターを選択してください</td></tr>
+              <tr><td colspan="100" style="text-align: center; padding: 20px; color: #8b949e;">モンスターを検索して選択してください</td></tr>
             </tbody>
           </table>
+        </div>
         </div>
       </div>
     </section>
@@ -842,7 +866,7 @@
   <script src="js/calc.js?v=28"></script>
   <script src="js/ui-controls.js?v=32"></script>
   <script src="js/table-view.js?v=28"></script>
-  <script src="js/main.js?v=40"></script>
+  <script src="js/main.js?v=63"></script>
 <!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "33a3ece23c95410e9fd55ca5b18d5846"}'></script><!-- End Cloudflare Web Analytics -->
 </body>
 </html>

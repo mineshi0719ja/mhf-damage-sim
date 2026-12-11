@@ -1148,6 +1148,7 @@ function renderMatrixTable(weaponState) {
   });
 
   tbody.innerHTML = bodyHtml;
+  if (typeof updateDpsRestoreButton === 'function') updateDpsRestoreButton();
   renderStatusAndStagger(targetList, staggerDamageByPart);
   renderDpsTable(weaponState, targetList, dpsMatrixRows);
 }
@@ -1429,6 +1430,261 @@ function escapeHtml(value) {
 
 init();
 
+const DPS_CUSTOM_STORAGE_KEY = 'mhf_dps_custom_presets_v1';
+const DPS_HIDDEN_BUILTIN_KEY = 'mhf_dps_hidden_builtins_v1';
+let dpsDraftSteps = [];
+
+function getDpsScopeKey() {
+  const wType = document.getElementById('weapon-type')?.value || 'sns';
+  const style = document.getElementById('weapon-style')?.value || 'extreme';
+  const mode = document.getElementById('weapon-motion-mode')?.value || 'default';
+  return `${wType}::${style}::${mode}`;
+}
+
+function loadAllCustomDpsPresets() {
+  try {
+    const raw = localStorage.getItem(DPS_CUSTOM_STORAGE_KEY);
+    const parsed = raw ? JSON.parse(raw) : {};
+    return (parsed && typeof parsed === 'object') ? parsed : {};
+  } catch (e) {
+    return {};
+  }
+}
+
+function saveAllCustomDpsPresets(mapObj) {
+  try {
+    localStorage.setItem(DPS_CUSTOM_STORAGE_KEY, JSON.stringify(mapObj));
+  } catch (e) {}
+}
+
+function getCustomPresetsForCurrentScope() {
+  const all = loadAllCustomDpsPresets();
+  const list = all[getDpsScopeKey()];
+  return Array.isArray(list) ? list : [];
+}
+
+function loadAllHiddenBuiltins() {
+  try {
+    const raw = localStorage.getItem(DPS_HIDDEN_BUILTIN_KEY);
+    const parsed = raw ? JSON.parse(raw) : {};
+    return (parsed && typeof parsed === 'object') ? parsed : {};
+  } catch (e) {
+    return {};
+  }
+}
+
+function saveAllHiddenBuiltins(mapObj) {
+  try {
+    localStorage.setItem(DPS_HIDDEN_BUILTIN_KEY, JSON.stringify(mapObj));
+  } catch (e) {}
+}
+
+function getHiddenBuiltinsForCurrentScope() {
+  const all = loadAllHiddenBuiltins();
+  const list = all[getDpsScopeKey()];
+  return Array.isArray(list) ? list : [];
+}
+
+function showDpsCustomFeedback(msg, isErr = false) {
+  const el = document.getElementById('dps-custom-feedback');
+  if (!el) return;
+  el.textContent = msg;
+  el.style.color = isErr ? '#f87171' : '#38bdf8';
+  clearTimeout(el._timer);
+  el._timer = setTimeout(() => { el.textContent = ''; }, 3500);
+}
+
+function updateDpsRestoreButton(explicitCount) {
+  let hiddenCount = typeof explicitCount === 'number' ? explicitCount : -1;
+  if (hiddenCount < 0) {
+    const wType = document.getElementById('weapon-type')?.value || 'sns';
+    const currentMode = document.getElementById('weapon-motion-mode')?.value || 'default';
+    const builtinPresets = (typeof DPS_COMBO_PRESETS !== 'undefined' && Array.isArray(DPS_COMBO_PRESETS[wType]))
+      ? DPS_COMBO_PRESETS[wType]
+      : [];
+    const scopeBuiltins = builtinPresets.filter((p) => {
+      if (Array.isArray(p.modes) && p.modes.length > 0 && !p.modes.includes(currentMode)) return false;
+      return true;
+    });
+    const hiddenIds = getHiddenBuiltinsForCurrentScope();
+    hiddenCount = scopeBuiltins.filter((p) => hiddenIds.includes(p.id || p.name)).length;
+  }
+
+  let btn = document.getElementById('dps-restore-builtins-btn');
+  const anchorBtn = document.getElementById('dps-custom-import-btn') || document.getElementById('dps-custom-add-btn');
+  if (!btn && anchorBtn && anchorBtn.parentElement) {
+    btn = document.createElement('button');
+    btn.type = 'button';
+    btn.id = 'dps-restore-builtins-btn';
+    btn.style.cssText = 'padding: 3px 8px; font-size: 11px; background: rgba(245, 158, 11, 0.16); color: #fbbf24; border: 1px solid rgba(245, 158, 11, 0.45); border-radius: 4px; cursor: pointer; margin-left: 4px;';
+    anchorBtn.insertAdjacentElement('afterend', btn);
+  }
+  if (!btn) return;
+  if (hiddenCount > 0) {
+    btn.textContent = `初期コンボ復元(${hiddenCount})`;
+    btn.style.display = 'inline-block';
+  } else {
+    btn.style.display = 'none';
+  }
+}
+
+function copyTextToClipboardSafe(text, successMsg) {
+  const fallbackCopy = () => {
+    try {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.setAttribute('readonly', '');
+      ta.style.position = 'fixed';
+      ta.style.top = '-9999px';
+      ta.style.left = '-9999px';
+      document.body.appendChild(ta);
+      ta.select();
+      ta.setSelectionRange(0, text.length);
+      const ok = document.execCommand('copy');
+      document.body.removeChild(ta);
+      if (ok) {
+        if (successMsg) showDpsCustomFeedback(successMsg);
+        return;
+      }
+    } catch (err) {}
+    window.prompt('以下の共有コードをコピーしてください (Ctrl+C):', text);
+  };
+
+  if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function' && window.isSecureContext) {
+    navigator.clipboard.writeText(text).then(() => {
+      if (successMsg) showDpsCustomFeedback(successMsg);
+    }).catch(fallbackCopy);
+  } else {
+    fallbackCopy();
+  }
+}
+
+function renderDpsDraftSteps() {
+  const box = document.getElementById('dps-draft-steps');
+  if (!box) return;
+  if (!dpsDraftSteps.length) {
+    box.innerHTML = '<span style="color:#94a3b8;">技を追加してください</span>';
+    return;
+  }
+  box.innerHTML = dpsDraftSteps.map((st, idx) =>
+    `<span style="display:inline-flex;align-items:center;gap:4px;padding:1px 6px;border-radius:4px;background:rgba(56,189,248,0.16);border:1px solid rgba(56,189,248,0.45);color:#e0f2fe;font-size:11px;">` +
+    `${idx + 1}. ${escapeHtml(st.motion)}(${st.frames}F)` +
+    `<button type="button" data-draft-del="${idx}" style="background:none;border:none;color:#f87171;cursor:pointer;font-weight:700;padding:0 2px;">×</button>` +
+    `</span>`
+  ).join('<span style="color:#64748b;font-size:10px;">→</span>');
+}
+
+function syncDpsMotionPicker(availableKeys) {
+  const picker = document.getElementById('dps-motion-picker');
+  if (!picker) return;
+  const prev = picker.value;
+  let html = '<option value="">モーション選択...</option>';
+  (availableKeys || []).forEach((k) => {
+    html += `<option value="${escapeHtml(k)}">${escapeHtml(k)}</option>`;
+  });
+  picker.innerHTML = html;
+  if (prev && (availableKeys || []).includes(prev)) picker.value = prev;
+}
+
+function encodeDpsSharePayload(payload) {
+  const json = JSON.stringify(payload);
+  const bytes = new TextEncoder().encode(json);
+  let bin = '';
+  bytes.forEach((b) => { bin += String.fromCharCode(b); });
+  return btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+}
+
+function decodeDpsSharePayload(str) {
+  try {
+    let b64 = str.replace(/-/g, '+').replace(/_/g, '/');
+    while (b64.length % 4) b64 += '=';
+    const bin = atob(b64);
+    const bytes = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+    return JSON.parse(new TextDecoder().decode(bytes));
+  } catch (e) {
+    return null;
+  }
+}
+
+function importDpsComboFromInput(rawInput) {
+  const trimmed = String(rawInput || '').trim();
+  if (!trimmed) return false;
+  let token = trimmed;
+  if (token.startsWith('MHF_DPS:')) {
+    token = token.slice('MHF_DPS:'.length).trim();
+  } else if (token.includes('dps=')) {
+    try {
+      const u = new URL(token);
+      token = u.searchParams.get('dps') || token;
+    } catch (e) {
+      const m = token.match(/[?&]dps=([^&]+)/);
+      if (m) token = decodeURIComponent(m[1]);
+    }
+  }
+  const data = decodeDpsSharePayload(token);
+  if (!data || !Array.isArray(data.presets) || !data.presets.length) {
+    showDpsCustomFeedback('有効な共有コードまたは共有URLではありません', true);
+    return false;
+  }
+  const targetW = data.w || document.getElementById('weapon-type')?.value || 'sns';
+  const targetS = data.s || document.getElementById('weapon-style')?.value || 'extreme';
+  const targetM = data.m || document.getElementById('weapon-motion-mode')?.value || 'default';
+  const scope = `${targetW}::${targetS}::${targetM}`;
+
+  const all = loadAllCustomDpsPresets();
+  const cur = Array.isArray(all[scope]) ? all[scope] : [];
+  let addedCount = 0;
+  data.presets.forEach((p) => {
+    if (!Array.isArray(p.steps) || !p.steps.length) return;
+    if (!cur.some((x) => x.name === p.name && JSON.stringify(x.steps) === JSON.stringify(p.steps))) {
+      cur.push({
+        id: 'custom_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+        name: String(p.name || '共有コンボ'),
+        isCustom: true,
+        steps: p.steps.map((st) => ({
+          motion: String(st.motion || ''),
+          frames: Math.max(1, Number(st.frames) || 30),
+          count: Math.max(1, Number(st.count) || 1)
+        }))
+      });
+      addedCount++;
+    }
+  });
+  all[scope] = cur;
+  saveAllCustomDpsPresets(all);
+
+  const wEl = document.getElementById('weapon-type');
+  if (wEl && wEl.value !== targetW) {
+    wEl.value = targetW;
+    wEl.dispatchEvent(new Event('change'));
+  }
+  setTimeout(() => {
+    const sEl = document.getElementById('weapon-style');
+    if (sEl && sEl.value !== targetS) {
+      sEl.value = targetS;
+      sEl.dispatchEvent(new Event('change'));
+    }
+    const mEl = document.getElementById('weapon-motion-mode');
+    if (mEl && mEl.value !== targetM) {
+      mEl.value = targetM;
+      mEl.dispatchEvent(new Event('change'));
+    }
+    showDpsCustomFeedback(addedCount > 0 ? `共有コンボ（${addedCount}件）をインポートしました` : '同じコンボが既に登録済みです');
+    if (typeof calculate === 'function') calculate();
+  }, 100);
+  return true;
+}
+
+function applyDpsSharedUrlIfPresent() {
+  try {
+    const params = new URLSearchParams(window.location.search);
+    const raw = params.get('dps');
+    if (!raw) return;
+    importDpsComboFromInput(raw);
+  } catch (e) {}
+}
+
 function findMotionValueByName(mapObj, targetName, fallback = 0) {
   if (!mapObj || !targetName) return fallback;
   if (Object.prototype.hasOwnProperty.call(mapObj, targetName)) {
@@ -1492,14 +1748,18 @@ function getSlipDpsContext(targetList, uptimeRate) {
   }
 
   const sigilStatus = Math.max(0, Number(document.getElementById('sigil-status')?.value) || 0);
-  const shishifunjinLv = Number(document.getElementById('skill-shishifunjin')?.value || 0);
-  const shishifunjinEleMap = { 0: 1.0, 1: 1.05, 2: 1.10, 3: 1.20 };
-  const shishifunjinMult = shishifunjinEleMap[shishifunjinLv] || 1.0;
-  const statusUpMult = document.getElementById('skill-status-up')?.checked ? 1.125 : 1.0;
+  if (sigilStatus > 0) {
+    statusMap.forEach((val, key) => {
+      if (val > 0) statusMap.set(key, val + sigilStatus);
+    });
+  }
 
   const isFeatureActive = Boolean(document.getElementById('skill-feature-weapon')?.checked);
   const hasCrystal = (document.getElementById('skill-sword-crystal')?.value || 'none') !== 'none';
   const featureMult = (isFeatureActive && weaponType === 'sns' && !hasCrystal) ? 1.2 : 1.0;
+  const statusUpMult = Boolean(document.getElementById('skill-status-up')?.checked) ? 1.125 : 1.0;
+  const shishiStage = Number(document.getElementById('skill-shishi-funjin')?.value || 0);
+  const shishiMult = shishiStage === 3 ? 1.20 : (shishiStage === 2 ? 1.10 : (shishiStage === 1 ? 1.05 : 1.0));
   const isTheatrical = Boolean(document.getElementById('skill-theatrical-poison')?.checked);
 
   let poisonSpec = null;
@@ -1511,8 +1771,8 @@ function getSlipDpsContext(targetList, uptimeRate) {
     const rawVal = statusMap.get(sName) || 0;
     if (rawVal <= 0) return;
 
-    const totalDisplay = Math.round((rawVal + sigilStatus) * featureMult * statusUpMult * shishifunjinMult);
-    const effVal = Math.floor(totalDisplay / 10);
+    const boosted = Math.round(rawVal * featureMult * statusUpMult * shishiMult);
+    const effVal = Math.floor(boosted / 10);
     const avgBuildupPerHit = isTheatrical
       ? Math.max(1, Math.floor(effVal * 0.375))
       : (Math.floor(effVal * 0.3) / 3);
@@ -1537,39 +1797,31 @@ function getSlipDpsContext(targetList, uptimeRate) {
   return { hyokaiDps, poisonSpec, blastSpec };
 }
 
-function formatSlipVal(v) {
-  return Number.isInteger(v) ? String(v) : v.toFixed(1);
-}
-
 function renderDpsTable(weaponState, targetList, dpsMatrixRows) {
   const thead = document.getElementById('dps-matrix-head');
   const tbody = document.getElementById('dps-matrix-body');
   const summaryEl = document.getElementById('dps-presets-summary');
   if (!thead || !tbody) return;
 
+  const sampleDamages = (Array.isArray(dpsMatrixRows) && dpsMatrixRows[0]?.motionDamages) || {};
+  const availableKeys = Object.keys(sampleDamages);
+  syncDpsMotionPicker(availableKeys);
+
   if (!Array.isArray(dpsMatrixRows) || dpsMatrixRows.length === 0) {
     thead.innerHTML = '';
     tbody.innerHTML = '<tr><td colspan="100" style="text-align: center; padding: 20px; color: #8b949e;">モンスターを検索して選択してください</td></tr>';
     if (summaryEl) summaryEl.textContent = '選択武器種の代表コンボによる理論DPS・討伐時間予測';
+    updateDpsRestoreButton();
     return;
   }
 
   const wType = (weaponState && weaponState.type) || (document.getElementById('weapon-type')?.value || 'sns');
-  const allPresets = (typeof DPS_COMBO_PRESETS !== 'undefined' && Array.isArray(DPS_COMBO_PRESETS[wType]))
+  const builtinPresets = (typeof DPS_COMBO_PRESETS !== 'undefined' && Array.isArray(DPS_COMBO_PRESETS[wType]))
     ? DPS_COMBO_PRESETS[wType]
     : [];
-
-  if (!allPresets.length) {
-    thead.innerHTML = '';
-    tbody.innerHTML = '<tr><td colspan="100" style="text-align: center; padding: 20px; color: #8b949e;">この武器種の代表コンボプリセットが未定義です</td></tr>';
-    return;
-  }
-
   const currentMode = document.getElementById('weapon-motion-mode')?.value || 'default';
-  const sampleDamages = dpsMatrixRows[0]?.motionDamages || {};
-  const availableKeys = Object.keys(sampleDamages);
 
-  let presets = allPresets.filter((p) => {
+  const validBuiltins = builtinPresets.filter((p) => {
     if (Array.isArray(p.modes) && p.modes.length > 0 && !p.modes.includes(currentMode)) return false;
     if (availableKeys.length > 0 && Array.isArray(p.steps)) {
       return p.steps.every((st) =>
@@ -1580,10 +1832,27 @@ function renderDpsTable(weaponState, targetList, dpsMatrixRows) {
     return true;
   });
 
+  const hiddenIds = getHiddenBuiltinsForCurrentScope();
+  const visibleBuiltins = validBuiltins.filter((p) => !hiddenIds.includes(p.id || p.name));
+  const hiddenCount = validBuiltins.length - visibleBuiltins.length;
+  updateDpsRestoreButton(hiddenCount);
+
+  const customPresets = getCustomPresetsForCurrentScope().filter((p) => {
+    if (availableKeys.length > 0 && Array.isArray(p.steps)) {
+      return p.steps.every((st) =>
+        Object.prototype.hasOwnProperty.call(sampleDamages, st.motion) ||
+        availableKeys.some((k) => k.startsWith(st.motion))
+      );
+    }
+    return true;
+  });
+
+  const presets = [...visibleBuiltins, ...customPresets];
+
   if (!presets.length) {
     thead.innerHTML = '';
-    tbody.innerHTML = '<tr><td colspan="100" style="text-align: center; padding: 20px; color: #8b949e;">現在のスタイル・モードに対応する代表コンボプリセットが未登録です</td></tr>';
-    if (summaryEl) summaryEl.textContent = '選択中の型に対応するコンボプリセット未登録';
+    tbody.innerHTML = '<tr><td colspan="100" style="text-align: center; padding: 20px; color: #8b949e;">表示中のコンボがありません（「初期コンボ復元」または上のカスタム登録から追加できます）</td></tr>';
+    if (summaryEl) summaryEl.textContent = '表示中のコンボプリセットなし';
     return;
   }
 
@@ -1612,7 +1881,7 @@ function renderDpsTable(weaponState, targetList, dpsMatrixRows) {
     const slipNotes = [];
     if (slipCtx.poisonSpec) slipNotes.push(`毒(${slipCtx.poisonSpec.totalDmg}dmg/${slipCtx.poisonSpec.dur}s)`);
     if (slipCtx.blastSpec) slipNotes.push(`爆破(${slipCtx.blastSpec.totalDmg}dmg)`);
-    if (slipCtx.hyokaiDps > 0) slipNotes.push(`氷界創生(+${formatSlipVal(slipCtx.hyokaiDps)}/s)`);
+    if (slipCtx.hyokaiDps > 0) slipNotes.push(`氷界創生(+${slipCtx.hyokaiDps}/s)`);
     const slipHeader = slipNotes.length ? ` ｜ スリップ反映: ${slipNotes.join('・')}` : '';
     summaryEl.textContent = (monsterHp > 0 ? `基準体力: ${monsterHp.toLocaleString()} ｜ ` : '') + descList + slipHeader;
   }
@@ -1622,7 +1891,11 @@ function renderDpsTable(weaponState, targetList, dpsMatrixRows) {
     const totalF = (p.steps || []).reduce((acc, st) => acc + (Number(st.frames) || 0) * (Number(st.count) || 1), 0);
     const secStr = (totalF / 30).toFixed(2);
     const stepText = (p.steps || []).map((st) => `${st.motion}${(st.count || 1) > 1 ? '×' + st.count : ''}`).join(' → ');
-    headHtml += `<th title="${escapeHtml(stepText)} (${totalF}F)">${escapeHtml(p.name)}<br><span style="font-size:10px;color:#94a3b8;font-weight:400;">1ループ ${secStr}秒 (${totalF}F)</span></th>`;
+    const builtinKey = p.id || p.name;
+    const customBadge = p.isCustom
+      ? ` <span style="font-size:10px;padding:0 4px;border-radius:3px;background:rgba(56,189,248,0.2);color:#38bdf8;border:1px solid rgba(56,189,248,0.4);">カスタム</span> <button type="button" data-custom-copy-id="${escapeHtml(p.id)}" title="共有コードをコピー" style="background:none;border:none;color:#38bdf8;cursor:pointer;font-size:12px;padding:0 2px;">🔗</button><button type="button" data-custom-del-id="${escapeHtml(p.id)}" title="削除" style="background:none;border:none;color:#f87171;cursor:pointer;font-weight:700;padding:0 2px;">×</button>`
+      : ` <button type="button" data-builtin-hide-id="${escapeHtml(builtinKey)}" title="非表示（初期コンボ復元で戻せます）" style="background:none;border:none;color:#94a3b8;cursor:pointer;font-weight:700;padding:0 2px;">×</button>`;
+    headHtml += `<th title="${escapeHtml(stepText)} (${totalF}F)">${escapeHtml(p.name)}${customBadge}<br><span style="font-size:10px;color:#94a3b8;font-weight:400;">1ループ ${secStr}秒 (${totalF}F)</span></th>`;
   });
   headHtml += '</tr>';
   thead.innerHTML = headHtml;
@@ -1675,11 +1948,10 @@ function renderDpsTable(weaponState, targetList, dpsMatrixRows) {
 
         const hyokaiDps = slipCtx.hyokaiDps;
         const totalSlipDps = Math.round((poisonDps + blastDps + hyokaiDps) * 10) / 10;
-        const exactTotalDps = hitDps + totalSlipDps;
-        const displayTotalDps = Math.round(exactTotalDps);
-        const estSec = (monsterHp > 0 && exactTotalDps > 0) ? (monsterHp / exactTotalDps) : 0;
-        if (exactTotalDps > stateMaxDps) stateMaxDps = exactTotalDps;
-        return { exactTotalDps, displayTotalDps, hitDps, poisonDps, blastDps, hyokaiDps, totalSlipDps, loopDmg: Math.round(loopDmg), estSec };
+        const totalDps = Math.round((hitDps + totalSlipDps) * 10) / 10;
+        const estSec = (monsterHp > 0 && totalDps > 0) ? (monsterHp / totalDps) : 0;
+        if (totalDps > stateMaxDps) stateMaxDps = totalDps;
+        return { totalDps, hitDps, poisonDps, blastDps, hyokaiDps, totalSlipDps, loopDmg: Math.round(loopDmg), estSec };
       });
       return { row, comboVals };
     });
@@ -1691,7 +1963,7 @@ function renderDpsTable(weaponState, targetList, dpsMatrixRows) {
       bodyHtml += `<tr><td class="part-cell">${escapeHtml(row.part || '—')}</td>`;
       bodyHtml += `<td class="hitzone-cell" style="font-size:11px;">${cut} / ${impact} / ${shot}</td>`;
       comboVals.forEach((c) => {
-        const ratio = stateMaxDps > 0 ? c.exactTotalDps / stateMaxDps : 0;
+        const ratio = stateMaxDps > 0 ? c.totalDps / stateMaxDps : 0;
         const isTop = ratio >= 0.90;
         const isSub = !isTop && ratio >= 0.75;
         const txtStyle = isTop
@@ -1702,16 +1974,16 @@ function renderDpsTable(weaponState, targetList, dpsMatrixRows) {
           : (isSub ? ' style="background:rgba(245,158,11,0.12);"' : '');
 
         const slipBadges = [];
-        if (c.poisonDps > 0) slipBadges.push(`<span style="display:inline-block;font-size:10px;padding:0 4px;border-radius:3px;background:rgba(168,85,247,0.22);color:#d8b4fe;border:1px solid rgba(168,85,247,0.45);margin-left:4px;">+${formatSlipVal(c.poisonDps)}毒</span>`);
-        if (c.blastDps > 0) slipBadges.push(`<span style="display:inline-block;font-size:10px;padding:0 4px;border-radius:3px;background:rgba(249,115,22,0.22);color:#fdba74;border:1px solid rgba(249,115,22,0.45);margin-left:4px;">+${formatSlipVal(c.blastDps)}爆破</span>`);
-        if (c.hyokaiDps > 0) slipBadges.push(`<span style="display:inline-block;font-size:10px;padding:0 4px;border-radius:3px;background:rgba(56,189,248,0.22);color:#7dd3fc;border:1px solid rgba(56,189,248,0.45);margin-left:4px;">+${formatSlipVal(c.hyokaiDps)}氷界</span>`);
+        if (c.poisonDps > 0) slipBadges.push(`<span style="display:inline-block;font-size:10px;padding:0 4px;border-radius:3px;background:rgba(168,85,247,0.22);color:#d8b4fe;border:1px solid rgba(168,85,247,0.45);margin-left:4px;">+${c.poisonDps}毒</span>`);
+        if (c.blastDps > 0) slipBadges.push(`<span style="display:inline-block;font-size:10px;padding:0 4px;border-radius:3px;background:rgba(249,115,22,0.22);color:#fdba74;border:1px solid rgba(249,115,22,0.45);margin-left:4px;">+${c.blastDps}爆破</span>`);
+        if (c.hyokaiDps > 0) slipBadges.push(`<span style="display:inline-block;font-size:10px;padding:0 4px;border-radius:3px;background:rgba(56,189,248,0.22);color:#7dd3fc;border:1px solid rgba(56,189,248,0.45);margin-left:4px;">+${c.hyokaiDps}氷界</span>`);
 
         const timeText = c.estSec > 0 ? ` ｜ 討伐 ${formatClearSeconds(c.estSec)}` : '';
         const subText = c.totalSlipDps > 0
-          ? `(殴り ${c.hitDps.toLocaleString()} + スリップ ${formatSlipVal(c.totalSlipDps)}${timeText})`
+          ? `(殴り ${c.hitDps.toLocaleString()} + スリップ ${c.totalSlipDps}${timeText})`
           : `(${c.loopDmg.toLocaleString()}dmg${timeText})`;
 
-        bodyHtml += `<td${tdStyle}><span style="${txtStyle}">${c.displayTotalDps.toLocaleString()} /s</span>${slipBadges.join('')}<br><span style="font-size:10px;color:#94a3b8;">${subText}</span></td>`;
+        bodyHtml += `<td${tdStyle}><span style="${txtStyle}">${c.totalDps.toLocaleString()} /s</span>${slipBadges.join('')}<br><span style="font-size:10px;color:#94a3b8;">${subText}</span></td>`;
       });
       bodyHtml += '</tr>';
     });
@@ -1720,6 +1992,177 @@ function renderDpsTable(weaponState, targetList, dpsMatrixRows) {
   tbody.innerHTML = bodyHtml;
 }
 
+function estimateMotionFrames(motionName, totalMv, hitCount) {
+  const name = String(motionName || '');
+  const mv = Number(totalMv) || 0;
+  const hits = Number(hitCount) || 1;
+
+  if (/真空|極|溜め|フィニッシュ|竜撃|昇龍|穿極|解放|天翔/.test(name) || mv >= 75 || hits >= 4) {
+    return 48;
+  }
+  if (/突き|斬り上げ|横斬り|回避|ステップ|ジャブ|切り上げ/.test(name) || (mv > 0 && mv <= 28 && hits === 1)) {
+    return 20;
+  }
+  return 30;
+}
+
+document.addEventListener('click', (e) => {
+  const el = e.target instanceof Element ? e.target : e.target?.parentElement;
+  if (!el) return;
+
+  const copyBtn = el.closest('[data-custom-copy-id]');
+  if (copyBtn) {
+    e.preventDefault();
+    const copyId = copyBtn.getAttribute('data-custom-copy-id');
+    const cur = getCustomPresetsForCurrentScope();
+    const item = cur.find((p) => String(p.id) === String(copyId));
+    if (!item) {
+      showDpsCustomFeedback('対象のカスタムコンボが見つかりません', true);
+      return;
+    }
+    const payload = {
+      w: document.getElementById('weapon-type')?.value || 'sns',
+      s: document.getElementById('weapon-style')?.value || 'extreme',
+      m: document.getElementById('weapon-motion-mode')?.value || 'default',
+      presets: [{ name: item.name, steps: item.steps }]
+    };
+    const code = 'MHF_DPS:' + encodeDpsSharePayload(payload);
+    copyTextToClipboardSafe(code, `「${item.name}」の共有コードをコピーしました`);
+    return;
+  }
+
+  if (el.closest('#dps-custom-import-btn')) {
+    const input = window.prompt('共有コード（MHF_DPS:...）または共有URLを貼り付けてください:');
+    if (input !== null) {
+      importDpsComboFromInput(input);
+    }
+    return;
+  }
+
+  if (el.closest('#dps-step-add-btn')) {
+    const motion = document.getElementById('dps-motion-picker')?.value || '';
+    const frames = Math.max(1, parseInt(document.getElementById('dps-step-frames')?.value || '30', 10) || 30);
+    if (!motion) {
+      showDpsCustomFeedback('モーションを選択してください', true);
+      return;
+    }
+    dpsDraftSteps.push({ motion, frames, count: 1 });
+    renderDpsDraftSteps();
+    return;
+  }
+
+  const delBtn = el.closest('[data-draft-del]');
+  if (delBtn) {
+    const idx = parseInt(delBtn.getAttribute('data-draft-del'), 10);
+    if (!Number.isNaN(idx)) {
+      dpsDraftSteps.splice(idx, 1);
+      renderDpsDraftSteps();
+    }
+    return;
+  }
+
+  if (el.closest('#dps-step-clear-btn')) {
+    dpsDraftSteps = [];
+    renderDpsDraftSteps();
+    return;
+  }
+
+  if (el.closest('#dps-custom-add-btn')) {
+    if (!dpsDraftSteps.length) {
+      showDpsCustomFeedback('先に「+技追加」で技を追加してください', true);
+      return;
+    }
+    const all = loadAllCustomDpsPresets();
+    const scope = getDpsScopeKey();
+    const cur = Array.isArray(all[scope]) ? all[scope] : [];
+    const nameInput = document.getElementById('dps-custom-name');
+    const name = (nameInput?.value || '').trim() || `カスタム${cur.length + 1}`;
+    cur.push({
+      id: 'custom_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+      name,
+      isCustom: true,
+      steps: dpsDraftSteps.map((s) => ({ ...s }))
+    });
+    all[scope] = cur;
+    saveAllCustomDpsPresets(all);
+    dpsDraftSteps = [];
+    if (nameInput) nameInput.value = '';
+    renderDpsDraftSteps();
+    showDpsCustomFeedback(`「${name}」を登録しました`);
+    if (typeof calculate === 'function') calculate();
+    return;
+  }
+
+  const hideBtn = el.closest('[data-builtin-hide-id]');
+  if (hideBtn) {
+    const builtinHideId = hideBtn.getAttribute('data-builtin-hide-id');
+    const all = loadAllHiddenBuiltins();
+    const scope = getDpsScopeKey();
+    const cur = Array.isArray(all[scope]) ? all[scope] : [];
+    if (!cur.includes(builtinHideId)) cur.push(builtinHideId);
+    all[scope] = cur;
+    saveAllHiddenBuiltins(all);
+    showDpsCustomFeedback('初期コンボを非表示にしました');
+    if (typeof calculate === 'function') calculate();
+    return;
+  }
+
+  if (el.closest('#dps-restore-builtins-btn')) {
+    const all = loadAllHiddenBuiltins();
+    delete all[getDpsScopeKey()];
+    saveAllHiddenBuiltins(all);
+    showDpsCustomFeedback('初期コンボを復元しました');
+    if (typeof calculate === 'function') calculate();
+    return;
+  }
+
+  const customDelBtn = el.closest('[data-custom-del-id]');
+  if (customDelBtn) {
+    const customDelId = customDelBtn.getAttribute('data-custom-del-id');
+    const all = loadAllCustomDpsPresets();
+    const scope = getDpsScopeKey();
+    const cur = Array.isArray(all[scope]) ? all[scope] : [];
+    all[scope] = cur.filter((p) => p.id !== customDelId);
+    saveAllCustomDpsPresets(all);
+    showDpsCustomFeedback('カスタムコンボを削除しました');
+    if (typeof calculate === 'function') calculate();
+    return;
+  }
+});
+
 document.getElementById('dps-uptime-rate')?.addEventListener('change', () => {
   if (typeof calculate === 'function') calculate();
 });
+
+document.getElementById('dps-motion-picker')?.addEventListener('change', (e) => {
+  const mName = e.target.value;
+  const framesInput = document.getElementById('dps-step-frames');
+  if (!mName || !framesInput) return;
+
+  let mv = 0;
+  let hits = 1;
+  if (typeof motionsData !== 'undefined' && motionsData?.weapons) {
+    const wType = document.getElementById('weapon-type')?.value || 'sns';
+    const modes = motionsData.weapons[wType]?.modes || [];
+    for (const md of modes) {
+      const found = (md.motions || []).find((m) => m.name === mName);
+      if (found) {
+        const hList = Array.isArray(found.hits) ? found.hits : [{ mv: found.mv || 15 }];
+        mv = hList.reduce((acc, h) => acc + (Number(h.mv) || 0), 0);
+        hits = hList.length;
+        break;
+      }
+    }
+  }
+  framesInput.value = String(estimateMotionFrames(mName, mv, hits));
+});
+
+if (document.readyState === 'loading') {
+  document.addEventListener('DOMContentLoaded', () => {
+    applyDpsSharedUrlIfPresent();
+    updateDpsRestoreButton();
+  });
+} else {
+  applyDpsSharedUrlIfPresent();
+  updateDpsRestoreButton();
+}
