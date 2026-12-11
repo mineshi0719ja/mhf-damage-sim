@@ -129,3 +129,238 @@ const DEFAULT_GAUGE = {
   normal: { white: 12, purple: 63, cyan: 12 },
   plus1:  { white: 12, purple: 63, cyan: 25 }
 };
+const DPS_COMBO_PRESETS = {
+  sns: [
+    {
+      id: 'sns_shinku_loop',
+      name: '真空回転斬ループ',
+      steps: [
+        { motion: '回避攻撃', frames: 20, count: 1 },
+        { motion: '→真空回転斬', frames: 48, count: 1 }
+      ]
+    },
+    {
+      id: 'sns_loop_1',
+      name: '無限連斬ループ',
+      steps: [
+        { motion: '無限連斬', frames: 24, count: 3 },
+        { motion: '回転斬り', frames: 28, count: 1 }
+      ]
+    },
+    {
+      id: 'sns_loop_2',
+      name: '横斬り→回転斬り',
+      steps: [
+        { motion: '横斬り', frames: 18, count: 2 },
+        { motion: '回転斬り', frames: 28, count: 1 }
+      ]
+    }
+  ],
+  ds: [
+    {
+      id: 'ds_loop_1',
+      name: '鬼人乱舞ループ',
+      steps: [
+        { motion: '鬼人乱舞', frames: 90, count: 1 },
+        { motion: '二段斬り', frames: 22, count: 1 }
+      ]
+    },
+    {
+      id: 'ds_loop_2',
+      name: '車輪引きループ',
+      steps: [
+        { motion: '車輪引き', frames: 35, count: 2 },
+        { motion: '回転斬り', frames: 25, count: 1 }
+      ]
+    }
+  ],
+  gs: [
+    {
+      id: 'gs_loop_1',
+      name: '溜め3斬り上げループ',
+      steps: [
+        { motion: '溜め斬り3', frames: 75, count: 1 },
+        { motion: '斬り上げ', frames: 35, count: 1 },
+        { motion: '横殴り', frames: 30, count: 1 }
+      ]
+    },
+    {
+      id: 'gs_loop_2',
+      name: '強溜め3ループ',
+      steps: [
+        { motion: '強溜め斬り3', frames: 95, count: 1 },
+        { motion: '強撃縦斬り', frames: 50, count: 1 }
+      ]
+    }
+  ],
+  ls: [
+    {
+      id: 'ls_loop_1',
+      name: '縦斬り気刃ループ',
+      steps: [
+        { motion: '縦斬り', frames: 20, count: 2 },
+        { motion: '踏み込み切り', frames: 25, count: 1 },
+        { motion: '気刃斬りI', frames: 28, count: 1 }
+      ]
+    },
+    {
+      id: 'ls_loop_2',
+      name: '気刃大回転ループ',
+      steps: [
+        { motion: '気刃大回転斬り', frames: 75, count: 1 },
+        { motion: '踏み込み切り', frames: 25, count: 1 }
+      ]
+    }
+  ],
+  hammer: [
+    {
+      id: 'hm_loop_1',
+      name: '縦殴りコンボループ',
+      steps: [
+        { motion: '縦殴り', frames: 22, count: 2 },
+        { motion: 'たたきつけ', frames: 55, count: 1 }
+      ]
+    },
+    {
+      id: 'hm_loop_2',
+      name: '溜め3スタンプーループ',
+      steps: [
+        { motion: '溜め攻撃（スタンプ）', frames: 60, count: 1 },
+        { motion: 'ホームラン', frames: 70, count: 1 }
+      ]
+    }
+  ],
+  hh: [
+    {
+      id: 'hh_loop_1',
+      name: '叩きつけ演奏ループ',
+      steps: [
+        { motion: '叩きつけ', frames: 45, count: 1 },
+        { motion: '右ぶん回し', frames: 32, count: 1 },
+        { motion: '柄攻撃', frames: 20, count: 1 }
+      ]
+    }
+  ],
+  lance: [
+    {
+      id: 'lance_loop_1',
+      name: '上段突き3連ループ',
+      steps: [
+        { motion: '上段突きI', frames: 20, count: 3 },
+        { motion: 'なぎ払い', frames: 28, count: 1 }
+      ]
+    },
+    {
+      id: 'lance_loop_2',
+      name: 'カウンター突きループ',
+      steps: [
+        { motion: 'カウンター突き', frames: 35, count: 2 },
+        { motion: '上段突きII', frames: 22, count: 1 }
+      ]
+    }
+  ],
+  gl: [
+    {
+      id: 'gl_loop_1',
+      name: '上方突きループ',
+      steps: [
+        { motion: '上方突き', frames: 25, count: 3 },
+        { motion: '砲撃', frames: 35, count: 1 }
+      ]
+    }
+  ],
+  tonfa: [
+    {
+      id: 'tonfa_loop_1',
+      name: '急襲・乱突ループ',
+      steps: [
+        { motion: '連撃', frames: 18, count: 4 },
+        { motion: '真武蓮突', frames: 55, count: 1 }
+      ]
+    }
+  ],
+  saf: [
+    {
+      id: 'saf_loop_1',
+      name: '二連斬り・属性解放',
+      steps: [
+        { motion: '二連斬り', frames: 30, count: 2 },
+        { motion: '属性解放斬りI', frames: 50, count: 1 }
+      ]
+    }
+  ],
+  ms: [
+    {
+      id: 'ms_slash_fin',
+      name: '横斬り3連→フィニッシュ斬り',
+      modes: ['slash'],
+      steps: [
+        { motion: '横斬り１', frames: 18, count: 1 },
+        { motion: '横斬り２', frames: 18, count: 1 },
+        { motion: '横斬り３', frames: 22, count: 1 },
+        { motion: 'フィニッシュ斬り', frames: 38, count: 1 }
+      ]
+    },
+    {
+      id: 'ms_slash_basic',
+      name: '縦斬り定点ループ',
+      modes: ['slash'],
+      steps: [
+        { motion: '縦斬り１', frames: 20, count: 1 },
+        { motion: '斬上げ', frames: 20, count: 1 },
+        { motion: '縦斬り２', frames: 24, count: 1 }
+      ]
+    },
+    {
+      id: 'ms_blow_fin',
+      name: '三連強打→溜め強打ループ',
+      modes: ['blow'],
+      steps: [
+        { motion: '三連強打１', frames: 22, count: 1 },
+        { motion: '三連強打２', frames: 24, count: 1 },
+        { motion: '三連強打３', frames: 28, count: 1 },
+        { motion: '溜め強打', frames: 42, count: 1 }
+      ]
+    },
+    {
+      id: 'ms_blow_basic',
+      name: '横振り→振り回し→振り下ろし',
+      modes: ['blow'],
+      steps: [
+        { motion: '横振り１', frames: 18, count: 1 },
+        { motion: '横振り２', frames: 20, count: 1 },
+        { motion: '振り回し', frames: 24, count: 1 },
+        { motion: '振り下ろし', frames: 32, count: 1 }
+      ]
+    }
+  ],
+  lbg: [
+    {
+      id: 'lbg_loop_1',
+      name: '通常弾速射ループ',
+      steps: [
+        { motion: '通常弾射撃', frames: 45, count: 2 }
+      ]
+    }
+  ],
+  hbg: [
+    {
+      id: 'hbg_loop_1',
+      name: '通常弾・貫通弾ループ',
+      steps: [
+        { motion: '通常弾射撃', frames: 40, count: 2 }
+      ]
+    }
+  ],
+  bow: [
+    {
+      id: 'bow_loop_1',
+      name: '連射・剛射ループ',
+      steps: [
+        { motion: '矢切り・射撃', frames: 35, count: 2 },
+        { motion: '剛射', frames: 50, count: 1 }
+      ]
+    }
+  ]
+};
+

@@ -511,7 +511,7 @@ function calculate() {
   const weaponState = getWeaponStateForCalculation();
   updateDamageStats(weaponState);
   renderMatrixTable(weaponState);
-}
+  }
 
 function updateDamageStats(weaponState) {
   const isUnselected = !currentSelectedWeapon && (Number(document.getElementById('weapon-raw')?.value || 0) === 0);
@@ -687,6 +687,7 @@ function renderMatrixTable(weaponState) {
     ? (Array.isArray(monstersData) ? monstersData : []).filter(row => getMonsterKey(row) === selectedMonster)
     : [];
   const staggerDamageByPart = {};
+  const dpsMatrixRows = [];
   const phaseGroups = [];
   targetList.forEach(row => {
     const phase = row.phase || row.condition || '通常時';
@@ -961,6 +962,7 @@ function renderMatrixTable(weaponState) {
 
     bodyHtml += `<tr><td class="part-cell">${escapeHtml(row.part || '—')}</td>`;
     let representativeDamage = null;
+    const currentRowMotionDamages = {};
     hitzoneColumns.forEach(column => {
       const rawValue = Number(row[column.field]);
       if (!Number.isFinite(rawValue)) {
@@ -1100,6 +1102,7 @@ function renderMatrixTable(weaponState) {
       }
 
       const displayVal = critMode === 'normal' ? valNorm : (critMode === 'crit' ? valCrit : valExp);
+      if (supportedHitCount > 0) currentRowMotionDamages[m.name] = displayVal;
       const dmgRatio = (supportedHitCount > 0 && stateMaxDamage > 0) ? (displayVal / stateMaxDamage) : 0;
       const isTopTier = dmgRatio >= 0.90;
       const isSubTier = !isTopTier && dmgRatio >= 0.75;
@@ -1134,12 +1137,14 @@ function renderMatrixTable(weaponState) {
     });
 
     staggerDamageByPart[row.part || ''] = representativeDamage ?? 0;
+    dpsMatrixRows.push({ phase: group.phase, row, motionDamages: currentRowMotionDamages });
     bodyHtml += '</tr>';
     });
   });
 
   tbody.innerHTML = bodyHtml;
   renderStatusAndStagger(targetList, staggerDamageByPart);
+  renderDpsTable(weaponState, targetList, dpsMatrixRows);
 }
 
 function getDisplayedHitzoneValue(rawValue, column, weaponState) {
@@ -1418,3 +1423,145 @@ function escapeHtml(value) {
 }
 
 init();
+
+function findMotionDamageByName(motionDmgMap, targetName) {
+  if (!motionDmgMap || !targetName) return 0;
+  if (Object.prototype.hasOwnProperty.call(motionDmgMap, targetName)) {
+    return motionDmgMap[targetName];
+  }
+  const keys = Object.keys(motionDmgMap);
+  const partial = keys.find((k) => k.includes(targetName) || targetName.includes(k));
+  return partial ? motionDmgMap[partial] : 0;
+}
+
+function formatClearSeconds(sec) {
+  if (!Number.isFinite(sec) || sec <= 0) return '—';
+  const total = Math.ceil(sec);
+  const m = Math.floor(total / 60);
+  const s = total % 60;
+  return `${m}分${String(s).padStart(2, '0')}秒`;
+}
+
+function renderDpsTable(weaponState, targetList, dpsMatrixRows) {
+  const thead = document.getElementById('dps-matrix-head');
+  const tbody = document.getElementById('dps-matrix-body');
+  const summaryEl = document.getElementById('dps-presets-summary');
+  if (!thead || !tbody) return;
+
+  if (!Array.isArray(dpsMatrixRows) || dpsMatrixRows.length === 0) {
+    thead.innerHTML = '';
+    tbody.innerHTML = '<tr><td colspan="100" style="text-align: center; padding: 20px; color: #8b949e;">モンスターを検索して選択してください</td></tr>';
+    if (summaryEl) summaryEl.textContent = '選択武器種の代表コンボによる理論DPS・討伐時間予測';
+    return;
+  }
+
+  const wType = (weaponState && weaponState.type) || (document.getElementById('weapon-type')?.value || 'sns');
+  const allPresets = (typeof DPS_COMBO_PRESETS !== 'undefined' && Array.isArray(DPS_COMBO_PRESETS[wType]))
+    ? DPS_COMBO_PRESETS[wType]
+    : [];
+
+  if (!allPresets.length) {
+    thead.innerHTML = '';
+    tbody.innerHTML = '<tr><td colspan="100" style="text-align: center; padding: 20px; color: #8b949e;">この武器種の代表コンボプリセットが未定義です</td></tr>';
+    return;
+  }
+
+  const currentMode = document.getElementById('weapon-motion-mode')?.value || 'default';
+  let presets = allPresets.filter((p) => !Array.isArray(p.modes) || p.modes.length === 0 || p.modes.includes(currentMode));
+  if (!presets.length) presets = allPresets;
+
+  const uptimeRate = parseFloat(document.getElementById('dps-uptime-rate')?.value || '1.0') || 1.0;
+  const metaRow = (Array.isArray(targetList) ? targetList.find((r) => Number(r.hp) > 0) : null) || {};
+  const monsterSelectVal = document.getElementById('monster-select')?.value || '';
+  const matchedRows = (typeof monstersData !== 'undefined' && Array.isArray(monstersData) && monsterSelectVal)
+    ? monstersData.filter((r) => getMonsterKey(r) === monsterSelectVal)
+    : [];
+  const baseRowHp = Number((matchedRows.find((r) => Number(r.hp) > 0) || {}).hp || 0);
+  const allQuests = matchedRows.flatMap((r) => Array.isArray(r.quests) ? r.quests : []);
+  const defRateNow = parseFloat(document.getElementById('defense-rate')?.value || '');
+  const rateMatchedQuest = Number.isFinite(defRateNow)
+    ? allQuests.find((q) => Number.isFinite(Number(q.def)) && Math.abs(Number(q.def) - defRateNow) < 0.0001 && Number(q.hp) > 0)
+    : null;
+  const maxQuestHp = allQuests.reduce((mx, q) => Math.max(mx, Number(q.hp) || 0), 0);
+  const monsterHp = Number(selectedMonsterQuest?.hp || rateMatchedQuest?.hp || baseRowHp || metaRow.hp || maxQuestHp || 0);
+
+  if (summaryEl) {
+    const descList = presets.map((p) => {
+      const totalF = (p.steps || []).reduce((acc, st) => acc + (Number(st.frames) || 0) * (Number(st.count) || 1), 0);
+      return `${p.name}(${(totalF / 30).toFixed(2)}s)`;
+    }).join(' / ');
+    summaryEl.textContent = monsterHp > 0
+      ? `基準体力: ${monsterHp.toLocaleString()} ｜ ${descList}`
+      : descList;
+  }
+
+  let headHtml = '<tr><th>部位</th><th>肉質(斬/打/弾)</th>';
+  presets.forEach((p) => {
+    const totalF = (p.steps || []).reduce((acc, st) => acc + (Number(st.frames) || 0) * (Number(st.count) || 1), 0);
+    const secStr = (totalF / 30).toFixed(2);
+    const stepText = (p.steps || []).map((st) => `${st.motion}${(st.count || 1) > 1 ? '×' + st.count : ''}`).join(' → ');
+    headHtml += `<th title="${escapeHtml(stepText)} (${totalF}F)">${escapeHtml(p.name)}<br><span style="font-size:10px;color:#94a3b8;font-weight:400;">1ループ ${secStr}秒 (${totalF}F)</span></th>`;
+  });
+  headHtml += '</tr>';
+  thead.innerHTML = headHtml;
+
+  const phaseGroups = [];
+  dpsMatrixRows.forEach((item) => {
+    const cur = phaseGroups[phaseGroups.length - 1];
+    if (cur?.phase === item.phase) cur.items.push(item);
+    else phaseGroups.push({ phase: item.phase, items: [item] });
+  });
+
+  const colCount = presets.length + 2;
+  let bodyHtml = '';
+
+  phaseGroups.forEach((group) => {
+    bodyHtml += `<tr class="phase-group-row"><th class="phase-cell" colspan="${colCount}">▼ ${escapeHtml(group.phase)}</th></tr>`;
+
+    let stateMaxDps = 0;
+    const computedRows = group.items.map(({ row, motionDamages }) => {
+      const comboVals = presets.map((p) => {
+        const steps = p.steps || [];
+        const totalF = steps.reduce((acc, st) => acc + (Number(st.frames) || 0) * (Number(st.count) || 1), 0);
+        const loopSec = totalF > 0 ? totalF / 30 : 1;
+        const loopDmg = steps.reduce((acc, st) => {
+          const dmg = findMotionDamageByName(motionDamages, st.motion);
+          return acc + dmg * (Number(st.count) || 1);
+        }, 0);
+        const dps = Math.round((loopDmg / loopSec) * uptimeRate);
+        const estSec = (monsterHp > 0 && dps > 0) ? (monsterHp / dps) : 0;
+        if (dps > stateMaxDps) stateMaxDps = dps;
+        return { dps, loopDmg: Math.round(loopDmg), estSec };
+      });
+      return { row, comboVals };
+    });
+
+    computedRows.forEach(({ row, comboVals }) => {
+      const cut = row.cut ?? '-';
+      const impact = row.impact ?? '-';
+      const shot = row.shot ?? '-';
+      bodyHtml += `<tr><td class="part-cell">${escapeHtml(row.part || '—')}</td>`;
+      bodyHtml += `<td class="hitzone-cell" style="font-size:11px;">${cut} / ${impact} / ${shot}</td>`;
+      comboVals.forEach((c) => {
+        const ratio = stateMaxDps > 0 ? c.dps / stateMaxDps : 0;
+        const isTop = ratio >= 0.90;
+        const isSub = !isTop && ratio >= 0.75;
+        const txtStyle = isTop
+          ? 'color:#ff5c5c;font-weight:700;'
+          : (isSub ? 'color:#fbbf24;font-weight:700;' : 'color:#e2e8f0;');
+        const tdStyle = isTop
+          ? ' style="background:rgba(239,68,68,0.14);"'
+          : (isSub ? ' style="background:rgba(245,158,11,0.12);"' : '');
+        const timeText = c.estSec > 0 ? ` ｜ 討伐 ${formatClearSeconds(c.estSec)}` : '';
+        bodyHtml += `<td${tdStyle}><span style="${txtStyle}">${c.dps.toLocaleString()} /s</span> <span style="font-size:10px;color:#94a3b8;">(${c.loopDmg.toLocaleString()}dmg${timeText})</span></td>`;
+      });
+      bodyHtml += '</tr>';
+    });
+  });
+
+  tbody.innerHTML = bodyHtml;
+}
+
+document.getElementById('dps-uptime-rate')?.addEventListener('change', () => {
+  if (typeof calculate === 'function') calculate();
+});
