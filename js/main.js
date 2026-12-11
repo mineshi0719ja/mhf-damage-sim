@@ -1,6 +1,4 @@
-function isEnLang() {
-  return document.documentElement.lang === 'en' || localStorage.getItem('mhf_sim_lang') === 'en';
-}
+function isEnLang() { return localStorage.getItem("mhf_sim_lang_v1") === "en"; }
 function fmtSecEn(sec) {
   const s = Math.max(0, Math.round(Number(sec) || 0));
   const m = Math.floor(s / 60);
@@ -2218,7 +2216,7 @@ function getCurrentMonsterSnapInfo() {
 }
 
 function renderHuntQueueBar() {
-  const isEn = (document.documentElement.lang === 'en' || localStorage.getItem('mhf_sim_lang') === 'en');
+  const isEn = (localStorage.getItem("mhf_sim_lang_v1") === "en" || localStorage.getItem('mhf_sim_lang') === 'en');
   const bar = document.getElementById("dps-hunt-queue-bar");
   if (!bar) return;
 
@@ -2244,7 +2242,7 @@ function renderHuntQueueBar() {
     const useHp = Number(item.hp) || 0;
     const useDps = Number(item.dps) || 0;
     const useSec = Number(item.estSec) || (useHp > 0 && useDps > 0 ? Math.round(useHp / useDps) : 0);
-    const useCombo = (isEn && item.comboName === "全コンボ平均") ? "All Combos Avg" : ((isEn && item.comboName === "最大DPSコンボ") ? "Max DPS Combo" : (item.comboName || (isEn ? "All Combos Avg" : "全コンボ平均")));
+    const rawCombo = item.comboName || "全コンボ平均"; const useCombo = isEnLang() ? (rawCombo === "全コンボ平均" ? "All Combos Avg" : (rawCombo === "最大DPSコンボ" ? "Max DPS Combo" : rawCombo)) : (rawCombo === "All Combos Avg" ? "全コンボ平均" : (rawCombo === "Max DPS Combo" ? "最大DPSコンボ" : rawCombo));
     const usePart = item.partName || (isEnLang() ? "All Parts Avg" : "全部位平均");
     const mTitle = item.mLabel || item.monsterName || "モンスター";
     const qTitle = item.qLabel || item.questName || "通常";
