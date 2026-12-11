@@ -575,6 +575,7 @@
   "打": "Impact",
   "弾": "Shot",
   "・連続狩猟（最大5頭）＆制限時間クリア判定・JP/EN切替・フィードバックリンクを設置": "• Added Consecutive Hunt queue (up to 5 monsters), time-limit clear check, JP/EN toggle, and feedback link",
+  "🔮 シジルビューア": "🔮 Sigil Viewer",
   "リーチモード": "Reach Mode",
     "形態・物理倍率": "Form Raw Mult",
     "形態・属性倍率": "Form Elem Mult",
