@@ -1,3 +1,13 @@
+function isEnLang() {
+  return document.documentElement.lang === 'en' || localStorage.getItem('mhf_sim_lang') === 'en';
+}
+function fmtSecEn(sec) {
+  const s = Math.max(0, Math.round(Number(sec) || 0));
+  const m = Math.floor(s / 60);
+  const r = s % 60;
+  return m > 0 ? `${m}m ${String(r).padStart(2, '0')}s` : `${r}s`;
+}
+
 // js/main.js - データ読み込み・UI操作・マトリクス表描画（クリーン再構築版）
 
 const SHARPNESS_OPTIONS = [
@@ -1277,7 +1287,7 @@ function renderStatusAndStagger(targetList, staggerDamageByPart) {
         : null;
       const damage = damageForPart(String(row.part || ''));
       const hitCount = effectiveTolerance && damage > 0
-        ? `約${Math.ceil(effectiveTolerance / damage)}発`
+        ? (isEnLang() ? `~${Math.ceil(effectiveTolerance / damage)} hits` : `約${Math.ceil(effectiveTolerance / damage)}発`)
         : '—';
       return `<tr>
         <td>${escapeHtml(row.part || '—')}</td>
@@ -1758,7 +1768,7 @@ function getSlipDpsContext(targetList, uptimeRate) {
   const hasCrystal = (document.getElementById('skill-sword-crystal')?.value || 'none') !== 'none';
   const featureMult = (isFeatureActive && weaponType === 'sns' && !hasCrystal) ? 1.2 : 1.0;
   const statusUpMult = Boolean(document.getElementById('skill-status-up')?.checked) ? 1.125 : 1.0;
-  const shishiStage = Number(document.getElementById('skill-shishi-funjin')?.value || 0);
+  const shishiStage = Number(document.getElementById('skill-shishifunjin')?.value || 0);
   const shishiMult = shishiStage === 3 ? 1.20 : (shishiStage === 2 ? 1.10 : (shishiStage === 1 ? 1.05 : 1.0));
   const isTheatrical = Boolean(document.getElementById('skill-theatrical-poison')?.checked);
 
@@ -2035,8 +2045,8 @@ function syncHuntComboSelectorOptions(combos) {
   if (!sel) return;
   const prev = sel.value || 'avg';
   const baseOpts = [
-    { value: 'avg', label: '全コンボ平均' },
-    { value: 'max', label: '最大DPSコンボ' }
+    { value: 'avg', label: isEnLang() ? 'All Combos Avg' : '全コンボ平均' },
+    { value: 'max', label: isEnLang() ? 'Max DPS Combo' : '最大DPSコンボ' }
   ];
   const seen = new Set(['avg', 'max']);
   (combos || []).forEach(c => {
@@ -2159,12 +2169,12 @@ function getCurrentMonsterSnapInfo() {
   });
 
   let selectedDps = 0;
-  let comboLabel = '全コンボ平均';
+  let comboLabel = isEnLang() ? 'All Combos Avg' : '全コンボ平均';
 
   if (validCols.length > 0) {
     if (comboVal === 'avg') {
       selectedDps = validCols.reduce((a, b) => a + b.dps, 0) / validCols.length;
-      comboLabel = '全コンボ平均';
+      comboLabel = isEnLang() ? 'All Combos Avg' : '全コンボ平均';
     } else if (comboVal === 'max') {
       const best = validCols.reduce((a, b) => (b.dps > a.dps ? b : a), validCols[0]);
       selectedDps = best.dps;
@@ -2183,7 +2193,7 @@ function getCurrentMonsterSnapInfo() {
         comboLabel = matched.name;
       } else {
         selectedDps = validCols.reduce((a, b) => a + b.dps, 0) / validCols.length;
-        comboLabel = comboOptText || '全コンボ平均';
+        comboLabel = comboOptText || (isEnLang() ? 'All Combos Avg' : '全コンボ平均');
       }
     }
   }
@@ -2208,6 +2218,7 @@ function getCurrentMonsterSnapInfo() {
 }
 
 function renderHuntQueueBar() {
+  const isEn = (document.documentElement.lang === 'en' || localStorage.getItem('mhf_sim_lang') === 'en');
   const bar = document.getElementById("dps-hunt-queue-bar");
   if (!bar) return;
 
@@ -2233,8 +2244,8 @@ function renderHuntQueueBar() {
     const useHp = Number(item.hp) || 0;
     const useDps = Number(item.dps) || 0;
     const useSec = Number(item.estSec) || (useHp > 0 && useDps > 0 ? Math.round(useHp / useDps) : 0);
-    const useCombo = item.comboName || "全コンボ平均";
-    const usePart = item.partName || "全部位平均";
+    const useCombo = (isEn && item.comboName === "全コンボ平均") ? "All Combos Avg" : ((isEn && item.comboName === "最大DPSコンボ") ? "Max DPS Combo" : (item.comboName || (isEn ? "All Combos Avg" : "全コンボ平均")));
+    const usePart = item.partName || (isEnLang() ? "All Parts Avg" : "全部位平均");
     const mTitle = item.mLabel || item.monsterName || "モンスター";
     const qTitle = item.qLabel || item.questName || "通常";
 
@@ -2269,7 +2280,7 @@ function renderHuntQueueBar() {
         `</span>`;
     } else {
       statusHtml = `<span style="margin-left:auto;padding:3px 10px;border-radius:4px;background:rgba(127,29,29,0.9);border:1px solid #ef4444;color:#fca5a5;font-size:11px;font-weight:700;white-space:nowrap;">` +
-        `合計 ${formatClearSeconds(grandTotalSec)} (討伐${formatClearSeconds(totalHuntSec)} + 移動${formatClearSeconds(totalWaitSec)}) / 制限${limitMin}分 → ❌ 時間切れ (${formatClearSeconds(Math.abs(diffSec))} 超過)` +
+        `${isEnLang() ? `Total: ${fmtSecEn(grandTotalSec)} (Fight: ${fmtSecEn(totalHuntSec)} + Travel: ${fmtSecEn(totalWaitSec)}) / Limit: ${limitMin}m → ❌ Time Over (+${fmtSecEn(Math.abs(diffSec))})` : `合計 ${formatClearSeconds(grandTotalSec)} (討伐${formatClearSeconds(totalHuntSec)} + 移動${formatClearSeconds(totalWaitSec)}) / 制限${limitMin}分 → ❌ 時間切れ (${formatClearSeconds(Math.abs(diffSec))} 超過)`}` +
         `</span>`;
     }
   }
