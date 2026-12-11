@@ -33,10 +33,12 @@ function populateMonsterSelect() {
     if (typeof monster.condition === 'string' && monster.condition) {
       entry.conditions.add(monster.condition);
     }
-    entry.searchText = `${label} ${[...entry.conditions].join(' ')}`.toLocaleLowerCase();
+    const enLabel = window.tMonster ? window.tMonster(label) : label;
+    entry.searchText = `${label} ${enLabel} ${[...entry.conditions].join(' ')}`.toLocaleLowerCase();
     monsters.set(key, entry);
   });
 
+  const isEnMon = window.isEntityEn && window.isEntityEn();
   const labelCounts = new Map();
   monsters.forEach(entry => {
     labelCounts.set(entry.label, (labelCounts.get(entry.label) || 0) + 1);
@@ -45,13 +47,15 @@ function populateMonsterSelect() {
     .filter(([, entry]) => entry.searchText.includes(search))
     .map(([key, entry]) => {
       const page = String(entry.sourcePage || '').replace(/\.htm$/i, '');
+      const dispBase = window.tMonster ? window.tMonster(entry.label) : entry.label;
+      const altTag = isEnMon ? 'Variant' : '別個体';
       const label = labelCounts.get(entry.label) > 1
-        ? `${entry.label}（${page || '別個体'}）`
-        : entry.label;
+        ? `${dispBase} (${page || altTag})`
+        : dispBase;
       return [key, label];
     })
-    .sort((a, b) => a[1].localeCompare(b[1], 'ja'));
-  select.replaceChildren(new Option('モンスターを選択', ''));
+    .sort((a, b) => a[1].localeCompare(b[1], isEnMon ? 'en' : 'ja'));
+  select.replaceChildren(new Option(isEnMon ? 'Select Monster' : 'モンスターを選択', ''));
   options.forEach(([key, label]) => select.add(new Option(label, key)));
   if (options.some(([key]) => key === previous)) {
     select.value = previous;
@@ -186,7 +190,16 @@ function formatAttributeBadges(w) {
       icon = '✨';
       cls = 'attr-dual';
     }
-    badges.push(`<span class="attr-badge ${cls}">${icon}${label}:${eleVal}</span>`);
+    const eleEnMap = {
+      '火': 'Fire', '水': 'Water', '雷': 'Thunder', '氷': 'Ice', '龍': 'Dragon',
+      '炎': 'Blaze', '雷極': 'Lightning Rod', '光': 'Light', '天翔': 'Tenshou',
+      '熾凍': 'Okult', '黒焔': 'Black Flame', '奏': 'Music', '闇': 'Dark',
+      '風': 'Wind', '響': 'Sound', '紅魔': 'Crimson Demon', '灼零': 'Burning Zero',
+      '皇鳴': "Emperor's Roar", '属性': 'Elem'
+    };
+    const isEnNow = (document.documentElement.lang === 'en') || (window.isEntityEn && window.isEntityEn());
+    const dispEleLabel = isEnNow ? (eleEnMap[label] || label) : label;
+    badges.push(`<span class="attr-badge ${cls}">${icon}${dispEleLabel}:${eleVal}</span>`);
   }
 
   const stType = w.statusType || (w.statuses && w.statuses[0]?.type) || '';
@@ -201,7 +214,12 @@ function formatAttributeBadges(w) {
     else if (sLabel === '麻痺') { sIcon = '⚡'; sCls = 'attr-para'; }
     else if (sLabel === '睡眠') { sIcon = '💤'; sCls = 'attr-sleep'; }
     else if (sLabel === '爆破') { sIcon = '💥'; sCls = 'attr-blast'; }
-    badges.push(`<span class="attr-badge ${sCls}">${sIcon}${sLabel}:${stVal}</span>`);
+    const stEnMap = {
+      '毒': 'Poison', '麻痺': 'Paralysis', '睡眠': 'Sleep', '爆破': 'Blast', '異常': 'Status'
+    };
+    const isEnStNow = (document.documentElement.lang === 'en') || (window.isEntityEn && window.isEntityEn());
+    const dispStLabel = isEnStNow ? (stEnMap[sLabel] || sLabel) : sLabel;
+    badges.push(`<span class="attr-badge ${sCls}">${sIcon}${dispStLabel}:${stVal}</span>`);
   }
 
   return badges.join('');
@@ -397,7 +415,7 @@ function populateWeaponList() {
 
   list = list.filter(entry => {
     const variants = entry._levelVariants.length ? entry._levelVariants : [entry];
-    if (searchQuery && !variants.some(w => (w.name || '').toLowerCase().includes(searchQuery))) return false;
+    if (searchQuery && !variants.some(w => ((w.name || '') + ' ' + (window.tWeapon ? window.tWeapon(w) : '')).toLowerCase().includes(searchQuery))) return false;
     if (eleFilter && !variants.some(w => getWeaponElementType(w) === eleFilter)) return false;
     if (statusFilter && !variants.some(w => getWeaponStatusType(w) === statusFilter)) return false;
     if (categoryFilter && !matchWeaponCategoryFilter(entry, categoryFilter)) return false;
@@ -468,7 +486,7 @@ function populateWeaponList() {
 
     const badgeHtml = formatAttributeBadges(w);
     const subText = `倍率:${w.raw} / 会心:${w.affinity || 0}%`;
-    btn.innerHTML = `<span class="w-name">${escapeHtml(w.displayName || w.name)}</span><span class="w-meta"><span class="w-stats">${escapeHtml(subText)}</span>${badgeHtml}</span>`;
+    btn.innerHTML = `<span class="w-name">${escapeHtml(window.tWeapon ? window.tWeapon(w, true) : (w.displayName || w.name))}</span><span class="w-meta"><span class="w-stats">${escapeHtml(subText)}</span>${badgeHtml}</span>`;
     btn.addEventListener('click', () => selectWeapon(w));
     container.appendChild(btn);
   });
@@ -624,7 +642,7 @@ function updateWeaponMotionOptions(weaponType) {
 
   if (modeSelect) {
     modeSelect.replaceChildren();
-    modes.forEach(mode => modeSelect.add(new Option(mode.label, mode.id)));
+    modes.forEach(mode => modeSelect.add(new Option(window.tMode ? window.tMode(mode.label) : mode.label, mode.id)));
     if (modes.some(mode => mode.id === previousMode)) modeSelect.value = previousMode;
     else if (modes.length) modeSelect.value = modes[0].id;
   }
@@ -763,7 +781,8 @@ function applyWeaponLevelData(w) {
   if (infoEl) {
     const level = getWeaponLevel(w);
     const lvText = level > 0 ? ` (Lv.${level})` : '';
-    infoEl.textContent = `選択中: ${getWeaponBaseName(w.name)}${lvText}`;
+    const baseDisp = window.tWeapon ? window.tWeapon(w, true) : getWeaponBaseName(w.name);
+    infoEl.textContent = (window.isEntityEn && window.isEntityEn()) ? `Selected: ${baseDisp}${lvText}` : `選択中: ${baseDisp}${lvText}`;
   }
 
   const detailCard = document.getElementById('weapon-detail-card');
@@ -776,7 +795,7 @@ function applyWeaponLevelData(w) {
     }
     const rareVal = w.rare || w.rarity;
     if (rareVal) {
-      badges.push(`<span style="${pillStyle}">レア:${escapeHtml(String(rareVal))}</span>`);
+      badges.push(`<span style="${pillStyle}">${(window.isEntityEn && window.isEntityEn()) ? "Rare" : "レア"}:${escapeHtml(String(rareVal))}</span>`);
     }
     if (w.gsr || w.gr) {
       badges.push(`<span style="${pillStyle}">GSR:${escapeHtml(String(w.gsr || w.gr))}</span>`);
@@ -801,7 +820,7 @@ function applyWeaponLevelData(w) {
         }
 
         const zenniStyle = 'display:inline-flex;align-items:center;background:rgba(14,165,233,0.15);color:#7dd3fc;border:1px solid rgba(14,165,233,0.45);border-radius:4px;padding:1px 6px;font-size:11px;line-height:1.4;white-space:nowrap;';
-        badges.push(`<span style="${zenniStyle}">スロ:${slotHtml}</span>`);
+        badges.push(`<span style="${zenniStyle}">${(window.isEntityEn && window.isEntityEn()) ? "Slots" : "スロ"}:${slotHtml}</span>`);
       } else {
         const isSigil = /(?:G級|進化)/.test(category);
         const activeChar = isSigil ? '◇' : '◯';
@@ -828,10 +847,14 @@ function applyWeaponLevelData(w) {
       : (mainDesc || baseDesc);
     const reachMatch = rawDesc.match(/リーチ[：:]\s*(極短|短|中|長|極長)/);
     if (reachMatch) {
-      badges.push(`<span style="${pillStyle}">リーチ:${escapeHtml(reachMatch[1])}</span>`);
+      const _rMap = {"極短":"Very Short","短":"Short","中":"Medium","長":"Long","極長":"Extreme Long","特":"Special"};
+      const _rVal1 = (window.isEntityEn && window.isEntityEn()) ? (_rMap[reachMatch[1]] || reachMatch[1]) : reachMatch[1];
+      badges.push(`<span style="${pillStyle}">${(window.isEntityEn && window.isEntityEn()) ? "Reach" : "リーチ"}:${escapeHtml(_rVal1)}</span>`);
       rawDesc = rawDesc.replace(reachMatch[0], '').trim();
     } else if (w.reach) {
-      badges.push(`<span style="${pillStyle}">リーチ:${escapeHtml(String(w.reach))}</span>`);
+      const _rMap2 = {"極短":"Very Short","短":"Short","中":"Medium","長":"Long","極長":"Extreme Long","特":"Special"};
+      const _rVal2 = (window.isEntityEn && window.isEntityEn()) ? (_rMap2[String(w.reach)] || String(w.reach)) : String(w.reach);
+      badges.push(`<span style="${pillStyle}">${(window.isEntityEn && window.isEntityEn()) ? "Reach" : "リーチ"}:${escapeHtml(_rVal2)}</span>`);
     }
 
     let skillLine = '';
@@ -882,16 +905,23 @@ function applyWeaponLevelData(w) {
       html += `<div style="display: flex; flex-wrap: wrap; align-items: center; gap: 4px;">${badges.join('')}</div>`;
     }
     if (skillLine) {
-      html += `<div style="color: #38bdf8; font-weight: 600; font-size: 11.5px; line-height: 1.35; letter-spacing: 0.02em;">${skillLine}</div>`;
+      const dispSkillLine = window.tSkillLineEn ? window.tSkillLineEn(skillLine) : skillLine;
+    html += `<div style="color: #38bdf8; font-weight: 600; font-size: 11.5px; line-height: 1.35; letter-spacing: 0.02em;">${dispSkillLine}</div>`;
     }
-    if (flavorLine) {
+    if (flavorLine && !(window.isEntityEn && window.isEntityEn())) {
       html += `<div style="color: #cbd5e1; font-size: 11px; line-height: 1.4;">${flavorLine}</div>`;
     }
 
     const treeData = w.tree || w._levelVariants?.[0]?.tree || currentSelectedWeapon?.tree;
     if (Array.isArray(treeData) && treeData.length > 0) {
-      const sources = treeData.filter(item => item.endsWith('←'));
-      const destinations = treeData.filter(item => item.startsWith('→'));
+      const trTreeItem = (item) => {
+      if (!(window.isEntityEn && window.isEntityEn()) || !window.tWeaponNameByJa) return item;
+      if (item.endsWith('←')) return window.tWeaponNameByJa(item.slice(0, -1).trim()) + '←';
+      if (item.startsWith('→')) return '→' + window.tWeaponNameByJa(item.slice(1).trim());
+      return item;
+    };
+    const sources = treeData.filter(item => item.endsWith('←')).map(trTreeItem);
+    const destinations = treeData.filter(item => item.startsWith('→')).map(trTreeItem);
       if (sources.length > 0 || destinations.length > 0) {
         html += `<div style="border-top: 1px solid rgba(148, 163, 184, 0.16); padding-top: 4px; margin-top: 2px; display: flex; flex-direction: column; gap: 1px;">`;
         sources.forEach(src => {

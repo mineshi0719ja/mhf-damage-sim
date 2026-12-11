@@ -578,6 +578,7 @@
   "🔮 シジルビューア": "🔮 Sigil Viewer",
   "・ヘッダにMHFシジル解析・ボックスビューアへの導線リンクを追加": "• Added header link to MHF Sigil Analyzer & Box Viewer",
   "・状態異常・部位破壊タブの氷界創生スリップダメージ表示位置を調整": "• Adjusted Hyokai Sosei slip damage placement under the Status table",
+  "・英語モード（EN）時の全武器名・属性バッジ・モンスター名・部位名・状態名・部位破壊条件・モーション名・検索の英語データ対応を実装": "• Added English data support (weapons, element badges, monsters, parts, states, break conditions, motions, and bilingual search) in EN mode",
   "リーチモード": "Reach Mode",
     "形態・物理倍率": "Form Raw Mult",
     "形態・属性倍率": "Form Elem Mult",
@@ -695,7 +696,16 @@
     return raw;
   }
 
-  function applyLanguage(lang) {
+  window.__lastEntityLang = window.__lastEntityLang || null;
+function applyLanguage(lang) {
+  const normalizedLang = (lang === "en") ? "en" : "ja";
+  window.__currentLang = normalizedLang;
+  if (window.__lastEntityLang !== normalizedLang) {
+    window.__lastEntityLang = normalizedLang;
+    setTimeout(() => { if (typeof window.refreshEntityViews === "function") window.refreshEntityViews(); }, 10);
+  }
+  if (lang === "en" && typeof window.ensureEnEntities === "function") { window.ensureEnEntities(); }
+
   if (lang === "ja") { document.querySelectorAll("option").forEach(o => { const t = o.textContent.trim(); if (t === "All Combos Avg") o.textContent = "全コンボ平均"; if (t === "Max DPS Combo") o.textContent = "最大DPSコンボ"; }); }
 
     currentLang = lang === 'en' ? 'en' : 'ja';
@@ -846,3 +856,237 @@
   }
   const lang=localStorage.getItem("mhf_sim_lang_v1")||"ja"; document.querySelectorAll("option").forEach(o => { const t=o.textContent.trim(); if(lang==="ja"){ if(t==="All Combos Avg") o.textContent="全コンボ平均"; if(t==="Max DPS Combo") o.textContent="最大DPSコンボ"; } else { if(t==="全コンボ平均") o.textContent="All Combos Avg"; if(t==="最大DPSコンボ") o.textContent="Max DPS Combo"; } });
 })();
+
+
+// === Entity Translation Engine (Weapons, Monsters, Parts, States, Modes, Motions) ===
+window.__enEntities = window.__enEntities || null;
+window.__enEntitiesPromise = window.__enEntitiesPromise || null;
+
+window.isEntityEn = function() {
+  return (window.__currentLang || localStorage.getItem("mhf_sim_lang_v1") || "ja") === "en";
+};
+
+window.ensureEnEntities = function() {
+  if (window.__enEntities) return Promise.resolve(window.__enEntities);
+  if (window.__enEntitiesPromise) return window.__enEntitiesPromise;
+  window.__enEntitiesPromise = fetch("data/i18n_entities_en.json")
+    .then(r => r.ok ? r.json() : null)
+    .then(data => {
+      if (data) {
+        window.__enEntities = data;
+        if (window.isEntityEn()) {
+          window.__isRefreshingEntities = false;
+          window.refreshEntityViews();
+        }
+      }
+      return data;
+    })
+    .catch(() => null);
+  return window.__enEntitiesPromise;
+};
+
+window.tWeapon = function(w, baseOnly) {
+  if (!w) return "";
+  const ja = baseOnly ? (w.displayName || w.name || "") : (w.name || "");
+  if (!window.isEntityEn() || !window.__enEntities || !window.__enEntities.weapons) return ja;
+  if (w.sourcePage && w.sourceId) {
+    const en = window.__enEntities.weapons[w.sourcePage + ":" + w.sourceId];
+    if (en) {
+      return baseOnly ? en.replace(/\s*\(Lv\.?\s*\d+\)\s*$/i, "").trim() : en;
+    }
+  }
+  return ja;
+};
+
+window.tMonster = function(jaName) {
+  if (!jaName) return "";
+  if (!window.isEntityEn() || !window.__enEntities || !window.__enEntities.monsters) return jaName;
+  const mMap = window.__enEntities.monsters;
+  if (mMap[jaName]) return mMap[jaName];
+  const half = jaName.replace(/（/g, " (").replace(/）/g, ")").replace(/\s+/g, " ").trim();
+  if (mMap[half]) return mMap[half];
+  const full = jaName.replace(/\s*\(/g, "（").replace(/\)/g, "）").trim();
+  if (mMap[full]) return mMap[full];
+  const m = half.match(/^(.+?)\s*\(([^)]+)\)$/);
+  if (m) {
+    const base = m[1].trim();
+    const tagMap = {
+      "通常種": "Normal", "G級": "G-Rank", "変種": "Hardcore", "剛種": "Gou",
+      "覇種": "Supremacy", "烈種": "Burst", "始種": "Origin", "遷悠種": "Exotic",
+      "辿異種": "Zenith", "特異個体": "HC", "極み吼える": "Peerless", "極み統べる": "Peerless"
+    };
+    const enBase = mMap[base] || mMap[base + " (通常種)"] || mMap[base + "（通常種）"] || base;
+    const enTag = tagMap[m[2]] || (window.__enEntities.states && window.__enEntities.states[m[2]]) || m[2];
+    if (enBase !== base || enTag !== m[2]) return `${enBase} (${enTag})`;
+  }
+  return jaName;
+};
+
+window.tBreakCond = function(cond) {
+  if (!cond || cond === "-" || !window.isEntityEn()) return cond;
+  const ord = (n) => {
+    const v = Number(n);
+    if (v % 100 >= 11 && v % 100 <= 13) return v + "th";
+    if (v % 10 === 1) return v + "st";
+    if (v % 10 === 2) return v + "nd";
+    if (v % 10 === 3) return v + "rd";
+    return v + "th";
+  };
+  let s = String(cond);
+  s = s.replace(/(\d+)回目の?怯みで第(\d+)段階破壊/g, (_, n, stg) => `Stage ${stg} break on ${ord(n)} stagger`);
+  s = s.replace(/(\d+)回の?怯みで第(\d+)段階破壊/g, (_, n, stg) => `Stage ${stg} break on ${ord(n)} stagger`);
+  s = s.replace(/(\d+)回目の?怯みで追加破壊/g, (_, n) => `additional break on ${ord(n)} stagger`);
+  s = s.replace(/(\d+)回の?怯みで追加破壊/g, (_, n) => `additional break on ${ord(n)} stagger`);
+  s = s.replace(/(\d+)回目の?怯みで破壊/g, (_, n) => `Break on ${ord(n)} stagger`);
+  s = s.replace(/(\d+)回の?怯みで破壊/g, (_, n) => `Break on ${ord(n)} stagger`);
+  s = s.replace(/（報酬は(\d+)段階破壊で獲得）/g, (_, n) => ` (reward at stage ${n} break)`);
+  s = s.replace(/必要体力まで削り、切断系ダメージを蓄積/g, "Reduce HP to threshold & accumulate Cut damage");
+  s = s.replace(/必要体力まで削り、打撃系ダメージを蓄積/g, "Reduce HP to threshold & accumulate Impact damage");
+  s = s.replace(/胴破壊/g, " (Torso Break)");
+  s = s.replace(/部位破壊・爆破後/g, "After Part Break / Blast");
+  s = s.replace(/怒り時/g, "Enraged");
+  s = s.replace(/通常時/g, "Normal");
+  s = s.replace(/\(状態([0-9,]+)\)/g, "(State $1)");
+  s = s.replace(/若/g, "HP < ");
+  s = s.replace(/、/g, ", ");
+  return s.charAt(0).toUpperCase() + s.slice(1);
+};
+
+window.tPart = function(jaPart) {
+  if (!jaPart) return "";
+  if (!window.isEntityEn() || !window.__enEntities || !window.__enEntities.parts) return jaPart;
+  return window.__enEntities.parts[jaPart] || jaPart;
+};
+
+window.tState = function(jaState) {
+  if (!jaState) return "";
+  if (!window.isEntityEn() || !window.__enEntities || !window.__enEntities.states) return jaState;
+  return window.__enEntities.states[jaState] || jaState;
+};
+
+window.tMode = function(jaMode) {
+  if (!jaMode) return "";
+  if (!window.isEntityEn() || !window.__enEntities || !window.__enEntities.mode_labels) return jaMode;
+  return window.__enEntities.mode_labels[jaMode] || jaMode;
+};
+
+window.tMotion = function(jaMotion) {
+  if (!jaMotion) return "";
+  if (!window.isEntityEn()) return jaMotion;
+  const dynMap = {
+    "反射4+刹那【大】 (MV92)": "Reflect 4 + Setsuna [L] (MV92)",
+    "刹那【大】 (MV72)": "Setsuna [Large] (MV72)",
+    "反射+1 (MV24)": "Reflect +1 (MV24)",
+    "反射+2 (MV36)": "Reflect +2 (MV36)",
+    "反射+3 (MV48)": "Reflect +3 (MV48)",
+    "反射+3+強化 (MV68)": "Reflect +3 + Enhanced (MV68)"
+  };
+  if (dynMap[jaMotion]) return dynMap[jaMotion];
+  if (jaMotion.startsWith("反射 (MV")) return jaMotion.replace("反射", "Reflect");
+  if (!window.__enEntities || !window.__enEntities.motions) return jaMotion;
+  if (window.__enEntities.motions[jaMotion]) return window.__enEntities.motions[jaMotion];
+  if (jaMotion.includes(" → ")) {
+    return jaMotion.split(" → ").map(step => {
+      const m = step.match(/^(.+?)(?:\s*×(\d+))?$/);
+      if (!m) return window.__enEntities.motions[step] || step;
+      const baseEn = window.__enEntities.motions[m[1]] || m[1];
+      return m[2] ? `${baseEn} ×${m[2]}` : baseEn;
+    }).join(" → ");
+  }
+  return jaMotion;
+};
+
+window.__isRefreshingEntities = false;
+window.refreshEntityViews = function() {
+  if (window.__isRefreshingEntities) return;
+  window.__isRefreshingEntities = true;
+  try {
+    if (typeof populateMonsterSelect === "function") populateMonsterSelect();
+    if (typeof populateWeaponList === "function") populateWeaponList();
+    if (typeof applyWeaponLevelData === "function" && typeof currentSelectedWeapon !== "undefined" && currentSelectedWeapon) applyWeaponLevelData(currentSelectedWeapon);
+    const wType = document.getElementById("weapon-type")?.value;
+    if (wType && typeof updateWeaponMotionOptions === "function") {
+      const prevMode = document.getElementById("weapon-mode")?.value;
+      updateWeaponMotionOptions(wType);
+      const modeSel = document.getElementById("weapon-mode");
+      if (modeSel && prevMode) modeSel.value = prevMode;
+    }
+    if (typeof calculate === "function") calculate();
+    if (typeof renderDpsHuntQueue === "function" && window.currentWeaponState) {
+      renderDpsHuntQueue(window.currentWeaponState);
+    }
+  } catch (e) {} finally {
+    setTimeout(() => { window.__isRefreshingEntities = false; }, 100);
+  }
+};
+
+if (window.isEntityEn()) {
+  window.ensureEnEntities();
+}
+
+
+window.__jaToEnWeaponName = null;
+window.tWeaponNameByJa = function(jaName) {
+  if (!jaName || !window.isEntityEn() || !window.__enEntities || !window.__enEntities.weapons) return jaName;
+  if (!window.__jaToEnWeaponName && typeof weaponsCache === "object") {
+    const map = {};
+    for (const list of Object.values(weaponsCache)) {
+      if (!Array.isArray(list)) continue;
+      for (const w of list) {
+        if (w.sourcePage && w.sourceId) {
+          const en = window.__enEntities.weapons[w.sourcePage + ":" + w.sourceId];
+          if (en) {
+            const cleanJa = (w.name || "").replace(/\s*\(Lv\.?\s*\d+\)\s*$/i, "").trim();
+            const cleanEn = en.replace(/\s*\(Lv\.?\s*\d+\)\s*$/i, "").trim();
+            if (cleanJa && cleanEn && !map[cleanJa]) map[cleanJa] = cleanEn;
+          }
+        }
+      }
+    }
+    window.__jaToEnWeaponName = map;
+  }
+  return (window.__jaToEnWeaponName && window.__jaToEnWeaponName[jaName]) || jaName;
+};
+
+window.tSkillLineEn = function(line) {
+  if (!line || !window.isEntityEn()) return line;
+  if (typeof translateText === "function") {
+    return line
+      .replace(/辿異：/g, "Zenith: ")
+      .replace(/辿異:/g, "Zenith: ")
+      .replace(/スキル枠拡張\+(\d+)/g, "Skill Slots +$1")
+      .replace(/劇物強化/g, "Drug Knowledge Up")
+      .replace(/巧撃強化/g, "Stylish Assault Up")
+      .replace(/閃転強化/g, "Dissolver Up")
+      .replace(/氷界創生強化/g, "Frost Aura Up")
+      .replace(/血気活性強化/g, "Bloodlust Up")
+      .replace(/幕無強化/g, "Relentless Up")
+      .replace(/猛進強化/g, "Rush Up")
+      .replace(/雌伏強化/g, "Fortification Up")
+      .replace(/要塞強化/g, "Fortress Up")
+      .replace(/鼓舞激励強化/g, "Inspire Up")
+      .replace(/支援強化/g, "Support Up")
+      .replace(/耳栓強化/g, "Earplugs Up")
+      .replace(/風圧強化/g, "Wind Res Up")
+      .replace(/耐震強化/g, "Tremor Res Up")
+      .replace(/耐毒強化/g, "Poison Res Up")
+      .replace(/耐麻痺強化/g, "Paralysis Res Up")
+      .replace(/耐睡眠強化/g, "Sleep Res Up")
+      .replace(/吸血強化/g, "Vampirism Up")
+      .replace(/纏雷強化/g, "Thunder Clad Up")
+      .replace(/剛撃強化/g, "Strong Attack Up")
+      .replace(/一閃強化/g, "Issen Up")
+      .replace(/属撃強化/g, "Elemental Attack Up")
+      .replace(/変撃強化/g, "Abnormal Attack Up")
+      .replace(/弾丸節約術強化/g, "Ammo Saver Up")
+      .replace(/速射強化/g, "Rapid Fire Up")
+      .replace(/ガード性能強化/g, "Guard Up")
+      .replace(/反射強化/g, "Reflect Up")
+      .replace(/抜納術強化/g, "Draw Tech Up")
+      .replace(/いたわり強化/g, "Caring Up")
+      .replace(/薬仙人強化/g, "Drug Lord Up")
+      .replace(/広域化強化/g, "Wide-Range Up")
+      .replace(/闘覇強化/g, "Combat Supremacy Up");
+  }
+  return line;
+};

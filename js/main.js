@@ -150,7 +150,15 @@ function formatAttributeBadges(w) {
       icon = '✨';
       cls = 'attr-dual';
     }
-    badges.push(`<span class="attr-badge ${cls}">${icon}${label}:${eleVal}</span>`);
+    const eleEnMap = {
+      '火': 'Fire', '水': 'Water', '雷': 'Thunder', '氷': 'Ice', '龍': 'Dragon',
+      '炎': 'Blaze', '雷極': 'Lightning Rod', '光': 'Light', '天翔': 'Tenshou',
+      '熾凍': 'Okult', '黒焔': 'Black Flame', '奏': 'Music', '闇': 'Dark',
+      '風': 'Wind', '響': 'Sound', '紅魔': 'Crimson Demon', '灼零': 'Burning Zero',
+      '皇鳴': "Emperor's Roar", '属性': 'Elem'
+    };
+    const dispEle = (window.isEntityEn && window.isEntityEn()) ? (eleEnMap[label] || label) : label;
+    badges.push(`<span class="attr-badge ${cls}">${icon}${dispEle}:${eleVal}</span>`);
   }
 
   const stType = w.statusType || (w.statuses && w.statuses[0]?.type) || '';
@@ -165,7 +173,11 @@ function formatAttributeBadges(w) {
     else if (sLabel === '麻痺') { sIcon = '⚡'; sCls = 'attr-para'; }
     else if (sLabel === '睡眠') { sIcon = '💤'; sCls = 'attr-sleep'; }
     else if (sLabel === '爆破') { sIcon = '💥'; sCls = 'attr-blast'; }
-    badges.push(`<span class="attr-badge ${sCls}">${sIcon}${sLabel}:${stVal}</span>`);
+    const stEnMap = {
+      '毒': 'Poison', '麻痺': 'Paralysis', '睡眠': 'Sleep', '爆破': 'Blast', '異常': 'Status'
+    };
+    const dispSt = (window.isEntityEn && window.isEntityEn()) ? (stEnMap[sLabel] || sLabel) : sLabel;
+    badges.push(`<span class="attr-badge ${sCls}">${sIcon}${dispSt}:${stVal}</span>`);
   }
 
   return badges.join('');
@@ -590,7 +602,9 @@ function updateDamageStats(weaponState) {
         const span = document.createElement('span');
         span.className = `attr-badge ${cls}`;
         span.style.cssText = 'display: inline-flex; align-items: center; padding: 2px 6px; border-radius: 4px; font-size: 11px; background: #161b22; border: 1px solid #30363d; color: #e6edf3;';
-        span.textContent = `${icon} ${el}: ${val.toLocaleString('ja-JP')}`;
+        const _eleMap2 = {'火':'Fire','水':'Water','雷':'Thunder','氷':'Ice','龍':'Dragon','炎':'Blaze','雷極':'Lightning Rod','光':'Light','天翔':'Tenshou','熾凍':'Okult','黒焔':'Black Flame','奏':'Music','闇':'Dark','風':'Wind','響':'Sound','紅魔':'Crimson Demon','灼零':'Burning Zero','皇鳴':"Emperor's Roar"};
+    const _dispEl2 = (window.isEntityEn && window.isEntityEn()) ? (_eleMap2[el] || el) : el;
+    span.textContent = `${icon} ${_dispEl2}: ${val.toLocaleString('ja-JP')}`;
         badgeContainer.appendChild(span);
       });
 
@@ -605,7 +619,9 @@ function updateDamageStats(weaponState) {
         const span = document.createElement('span');
         span.className = `attr-badge ${sCls}`;
         span.style.cssText = 'display: inline-flex; align-items: center; padding: 2px 6px; border-radius: 4px; font-size: 11px; background: #161b22; border: 1px solid #30363d; color: #e6edf3;';
-        span.textContent = `${sIcon} ${stType}: ${stVal.toLocaleString('ja-JP')}`;
+        const _stMap2 = {'毒':'Poison','麻痺':'Paralysis','睡眠':'Sleep','爆破':'Blast'};
+    const _dispSt2 = (window.isEntityEn && window.isEntityEn()) ? (_stMap2[stType] || stType) : stType;
+    span.textContent = `${sIcon} ${_dispSt2}: ${stVal.toLocaleString('ja-JP')}`;
         badgeContainer.appendChild(span);
       }
     }
@@ -678,14 +694,17 @@ function renderMatrixTable(weaponState) {
     headHtml += `<th class="hitzone-heading">${column.label}</th>`;
   });
   dynamicMotions.forEach(m => {
+    const isEnTh = window.isEntityEn && window.isEntityEn();
     const rapidSuffix = weaponType === 'lbg' && rapidFireActive
       && m.hits?.some(hit => normalizeAttackType(hit) === 'shot')
-      ? `（速射${rapidShotCount}発）`
+      ? (isEnTh ? ` (Rapid x${rapidShotCount})` : ` (速射${rapidShotCount}発)`)
       : '';
+    const chargeVal = document.getElementById('bow-charge-stage')?.value || 3;
     const chargeSuffix = weaponType === 'bow' && m.hits?.some(hit => normalizeAttackType(hit) === 'shot')
-      ? `（溜め${document.getElementById('bow-charge-stage')?.value || 3}）`
+      ? (isEnTh ? ` (Charge ${chargeVal})` : ` (溜め${chargeVal})`)
       : '';
-    headHtml += `<th>${escapeHtml(`${m.name}${rapidSuffix}${chargeSuffix}`)}</th>`;
+    const dispMName = window.tMotion ? window.tMotion(m.name) : m.name;
+    headHtml += `<th>${escapeHtml(`${dispMName}${rapidSuffix}${chargeSuffix}`)}</th>`;
   });
   headHtml += '</tr>';
   thead.innerHTML = headHtml;
@@ -712,7 +731,7 @@ function renderMatrixTable(weaponState) {
     : '<tr><td class="part-cell" colspan="100">モンスターを検索して選択してください</td></tr>';
 
   phaseGroups.forEach(group => {
-    bodyHtml += `<tr class="phase-group-row"><th class="phase-cell" colspan="${tableColumnCount}">▼ ${escapeHtml(group.phase)}</th></tr>`;
+    bodyHtml += `<tr class="phase-group-row"><th class="phase-cell" colspan="${tableColumnCount}">▼ ${escapeHtml(window.tState ? window.tState(group.phase) : group.phase)}</th></tr>`;
 
     // 事前計算：このフェーズ内の各モーション列ごとの最大ダメージ値（maxVal）を算出
     // 事前計算：このフェーズ内（状態ブロック内）の全部位×全モーション中の最大ダメージ値（stateMaxDamage）を算出
@@ -968,7 +987,7 @@ function renderMatrixTable(weaponState) {
       : Number(defenseInput);
     const defRate = Number.isFinite(enteredDefense) ? enteredDefense : 1.0;
 
-    bodyHtml += `<tr><td class="part-cell">${escapeHtml(row.part || '—')}</td>`;
+    bodyHtml += `<tr><td class="part-cell">${escapeHtml(window.tPart ? window.tPart(row.part || '-') : (row.part || '-'))}</td>`;
     let representativeDamage = null;
     const currentRowMotionDamages = {};
     hitzoneColumns.forEach(column => {
@@ -1288,9 +1307,9 @@ function renderStatusAndStagger(targetList, staggerDamageByPart) {
         ? (isEnLang() ? `~${Math.ceil(effectiveTolerance / damage)} hits` : `約${Math.ceil(effectiveTolerance / damage)}発`)
         : '—';
       return `<tr>
-        <td>${escapeHtml(row.part || '—')}</td>
+      <td>${escapeHtml(window.tPart ? window.tPart(row.part || '-') : (row.part || '-'))}</td>
         <td>${effectiveTolerance ?? '—'}</td>
-        <td>${escapeHtml(row.condition || '—')}</td>
+      <td>${escapeHtml(window.tBreakCond ? window.tBreakCond(row.condition || '-') : (row.condition || '-'))}</td>
         <td title="代表モーションの期待値ダメージ: ${Math.round(damage)}">${hitCount}</td>
       </tr>`;
     }).join('')
@@ -1588,7 +1607,8 @@ function syncDpsMotionPicker(availableKeys) {
   const prev = picker.value;
   let html = '<option value="">モーション選択...</option>';
   (availableKeys || []).forEach((k) => {
-    html += `<option value="${escapeHtml(k)}">${escapeHtml(k)}</option>`;
+    const dispK = window.tMotion ? window.tMotion(k) : k;
+    html += `<option value="${escapeHtml(k)}">${escapeHtml(dispK)}</option>`;
   });
   picker.innerHTML = html;
   if (prev && (availableKeys || []).includes(prev)) picker.value = prev;
@@ -1921,7 +1941,7 @@ function renderDpsTable(weaponState, targetList, dpsMatrixRows) {
   let bodyHtml = '';
 
   phaseGroups.forEach((group) => {
-    bodyHtml += `<tr class="phase-group-row"><th class="phase-cell" colspan="${colCount}">▼ ${escapeHtml(group.phase)}</th></tr>`;
+    bodyHtml += `<tr class="phase-group-row"><th class="phase-cell" colspan="${colCount}">▼ ${escapeHtml(window.tState ? window.tState(group.phase) : group.phase)}</th></tr>`;
 
     let stateMaxDps = 0;
     const computedRows = group.items.map(({ row, motionDamages, motionHits }) => {
@@ -1970,7 +1990,7 @@ function renderDpsTable(weaponState, targetList, dpsMatrixRows) {
       const cut = row.cut ?? '-';
       const impact = row.impact ?? '-';
       const shot = row.shot ?? '-';
-      bodyHtml += `<tr><td class="part-cell">${escapeHtml(row.part || '—')}</td>`;
+    bodyHtml += `<tr><td class="part-cell">${escapeHtml(window.tPart ? window.tPart(row.part || '-') : (row.part || '-'))}</td>`;
       bodyHtml += `<td class="hitzone-cell" style="font-size:11px;">${cut} / ${impact} / ${shot}</td>`;
       comboVals.forEach((c) => {
         const ratio = stateMaxDps > 0 ? c.totalDps / stateMaxDps : 0;
@@ -2242,10 +2262,13 @@ function renderHuntQueueBar() {
     const useHp = Number(item.hp) || 0;
     const useDps = Number(item.dps) || 0;
     const useSec = Number(item.estSec) || (useHp > 0 && useDps > 0 ? Math.round(useHp / useDps) : 0);
-    const rawCombo = item.comboName || "全コンボ平均"; const useCombo = isEnLang() ? (rawCombo === "全コンボ平均" ? "All Combos Avg" : (rawCombo === "最大DPSコンボ" ? "Max DPS Combo" : rawCombo)) : (rawCombo === "All Combos Avg" ? "全コンボ平均" : (rawCombo === "Max DPS Combo" ? "最大DPSコンボ" : rawCombo));
-    const usePart = item.partName || (isEnLang() ? "All Parts Avg" : "全部位平均");
-    const mTitle = item.mLabel || item.monsterName || "モンスター";
-    const qTitle = item.qLabel || item.questName || "通常";
+    const rawCombo = item.comboName || "全コンボ平均"; const useCombo = isEnLang() ? (rawCombo === "全コンボ平均" ? "All Combos Avg" : (rawCombo === "最大DPSコンボ" ? "Max DPS Combo" : (window.tMotion ? window.tMotion(rawCombo) : rawCombo))) : (rawCombo === "All Combos Avg" ? "全コンボ平均" : (rawCombo === "Max DPS Combo" ? "最大DPSコンボ" : (window.tMotion ? window.tMotion(rawCombo) : rawCombo)));
+    const rawPart = item.partName || "";
+    const usePart = rawPart ? (window.tPart ? window.tPart(rawPart) : rawPart) : (isEnLang() ? "All Parts Avg" : "全部位平均");
+    const rawM = item.monsterName || item.mLabel || "モンスター";
+    const mTitle = window.tMonster ? window.tMonster(rawM) : rawM;
+    const rawQ = item.qLabel || item.questName || "通常";
+    const qTitle = window.tState ? window.tState(rawQ) : rawQ;
 
     if (useSec > 0) {
       totalHuntSec += useSec;
