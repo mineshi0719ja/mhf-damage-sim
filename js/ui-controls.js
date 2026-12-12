@@ -1068,7 +1068,11 @@ window.updateZenithSigilUI = function() {
     ? `<span style="color:#4ade80;font-weight:700;">${isEn ? '[ACTIVE]' : '【反映中】'}</span>`
     : `<span style="color:#94a3b8;">${isEn ? '[PREVIEW]' : '【プレビュー】'}</span>`;
 
-  previewEl.innerHTML = `${badge} <span>${effectText}</span> <span style="color:#64748b;">｜</span> <span style="color:#bae6fd;">${timeText}</span>`;
+  const cycle = info.durationSec + info.cooldownSec;
+  const maxUses10m = 1 + Math.floor(Math.max(0, 600 - info.durationSec) / cycle);
+  const uptimePct = Math.round((info.durationSec / cycle) * 100);
+  const guideText = isEn ? `10m Est: ${maxUses10m} uses (${uptimePct}% uptime)` : `10分目安: 最大${maxUses10m}回（稼働率${uptimePct}%）`;
+  previewEl.innerHTML = `${badge} <span>${effectText}</span> <span style="color:#64748b;">｜</span> <span style="color:#bae6fd;">${timeText}</span> <span style="color:#64748b;">｜</span> <span style="color:#fde68a;">${guideText}</span>`;
 };
 
 document.addEventListener('DOMContentLoaded', () => {
