@@ -59,8 +59,8 @@ mhf-damage-sim/
 ## 公開ページ・関連ツール（Webアプリ）
 
 ブラウザからインストール不要ですぐに利用できます：
-- **MHF-ZZ ダメージシミュレータ**：https://github.io
-- **MHF シジル解析・ボックスビューア**：https://github.io
+- **MHF-ZZ ダメージシミュレータ**：https://mineshi0719ja.github.io/mhf-damage-sim/
+- **MHF シジル解析・ボックスビューア**：https://mineshi0719ja.github.io/sigil-viewer/
 
 ## 使い方
 
