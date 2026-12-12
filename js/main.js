@@ -2231,7 +2231,19 @@ function getCurrentMonsterSnapInfo() {
     dps: selectedDps,
     estSec: estSec,
     comboName: comboLabel,
-    partName: partName
+    partName: partName,
+    defRate: document.getElementById('defense-rate')?.value || '',
+    defPreset: document.getElementById('defense-rate-preset')?.value || 'custom',
+    weaponName: (() => {
+      if (document.getElementById('weapon-custom-btn')?.classList.contains('active')) {
+        return isEnLang() ? 'Custom Weapon' : 'カスタム武器';
+      }
+      if (typeof currentSelectedWeapon !== 'undefined' && currentSelectedWeapon) {
+        return (currentSelectedWeapon.name || currentSelectedWeapon.displayName || '').trim();
+      }
+      const nameEl = document.querySelector('#weapon-list .weapon-list-item.active .w-name');
+      return nameEl ? nameEl.textContent.trim() : '';
+    })()
   };
 }
 
@@ -2269,6 +2281,9 @@ function renderHuntQueueBar() {
     const mTitle = window.tMonster ? window.tMonster(rawM) : rawM;
     const rawQ = item.qLabel || item.questName || "通常";
     const qTitle = window.tState ? window.tState(rawQ) : rawQ;
+    const rawW = item.weaponName || "";
+    const wTitle = rawW ? (isEnLang() && window.tWeapon ? (window.tWeapon({ name: rawW }) || rawW) : rawW) : "";
+    const wBadgeHtml = wTitle ? `<span style="color:#93c5fd;background:rgba(30,58,138,0.45);border:1px solid rgba(96,165,250,0.35);border-radius:3px;padding:0 4px;font-size:10.5px;">${escapeHtml(wTitle)}</span>` : "";
 
     if (useSec > 0) {
       totalHuntSec += useSec;
@@ -2279,11 +2294,18 @@ function renderHuntQueueBar() {
       ? `${formatClearSeconds(useSec)} (${escapeHtml(useCombo)}/${escapeHtml(usePart)} ${useDps.toFixed(1)}/s)`
       : "算出不可";
 
-    return `<span style="display:inline-flex;align-items:center;gap:5px;padding:3px 8px;border-radius:4px;background:rgba(30,41,59,0.95);border:1px solid #475569;color:#e2e8f0;font-size:11px;">` +
-      `<strong style="color:#38bdf8;">#${idx + 1}</strong> ` +
-      `<span>${escapeHtml(mTitle)}</span> ` +
-      `<span style="color:#94a3b8;">[${escapeHtml(qTitle)}]</span> ` +
-      `<span style="color:#fbbf24;font-weight:600;">${timeLabel}</span> ` +
+    const curMKey = document.getElementById("monster-select")?.value || "";
+    const isActiveM = Boolean(item.mKey && curMKey === item.mKey);
+    const borderCol = isActiveM ? "#38bdf8" : "#475569";
+    const bgCol = isActiveM ? "rgba(14,116,144,0.35)" : "rgba(30,41,59,0.95)";
+    const tipText = isEnLang()
+      ? (isActiveM ? "Currently active monster" : "Click to switch to this monster")
+      : (isActiveM ? "現在表示中のモンスター" : "クリックでこのモンスターに切り替え");
+    return `<span data-hunt-mkey="${escapeHtml(item.mKey || "")}" data-hunt-qname="${escapeHtml(item.qName || "")}" data-hunt-defrate="${escapeHtml(item.defRate || "")}" data-hunt-defpreset="${escapeHtml(item.defPreset || "")}" title="${tipText}" style="display:inline-flex;align-items:center;gap:5px;padding:3px 8px;border-radius:4px;background:${bgCol};border:1px solid ${borderCol};color:#e2e8f0;font-size:11px;cursor:pointer;transition:border-color 0.15s;">` +
+      `<strong style="color:#38bdf8;">#${idx + 1}</strong>` +
+      `<span>${escapeHtml(mTitle)}</span>` +
+      `<span style="color:#94a3b8;">[${escapeHtml(qTitle)}]</span> ${wBadgeHtml}` +
+      `<span style="color:#fbbf24;font-weight:600;">${timeLabel}</span>` +
       `<button type="button" data-hunt-del-id="${escapeHtml(item.id)}" title="削除" style="background:none;border:none;color:#f87171;cursor:pointer;font-weight:700;padding:0 2px;font-size:13px;">×</button>` +
       `</span>`;
   }).join("");
@@ -2312,6 +2334,49 @@ function renderHuntQueueBar() {
 document.addEventListener('click', (e) => {
   const el = e.target instanceof Element ? e.target : e.target?.parentElement;
   if (!el) return;
+
+  const huntBadge = el.closest('[data-hunt-mkey]');
+  if (huntBadge && !el.closest('[data-hunt-del-id]')) {
+    const targetMKey = huntBadge.getAttribute('data-hunt-mkey') || '';
+    const targetQName = huntBadge.getAttribute('data-hunt-qname') || '';
+    const monSel = document.getElementById('monster-select');
+    if (monSel && targetMKey) {
+      if (monSel.value !== targetMKey) {
+        const searchEl = document.getElementById('monster-search');
+        if (searchEl && searchEl.value) {
+          searchEl.value = '';
+          searchEl.dispatchEvent(new Event('input'));
+        }
+        if (Array.from(monSel.options).some(o => o.value === targetMKey)) {
+          monSel.value = targetMKey;
+          monSel.dispatchEvent(new Event('change'));
+        }
+      }
+      const targetDefPreset = huntBadge.getAttribute('data-hunt-defpreset') || '';
+      const targetDefRate = huntBadge.getAttribute('data-hunt-defrate') || '';
+      const qSel = document.getElementById('defense-rate-preset');
+      if (qSel && targetDefPreset && Array.from(qSel.options).some(o => o.value === targetDefPreset)) {
+        if (qSel.value !== targetDefPreset) {
+          qSel.value = targetDefPreset;
+          qSel.dispatchEvent(new Event('change'));
+        }
+      } else if (qSel && targetQName) {
+        const matchedOpt = Array.from(qSel.options).find(o => o.textContent.includes(targetQName) || o.value === targetQName);
+        if (matchedOpt && qSel.value !== matchedOpt.value) {
+          qSel.value = matchedOpt.value;
+          qSel.dispatchEvent(new Event('change'));
+        }
+      }
+      const rateEl = document.getElementById('defense-rate');
+      if (rateEl && targetDefRate && rateEl.value !== targetDefRate) {
+        rateEl.value = targetDefRate;
+        rateEl.dispatchEvent(new Event('input'));
+        rateEl.dispatchEvent(new Event('change'));
+      }
+      if (typeof renderHuntQueueBar === 'function') renderHuntQueueBar();
+    }
+    return;
+  }
 
   if (el.closest('#dps-hunt-add-btn')) {
     const queue = loadHuntQueue();
@@ -2630,6 +2695,9 @@ if (!window.__mhfHuntDeleteBound) {
         mKey: snap.mKey,
         mLabel: snap.mLabel,
         monsterName: snap.monsterName,
+      weaponName: snap.weaponName || '',
+      defRate: snap.defRate || '',
+      defPreset: snap.defPreset || 'custom',
         qLabel: snap.qLabel,
         questName: snap.questName,
         hp: snap.hp,

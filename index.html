@@ -4,12 +4,12 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>MHF-ZZ ダメージシミュレータ</title>
-  <link rel="stylesheet" href="style.css?v=1.0.5">
+  <link rel="stylesheet" href="style.css?v=1.0.6">
 </head>
 <body>
   <header class="app-header">
     <h1>MHF-ZZ ダメージシミュレータ</h1>
-    <span class="header-sub" style="display:inline-flex;align-items:center;margin-left:12px;padding:2px 10px;border-radius:999px;font-size:0.75rem;font-weight:700;letter-spacing:0.04em;color:#e2e8f0;background:rgba(148,163,184,0.16);border:1px solid rgba(148,163,184,0.35);vertical-align:middle;">Ver 1.0.5</span>
+    <span class="header-sub" style="display:inline-flex;align-items:center;margin-left:12px;padding:2px 10px;border-radius:999px;font-size:0.75rem;font-weight:700;letter-spacing:0.04em;color:#e2e8f0;background:rgba(148,163,184,0.16);border:1px solid rgba(148,163,184,0.35);vertical-align:middle;">Ver 1.0.6</span>
         <div id="header-top-actions" style="margin-left:auto;display:inline-flex;align-items:center;gap:8px;white-space:nowrap;">
       <a id="header-sigil-viewer-link" href="https://mineshi0719ja.github.io/sigil-viewer/" target="_blank" rel="noopener noreferrer" style="display:inline-flex;align-items:center;gap:4px;padding:5px 10px;border-radius:6px;border:1px solid rgba(56,189,248,0.45);background:rgba(15,23,42,0.85);color:#7dd3fc;font-size:0.8rem;font-weight:600;text-decoration:none;white-space:nowrap;cursor:pointer;" title="MHF シジル解析・ボックスビューアを開く">🔮 シジルビューア</a>
     <a id="header-feedback-link" href="https://github.com/mineshi0719ja/mhf-damage-sim/issues" target="_blank" rel="noopener noreferrer" style="display:inline-flex;align-items:center;gap:4px;padding:5px 10px;border-radius:6px;border:1px solid rgba(148,163,184,0.35);background:rgba(30,41,59,0.85);color:#e2e8f0;font-size:0.8rem;font-weight:600;text-decoration:none;white-space:nowrap;cursor:pointer;" title="不具合報告・要望・フィードバック (GitHub Issues)">💬 フィードバック</a>
@@ -978,13 +978,13 @@
     </section>
   </main>
 
-  <script src="js/config.js?v=1.0.5"></script>
-  <script src="js/calc.js?v=1.0.5"></script>
-  <script src="js/ui-controls.js?v=1.0.5"></script>
-  <script src="js/table-view.js?v=1.0.5"></script>
-  <script src="js/main.js?v=1.0.5"></script>
+  <script src="js/config.js?v=1.0.6"></script>
+  <script src="js/calc.js?v=1.0.6"></script>
+  <script src="js/ui-controls.js?v=1.0.6"></script>
+  <script src="js/table-view.js?v=1.0.6"></script>
+  <script src="js/main.js?v=1.0.6"></script>
 <!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "33a3ece23c95410e9fd55ca5b18d5846"}'></script><!-- End Cloudflare Web Analytics -->
-  <script src="js/i18n.js?v=1.0.5"></script>
+  <script src="js/i18n.js?v=1.0.6"></script>
 
 <!-- Changelog Floating Widget -->
 <div id="changelog-widget" style="position: fixed; right: 14px; bottom: 14px; z-index: 9998; font-family: inherit;">
@@ -994,6 +994,7 @@
       <button type="button" id="changelog-close-btn" style="background: none; border: none; color: #94a3b8; cursor: pointer; font-size: 15px; line-height: 1; padding: 2px 4px;">×</button>
     </div>
     <ul id="changelog-list" style="list-style:none;padding:0;margin:0;display:flex;flex-direction:column;gap:12px;font-size:12px;">
+        <li style="border-left:2px solid #22c55e;padding-left:10px;"><div style="display:flex;justify-content:space-between;font-weight:bold;color:#f8fafc;margin-bottom:4px;"><span>Ver 1.0.6</span><span style="color:#94a3b8;font-weight:normal;font-size:11px;">2026-12-13</span></div><div style="color:#cbd5e1;line-height:1.5;">・アマツマガツチ・ヴォージャンの肉質・怯み耐性部位名の補完および無双襲撃戦表記の統一<br>・連戦リストの最大DPS部位(弱点狙い)判定バグを修正し、算出時武器名のバッジ表示を追加<br>・連戦リストバッジのクリックで対象モンスター・全体防御率・クエスト防御率へ即座に切り替わる機能を追加</div></li>
       <li style="border-left:2px solid #22c55e;padding-left:10px;"><div style="display:flex;justify-content:space-between;font-weight:bold;color:#f8fafc;margin-bottom:4px;"><span>Ver 1.0.5</span><span style="color:#94a3b8;font-weight:normal;font-size:11px;">2026-12-12</span></div><div style="color:#cbd5e1;line-height:1.5;">・血気活性（倍率1.15倍）・血気活性【強化】（倍率1.15倍＋武器倍率+100）の仕様修正<br>・武器種強化シジル（最大15：倍率・表示属性値・会心率同時加算）の追加と不要項目の整理<br>・辿異シジル（[辿]個人バフ・[範]範囲バフ3枠組み合わせ、実効値・効果時間・CTリアルタイム算出＆計算式反映）の実装</div></li>
       <li style="border-left:2px solid #22c55e;padding-left:10px;"><div style="display:flex;justify-content:space-between;font-weight:bold;color:#f8fafc;margin-bottom:4px;"><span>Ver 1.0.4</span><span style="color:#94a3b8;font-weight:normal;font-size:11px;">2026-12-12</span></div><div style="color:#cbd5e1;line-height:1.5;">・英語モード（EN）時の全武器名・属性バッジ・モンスター名・部位名・状態名・部位破壊条件・モーション名・検索の英語データ対応を実装</div></li>
       <li style="border-left:2px solid #22c55e;padding-left:10px;"><div style="display:flex;justify-content:space-between;font-weight:bold;color:#f8fafc;margin-bottom:4px;"><span>Ver 1.0.3</span><span style="color:#94a3b8;font-weight:normal;font-size:11px;">2026-12-12</span></div><div style="color:#cbd5e1;line-height:1.5;">・ヘッダにMHFシジル解析・ボックスビューアへの導線リンクを追加<br>・状態異常・部位破壊タブの氷界創生スリップダメージ表示位置を調整</div></li>
@@ -1004,7 +1005,7 @@
   </div>
   <div style="display: flex; justify-content: flex-end;">
     <button type="button" id="changelog-toggle-btn" style="display: inline-flex; align-items: center; gap: 5px; padding: 6px 12px; background: rgba(15, 23, 42, 0.92); color: #e2e8f0; border: 1px solid #475569; border-radius: 999px; font-size: 12px; font-weight: 600; cursor: pointer; box-shadow: 0 4px 12px rgba(0,0,0,0.4);">
-      <span>📜</span><span id="changelog-btn-label">更新履歴</span><span style="color: #38bdf8; font-size: 11px;">Ver 1.0.5</span>
+      <span>📜</span><span id="changelog-btn-label">更新履歴</span><span style="color: #38bdf8; font-size: 11px;">Ver 1.0.6</span>
     </button>
   </div>
 </div>
