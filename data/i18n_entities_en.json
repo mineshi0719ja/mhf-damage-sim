@@ -139791,7 +139791,11 @@
     "極み喰らうイビルジョー": "Deviljho",
     "極み耀くゼルレウス": "Zerureusu",
     "極み襲うボガバドルム": "Bogabadorumu",
-    "極み駆けるナルガクルガ": "Nargacuga"
+    "極み駆けるナルガクルガ": "Nargacuga",
+    "極み吼えるジンオウガ": "Howling Zinogre",
+    "ラヴィエンテ猛狂期【極】": "Raviente Berserk (Extreme)",
+    "極み灼き凍るエルゼリオン": "Burning Freezing Elzelion",
+    "極み統べるグァンゾルム": "Ruling Guanzorumu"
   },
   "parts": {
     "ハサミ": "Pincer",
@@ -140352,5 +140356,14 @@
     "通常": "Normal",
     "長リーチ": "Long Reach",
     "鬼人": "Demon Mode"
+  },
+  "phases": {
+    "耐性上昇": "Resistance Build Up",
+    "背中乗っかり時": "Climbable",
+    "背中乗っかり時(耐性上昇)": "Climbable (Resistance Build Up)",
+    "転倒時": "Toppled",
+    "転倒時(耐性上昇)": "Toppled (Resistance Build Up)",
+    "第二形態": "Second Form",
+    "第二形態(怒り時)": "Second Form (Enraged)"
   }
 }

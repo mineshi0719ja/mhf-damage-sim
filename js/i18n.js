@@ -1157,6 +1157,18 @@ window.tSkillLineEn = function(line) {
 // === Single Source of Truth: Changelog Data & Auto-Renderer ===
 window.CHANGELOG_DATA = [
   {
+    version: "1.1.0",
+    date: "2026-12-13",
+    ja: [
+      "無双襲撃戦の極み個体（極み吼えるジンオウガ・極み灼き凍るエルゼリオン・極み統べるグァンゾルム）を別枠モンスターとして分離・追加し、全8種の極み個体を完備（グァンゾルムの肉質部位名・4段階フェーズ整理を含む）",
+      "ラヴィエンテ猛狂期(G級)から「ラヴィエンテ猛狂期【極】(大討伐)」を分離し、全6形態（通常時・耐性上昇・背中乗っかり時・転倒時）の表記を整理"
+    ],
+    en: [
+      "Separated and added Dual Threat Extreme monsters (Howling Zinogre, Burning Freezing Elzelion, Ruling Guanzorumu) as standalone entries, completing all 8 Extreme monsters (including Guanzorumu hitzone part names & 4-phase organization)",
+      "Separated Raviente Berserk (Extreme) from G-Rank Raviente Berserk and organized all 6 phase states (Default, Resistance Build Up, Climbable, Toppled)"
+    ]
+  },
+  {
     version: "1.0.7",
     date: "2026-12-13",
     ja: [
@@ -1201,9 +1213,9 @@ window.renderChangelog = function() {
   if (!ul || !Array.isArray(window.CHANGELOG_DATA)) return;
   const isEn = window.isEntityEn && window.isEntityEn();
   const latest = window.CHANGELOG_DATA[0]?.version || "1.0.7";
-  document.querySelectorAll("#app-version-badge, #changelog-toggle").forEach(el => {
+  document.querySelectorAll("#app-version-badge, #changelog-toggle-btn, .version-badge").forEach(el => {
     if (el.id === "app-version-badge") el.textContent = "Ver " + latest;
-    else if (el.id === "changelog-toggle") {
+    else if (el.id === "changelog-toggle-btn") {
       el.innerHTML = el.innerHTML.replace(/Ver [0-9.]+/, "Ver " + latest);
     }
   });
