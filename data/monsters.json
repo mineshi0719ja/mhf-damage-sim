@@ -397675,12 +397675,34 @@
     "thunder": 0,
     "dragon": 10,
     "ice": 15,
-    "def": 0.4,
+    "def": 0.05,
     "defenseRateSource": "source (G級 53)",
     "sourcePart": "Head",
     "sourceName": "Zinogre",
     "sourcePage": "zin_ng.htm",
-    "sourceUrl": "https://xl3lackout.github.io/MHFZ-Ferias-English-Project/mons/zin_ng.htm"
+    "sourceUrl": "https://xl3lackout.github.io/MHFZ-Ferias-English-Project/mons/zin_ng.htm",
+    "quests": [
+      {
+        "questId": 55,
+        "name": "無双襲撃戦(討伐)",
+        "sourceLabel": "無双襲撃戦(討伐)",
+        "rank": "極吼",
+        "hp": 27000,
+        "attackMultiplier": 9.5,
+        "def": 0.05,
+        "staggerMultiplier": 1
+      },
+      {
+        "questId": 54,
+        "name": "無双襲撃戦(撃退)",
+        "sourceLabel": "無双襲撃戦(撃退)",
+        "rank": "極吼",
+        "hp": 27000,
+        "attackMultiplier": 6.3,
+        "def": 0.25,
+        "staggerMultiplier": 1
+      }
+    ]
   },
   {
     "monsterId": "zin_musou",
@@ -397697,12 +397719,34 @@
     "thunder": 0,
     "dragon": 5,
     "ice": 10,
-    "def": 0.4,
+    "def": 0.05,
     "defenseRateSource": "source (G級 53)",
     "sourcePart": "Torso",
     "sourceName": "Zinogre",
     "sourcePage": "zin_ng.htm",
-    "sourceUrl": "https://xl3lackout.github.io/MHFZ-Ferias-English-Project/mons/zin_ng.htm"
+    "sourceUrl": "https://xl3lackout.github.io/MHFZ-Ferias-English-Project/mons/zin_ng.htm",
+    "quests": [
+      {
+        "questId": 55,
+        "name": "無双襲撃戦(討伐)",
+        "sourceLabel": "無双襲撃戦(討伐)",
+        "rank": "極吼",
+        "hp": 27000,
+        "attackMultiplier": 9.5,
+        "def": 0.05,
+        "staggerMultiplier": 1
+      },
+      {
+        "questId": 54,
+        "name": "無双襲撃戦(撃退)",
+        "sourceLabel": "無双襲撃戦(撃退)",
+        "rank": "極吼",
+        "hp": 27000,
+        "attackMultiplier": 6.3,
+        "def": 0.25,
+        "staggerMultiplier": 1
+      }
+    ]
   },
   {
     "monsterId": "zin_musou",
@@ -397719,12 +397763,34 @@
     "thunder": 0,
     "dragon": 5,
     "ice": 30,
-    "def": 0.4,
+    "def": 0.05,
     "defenseRateSource": "source (G級 53)",
     "sourcePart": "Back",
     "sourceName": "Zinogre",
     "sourcePage": "zin_ng.htm",
-    "sourceUrl": "https://xl3lackout.github.io/MHFZ-Ferias-English-Project/mons/zin_ng.htm"
+    "sourceUrl": "https://xl3lackout.github.io/MHFZ-Ferias-English-Project/mons/zin_ng.htm",
+    "quests": [
+      {
+        "questId": 55,
+        "name": "無双襲撃戦(討伐)",
+        "sourceLabel": "無双襲撃戦(討伐)",
+        "rank": "極吼",
+        "hp": 27000,
+        "attackMultiplier": 9.5,
+        "def": 0.05,
+        "staggerMultiplier": 1
+      },
+      {
+        "questId": 54,
+        "name": "無双襲撃戦(撃退)",
+        "sourceLabel": "無双襲撃戦(撃退)",
+        "rank": "極吼",
+        "hp": 27000,
+        "attackMultiplier": 6.3,
+        "def": 0.25,
+        "staggerMultiplier": 1
+      }
+    ]
   },
   {
     "monsterId": "zin_musou",
@@ -397741,12 +397807,34 @@
     "thunder": 0,
     "dragon": 5,
     "ice": 15,
-    "def": 0.4,
+    "def": 0.05,
     "defenseRateSource": "source (G級 53)",
     "sourcePart": "Foreleg",
     "sourceName": "Zinogre",
     "sourcePage": "zin_ng.htm",
-    "sourceUrl": "https://xl3lackout.github.io/MHFZ-Ferias-English-Project/mons/zin_ng.htm"
+    "sourceUrl": "https://xl3lackout.github.io/MHFZ-Ferias-English-Project/mons/zin_ng.htm",
+    "quests": [
+      {
+        "questId": 55,
+        "name": "無双襲撃戦(討伐)",
+        "sourceLabel": "無双襲撃戦(討伐)",
+        "rank": "極吼",
+        "hp": 27000,
+        "attackMultiplier": 9.5,
+        "def": 0.05,
+        "staggerMultiplier": 1
+      },
+      {
+        "questId": 54,
+        "name": "無双襲撃戦(撃退)",
+        "sourceLabel": "無双襲撃戦(撃退)",
+        "rank": "極吼",
+        "hp": 27000,
+        "attackMultiplier": 6.3,
+        "def": 0.25,
+        "staggerMultiplier": 1
+      }
+    ]
   },
   {
     "monsterId": "zin_musou",
@@ -397763,12 +397851,34 @@
     "thunder": 0,
     "dragon": 5,
     "ice": 15,
-    "def": 0.4,
+    "def": 0.05,
     "defenseRateSource": "source (G級 53)",
     "sourcePart": "Hind Leg",
     "sourceName": "Zinogre",
     "sourcePage": "zin_ng.htm",
-    "sourceUrl": "https://xl3lackout.github.io/MHFZ-Ferias-English-Project/mons/zin_ng.htm"
+    "sourceUrl": "https://xl3lackout.github.io/MHFZ-Ferias-English-Project/mons/zin_ng.htm",
+    "quests": [
+      {
+        "questId": 55,
+        "name": "無双襲撃戦(討伐)",
+        "sourceLabel": "無双襲撃戦(討伐)",
+        "rank": "極吼",
+        "hp": 27000,
+        "attackMultiplier": 9.5,
+        "def": 0.05,
+        "staggerMultiplier": 1
+      },
+      {
+        "questId": 54,
+        "name": "無双襲撃戦(撃退)",
+        "sourceLabel": "無双襲撃戦(撃退)",
+        "rank": "極吼",
+        "hp": 27000,
+        "attackMultiplier": 6.3,
+        "def": 0.25,
+        "staggerMultiplier": 1
+      }
+    ]
   },
   {
     "monsterId": "zin_musou",
@@ -397785,12 +397895,34 @@
     "thunder": 0,
     "dragon": 5,
     "ice": 15,
-    "def": 0.4,
+    "def": 0.05,
     "defenseRateSource": "source (G級 53)",
     "sourcePart": "Tail",
     "sourceName": "Zinogre",
     "sourcePage": "zin_ng.htm",
-    "sourceUrl": "https://xl3lackout.github.io/MHFZ-Ferias-English-Project/mons/zin_ng.htm"
+    "sourceUrl": "https://xl3lackout.github.io/MHFZ-Ferias-English-Project/mons/zin_ng.htm",
+    "quests": [
+      {
+        "questId": 55,
+        "name": "無双襲撃戦(討伐)",
+        "sourceLabel": "無双襲撃戦(討伐)",
+        "rank": "極吼",
+        "hp": 27000,
+        "attackMultiplier": 9.5,
+        "def": 0.05,
+        "staggerMultiplier": 1
+      },
+      {
+        "questId": 54,
+        "name": "無双襲撃戦(撃退)",
+        "sourceLabel": "無双襲撃戦(撃退)",
+        "rank": "極吼",
+        "hp": 27000,
+        "attackMultiplier": 6.3,
+        "def": 0.25,
+        "staggerMultiplier": 1
+      }
+    ]
   },
   {
     "monsterId": "zin_musou",
@@ -397807,12 +397939,34 @@
     "thunder": 0,
     "dragon": 5,
     "ice": 12,
-    "def": 0.4,
+    "def": 0.05,
     "defenseRateSource": "source (G級 53)",
     "sourcePart": "Tail Tip",
     "sourceName": "Zinogre",
     "sourcePage": "zin_ng.htm",
-    "sourceUrl": "https://xl3lackout.github.io/MHFZ-Ferias-English-Project/mons/zin_ng.htm"
+    "sourceUrl": "https://xl3lackout.github.io/MHFZ-Ferias-English-Project/mons/zin_ng.htm",
+    "quests": [
+      {
+        "questId": 55,
+        "name": "無双襲撃戦(討伐)",
+        "sourceLabel": "無双襲撃戦(討伐)",
+        "rank": "極吼",
+        "hp": 27000,
+        "attackMultiplier": 9.5,
+        "def": 0.05,
+        "staggerMultiplier": 1
+      },
+      {
+        "questId": 54,
+        "name": "無双襲撃戦(撃退)",
+        "sourceLabel": "無双襲撃戦(撃退)",
+        "rank": "極吼",
+        "hp": 27000,
+        "attackMultiplier": 6.3,
+        "def": 0.25,
+        "staggerMultiplier": 1
+      }
+    ]
   },
   {
     "monsterId": "zin_musou",
@@ -397829,13 +397983,34 @@
     "thunder": 0,
     "dragon": 10,
     "ice": 10,
-    "def": 0.4,
+    "def": 0.05,
     "defenseRateSource": "source (G級 53)",
     "sourcePart": "Head",
     "sourceName": "Zinogre",
     "sourcePage": "zin_ng.htm",
     "sourceUrl": "https://xl3lackout.github.io/MHFZ-Ferias-English-Project/mons/zin_ng.htm",
-    "quests": []
+    "quests": [
+      {
+        "questId": 55,
+        "name": "無双襲撃戦(討伐)",
+        "sourceLabel": "無双襲撃戦(討伐)",
+        "rank": "極吼",
+        "hp": 27000,
+        "attackMultiplier": 9.5,
+        "def": 0.05,
+        "staggerMultiplier": 1
+      },
+      {
+        "questId": 54,
+        "name": "無双襲撃戦(撃退)",
+        "sourceLabel": "無双襲撃戦(撃退)",
+        "rank": "極吼",
+        "hp": 27000,
+        "attackMultiplier": 6.3,
+        "def": 0.25,
+        "staggerMultiplier": 1
+      }
+    ]
   },
   {
     "monsterId": "zin_musou",
@@ -397852,13 +398027,34 @@
     "thunder": 0,
     "dragon": 5,
     "ice": 5,
-    "def": 0.4,
+    "def": 0.05,
     "defenseRateSource": "source (G級 53)",
     "sourcePart": "Torso",
     "sourceName": "Zinogre",
     "sourcePage": "zin_ng.htm",
     "sourceUrl": "https://xl3lackout.github.io/MHFZ-Ferias-English-Project/mons/zin_ng.htm",
-    "quests": []
+    "quests": [
+      {
+        "questId": 55,
+        "name": "無双襲撃戦(討伐)",
+        "sourceLabel": "無双襲撃戦(討伐)",
+        "rank": "極吼",
+        "hp": 27000,
+        "attackMultiplier": 9.5,
+        "def": 0.05,
+        "staggerMultiplier": 1
+      },
+      {
+        "questId": 54,
+        "name": "無双襲撃戦(撃退)",
+        "sourceLabel": "無双襲撃戦(撃退)",
+        "rank": "極吼",
+        "hp": 27000,
+        "attackMultiplier": 6.3,
+        "def": 0.25,
+        "staggerMultiplier": 1
+      }
+    ]
   },
   {
     "monsterId": "zin_musou",
@@ -397875,13 +398071,34 @@
     "thunder": 0,
     "dragon": 5,
     "ice": 25,
-    "def": 0.4,
+    "def": 0.05,
     "defenseRateSource": "source (G級 53)",
     "sourcePart": "Back",
     "sourceName": "Zinogre",
     "sourcePage": "zin_ng.htm",
     "sourceUrl": "https://xl3lackout.github.io/MHFZ-Ferias-English-Project/mons/zin_ng.htm",
-    "quests": []
+    "quests": [
+      {
+        "questId": 55,
+        "name": "無双襲撃戦(討伐)",
+        "sourceLabel": "無双襲撃戦(討伐)",
+        "rank": "極吼",
+        "hp": 27000,
+        "attackMultiplier": 9.5,
+        "def": 0.05,
+        "staggerMultiplier": 1
+      },
+      {
+        "questId": 54,
+        "name": "無双襲撃戦(撃退)",
+        "sourceLabel": "無双襲撃戦(撃退)",
+        "rank": "極吼",
+        "hp": 27000,
+        "attackMultiplier": 6.3,
+        "def": 0.25,
+        "staggerMultiplier": 1
+      }
+    ]
   },
   {
     "monsterId": "zin_musou",
@@ -397898,13 +398115,34 @@
     "thunder": 0,
     "dragon": 5,
     "ice": 10,
-    "def": 0.4,
+    "def": 0.05,
     "defenseRateSource": "source (G級 53)",
     "sourcePart": "Foreleg",
     "sourceName": "Zinogre",
     "sourcePage": "zin_ng.htm",
     "sourceUrl": "https://xl3lackout.github.io/MHFZ-Ferias-English-Project/mons/zin_ng.htm",
-    "quests": []
+    "quests": [
+      {
+        "questId": 55,
+        "name": "無双襲撃戦(討伐)",
+        "sourceLabel": "無双襲撃戦(討伐)",
+        "rank": "極吼",
+        "hp": 27000,
+        "attackMultiplier": 9.5,
+        "def": 0.05,
+        "staggerMultiplier": 1
+      },
+      {
+        "questId": 54,
+        "name": "無双襲撃戦(撃退)",
+        "sourceLabel": "無双襲撃戦(撃退)",
+        "rank": "極吼",
+        "hp": 27000,
+        "attackMultiplier": 6.3,
+        "def": 0.25,
+        "staggerMultiplier": 1
+      }
+    ]
   },
   {
     "monsterId": "zin_musou",
@@ -397921,13 +398159,34 @@
     "thunder": 0,
     "dragon": 5,
     "ice": 5,
-    "def": 0.4,
+    "def": 0.05,
     "defenseRateSource": "source (G級 53)",
     "sourcePart": "Hind Leg",
     "sourceName": "Zinogre",
     "sourcePage": "zin_ng.htm",
     "sourceUrl": "https://xl3lackout.github.io/MHFZ-Ferias-English-Project/mons/zin_ng.htm",
-    "quests": []
+    "quests": [
+      {
+        "questId": 55,
+        "name": "無双襲撃戦(討伐)",
+        "sourceLabel": "無双襲撃戦(討伐)",
+        "rank": "極吼",
+        "hp": 27000,
+        "attackMultiplier": 9.5,
+        "def": 0.05,
+        "staggerMultiplier": 1
+      },
+      {
+        "questId": 54,
+        "name": "無双襲撃戦(撃退)",
+        "sourceLabel": "無双襲撃戦(撃退)",
+        "rank": "極吼",
+        "hp": 27000,
+        "attackMultiplier": 6.3,
+        "def": 0.25,
+        "staggerMultiplier": 1
+      }
+    ]
   },
   {
     "monsterId": "zin_musou",
@@ -397944,13 +398203,34 @@
     "thunder": 0,
     "dragon": 5,
     "ice": 10,
-    "def": 0.4,
+    "def": 0.05,
     "defenseRateSource": "source (G級 53)",
     "sourcePart": "Tail",
     "sourceName": "Zinogre",
     "sourcePage": "zin_ng.htm",
     "sourceUrl": "https://xl3lackout.github.io/MHFZ-Ferias-English-Project/mons/zin_ng.htm",
-    "quests": []
+    "quests": [
+      {
+        "questId": 55,
+        "name": "無双襲撃戦(討伐)",
+        "sourceLabel": "無双襲撃戦(討伐)",
+        "rank": "極吼",
+        "hp": 27000,
+        "attackMultiplier": 9.5,
+        "def": 0.05,
+        "staggerMultiplier": 1
+      },
+      {
+        "questId": 54,
+        "name": "無双襲撃戦(撃退)",
+        "sourceLabel": "無双襲撃戦(撃退)",
+        "rank": "極吼",
+        "hp": 27000,
+        "attackMultiplier": 6.3,
+        "def": 0.25,
+        "staggerMultiplier": 1
+      }
+    ]
   },
   {
     "monsterId": "zin_musou",
@@ -397967,13 +398247,34 @@
     "thunder": 0,
     "dragon": 5,
     "ice": 5,
-    "def": 0.4,
+    "def": 0.05,
     "defenseRateSource": "source (G級 53)",
     "sourcePart": "Tail Tip",
     "sourceName": "Zinogre",
     "sourcePage": "zin_ng.htm",
     "sourceUrl": "https://xl3lackout.github.io/MHFZ-Ferias-English-Project/mons/zin_ng.htm",
-    "quests": []
+    "quests": [
+      {
+        "questId": 55,
+        "name": "無双襲撃戦(討伐)",
+        "sourceLabel": "無双襲撃戦(討伐)",
+        "rank": "極吼",
+        "hp": 27000,
+        "attackMultiplier": 9.5,
+        "def": 0.05,
+        "staggerMultiplier": 1
+      },
+      {
+        "questId": 54,
+        "name": "無双襲撃戦(撃退)",
+        "sourceLabel": "無双襲撃戦(撃退)",
+        "rank": "極吼",
+        "hp": 27000,
+        "attackMultiplier": 6.3,
+        "def": 0.25,
+        "staggerMultiplier": 1
+      }
+    ]
   },
   {
     "monsterId": "lavieg_ng",
@@ -422152,7 +422453,7 @@
     "thunder": 5,
     "dragon": 5,
     "ice": 5,
-    "def": 0.04,
+    "def": 0.012,
     "defenseRateSource": "source (G級 53)",
     "sourcePart": "Fang",
     "sourceName": "Berserk Raviente",
@@ -422186,7 +422487,7 @@
     "thunder": 15,
     "dragon": 15,
     "ice": 15,
-    "def": 0.04,
+    "def": 0.012,
     "defenseRateSource": "source (G級 53)",
     "sourcePart": "Head",
     "sourceName": "Berserk Raviente",
@@ -422220,7 +422521,7 @@
     "thunder": 15,
     "dragon": 15,
     "ice": 15,
-    "def": 0.04,
+    "def": 0.012,
     "defenseRateSource": "source (G級 53)",
     "sourcePart": "Throat",
     "sourceName": "Berserk Raviente",
@@ -422254,7 +422555,7 @@
     "thunder": 20,
     "dragon": 20,
     "ice": 20,
-    "def": 0.04,
+    "def": 0.012,
     "defenseRateSource": "source (G級 53)",
     "sourcePart": "Belly",
     "sourceName": "Berserk Raviente",
@@ -422288,7 +422589,7 @@
     "thunder": 25,
     "dragon": 25,
     "ice": 25,
-    "def": 0.04,
+    "def": 0.012,
     "defenseRateSource": "source (G級 53)",
     "sourcePart": "Back",
     "sourceName": "Berserk Raviente",
@@ -422322,7 +422623,7 @@
     "thunder": 15,
     "dragon": 15,
     "ice": 15,
-    "def": 0.04,
+    "def": 0.012,
     "defenseRateSource": "source (G級 53)",
     "sourcePart": "Tail",
     "sourceName": "Berserk Raviente",
@@ -422356,7 +422657,7 @@
     "thunder": 0,
     "dragon": 0,
     "ice": 0,
-    "def": 0.04,
+    "def": 0.012,
     "defenseRateSource": "source (G級 53)",
     "sourcePart": "Tail",
     "sourceName": "Berserk Raviente",
@@ -422390,7 +422691,7 @@
     "thunder": 10,
     "dragon": 10,
     "ice": 10,
-    "def": 0.04,
+    "def": 0.012,
     "defenseRateSource": "source (G級 53)",
     "sourcePart": "Fang",
     "sourceName": "Berserk Raviente",
@@ -422424,7 +422725,7 @@
     "thunder": 25,
     "dragon": 25,
     "ice": 25,
-    "def": 0.04,
+    "def": 0.012,
     "defenseRateSource": "source (G級 53)",
     "sourcePart": "Head",
     "sourceName": "Berserk Raviente",
@@ -422458,7 +422759,7 @@
     "thunder": 25,
     "dragon": 25,
     "ice": 25,
-    "def": 0.04,
+    "def": 0.012,
     "defenseRateSource": "source (G級 53)",
     "sourcePart": "Throat",
     "sourceName": "Berserk Raviente",
@@ -422492,7 +422793,7 @@
     "thunder": 30,
     "dragon": 30,
     "ice": 30,
-    "def": 0.04,
+    "def": 0.012,
     "defenseRateSource": "source (G級 53)",
     "sourcePart": "Belly",
     "sourceName": "Berserk Raviente",
@@ -422526,7 +422827,7 @@
     "thunder": 35,
     "dragon": 35,
     "ice": 35,
-    "def": 0.04,
+    "def": 0.012,
     "defenseRateSource": "source (G級 53)",
     "sourcePart": "Back",
     "sourceName": "Berserk Raviente",
@@ -422560,7 +422861,7 @@
     "thunder": 25,
     "dragon": 25,
     "ice": 25,
-    "def": 0.04,
+    "def": 0.012,
     "defenseRateSource": "source (G級 53)",
     "sourcePart": "Tail",
     "sourceName": "Berserk Raviente",
@@ -422594,7 +422895,7 @@
     "thunder": 0,
     "dragon": 0,
     "ice": 0,
-    "def": 0.04,
+    "def": 0.012,
     "defenseRateSource": "source (G級 53)",
     "sourcePart": "Tail",
     "sourceName": "Berserk Raviente",
@@ -422628,7 +422929,7 @@
     "thunder": 5,
     "dragon": 5,
     "ice": 5,
-    "def": 0.04,
+    "def": 0.012,
     "defenseRateSource": "source (G級 53)",
     "sourcePart": "Fang",
     "sourceName": "Berserk Raviente",
@@ -422662,7 +422963,7 @@
     "thunder": 15,
     "dragon": 15,
     "ice": 15,
-    "def": 0.04,
+    "def": 0.012,
     "defenseRateSource": "source (G級 53)",
     "sourcePart": "Head",
     "sourceName": "Berserk Raviente",
@@ -422696,7 +422997,7 @@
     "thunder": 15,
     "dragon": 15,
     "ice": 15,
-    "def": 0.04,
+    "def": 0.012,
     "defenseRateSource": "source (G級 53)",
     "sourcePart": "Throat",
     "sourceName": "Berserk Raviente",
@@ -422730,7 +423031,7 @@
     "thunder": 20,
     "dragon": 20,
     "ice": 20,
-    "def": 0.04,
+    "def": 0.012,
     "defenseRateSource": "source (G級 53)",
     "sourcePart": "Belly",
     "sourceName": "Berserk Raviente",
@@ -422764,7 +423065,7 @@
     "thunder": 25,
     "dragon": 25,
     "ice": 25,
-    "def": 0.04,
+    "def": 0.012,
     "defenseRateSource": "source (G級 53)",
     "sourcePart": "Back",
     "sourceName": "Berserk Raviente",
@@ -422798,7 +423099,7 @@
     "thunder": 15,
     "dragon": 15,
     "ice": 15,
-    "def": 0.04,
+    "def": 0.012,
     "defenseRateSource": "source (G級 53)",
     "sourcePart": "Tail",
     "sourceName": "Berserk Raviente",
@@ -422832,7 +423133,7 @@
     "thunder": 0,
     "dragon": 0,
     "ice": 0,
-    "def": 0.04,
+    "def": 0.012,
     "defenseRateSource": "source (G級 53)",
     "sourcePart": "Tail",
     "sourceName": "Berserk Raviente",
@@ -422866,7 +423167,7 @@
     "thunder": 10,
     "dragon": 10,
     "ice": 10,
-    "def": 0.04,
+    "def": 0.012,
     "defenseRateSource": "source (G級 53)",
     "sourcePart": "Fang",
     "sourceName": "Berserk Raviente",
@@ -422900,7 +423201,7 @@
     "thunder": 25,
     "dragon": 25,
     "ice": 25,
-    "def": 0.04,
+    "def": 0.012,
     "defenseRateSource": "source (G級 53)",
     "sourcePart": "Head",
     "sourceName": "Berserk Raviente",
@@ -422934,7 +423235,7 @@
     "thunder": 25,
     "dragon": 25,
     "ice": 25,
-    "def": 0.04,
+    "def": 0.012,
     "defenseRateSource": "source (G級 53)",
     "sourcePart": "Throat",
     "sourceName": "Berserk Raviente",
@@ -422968,7 +423269,7 @@
     "thunder": 30,
     "dragon": 30,
     "ice": 30,
-    "def": 0.04,
+    "def": 0.012,
     "defenseRateSource": "source (G級 53)",
     "sourcePart": "Belly",
     "sourceName": "Berserk Raviente",
@@ -423002,7 +423303,7 @@
     "thunder": 35,
     "dragon": 35,
     "ice": 35,
-    "def": 0.04,
+    "def": 0.012,
     "defenseRateSource": "source (G級 53)",
     "sourcePart": "Back",
     "sourceName": "Berserk Raviente",
@@ -423036,7 +423337,7 @@
     "thunder": 25,
     "dragon": 25,
     "ice": 25,
-    "def": 0.04,
+    "def": 0.012,
     "defenseRateSource": "source (G級 53)",
     "sourcePart": "Tail",
     "sourceName": "Berserk Raviente",
@@ -423070,7 +423371,7 @@
     "thunder": 0,
     "dragon": 0,
     "ice": 0,
-    "def": 0.04,
+    "def": 0.012,
     "defenseRateSource": "source (G級 53)",
     "sourcePart": "Tail",
     "sourceName": "Berserk Raviente",
@@ -423104,7 +423405,7 @@
     "thunder": 30,
     "dragon": 30,
     "ice": 30,
-    "def": 0.04,
+    "def": 0.012,
     "defenseRateSource": "source (G級 53)",
     "sourcePart": "Fang",
     "sourceName": "Berserk Raviente",
@@ -423138,7 +423439,7 @@
     "thunder": 30,
     "dragon": 30,
     "ice": 30,
-    "def": 0.04,
+    "def": 0.012,
     "defenseRateSource": "source (G級 53)",
     "sourcePart": "Head",
     "sourceName": "Berserk Raviente",
@@ -423172,7 +423473,7 @@
     "thunder": 25,
     "dragon": 25,
     "ice": 25,
-    "def": 0.04,
+    "def": 0.012,
     "defenseRateSource": "source (G級 53)",
     "sourcePart": "Throat",
     "sourceName": "Berserk Raviente",
@@ -423206,7 +423507,7 @@
     "thunder": 30,
     "dragon": 30,
     "ice": 30,
-    "def": 0.04,
+    "def": 0.012,
     "defenseRateSource": "source (G級 53)",
     "sourcePart": "Belly",
     "sourceName": "Berserk Raviente",
@@ -423240,7 +423541,7 @@
     "thunder": 35,
     "dragon": 35,
     "ice": 35,
-    "def": 0.04,
+    "def": 0.012,
     "defenseRateSource": "source (G級 53)",
     "sourcePart": "Back",
     "sourceName": "Berserk Raviente",
@@ -423274,7 +423575,7 @@
     "thunder": 25,
     "dragon": 25,
     "ice": 25,
-    "def": 0.04,
+    "def": 0.012,
     "defenseRateSource": "source (G級 53)",
     "sourcePart": "Tail",
     "sourceName": "Berserk Raviente",
@@ -423308,7 +423609,7 @@
     "thunder": 0,
     "dragon": 0,
     "ice": 0,
-    "def": 0.04,
+    "def": 0.012,
     "defenseRateSource": "source (G級 53)",
     "sourcePart": "Tail",
     "sourceName": "Berserk Raviente",
@@ -423342,7 +423643,7 @@
     "thunder": 20,
     "dragon": 20,
     "ice": 20,
-    "def": 0.04,
+    "def": 0.012,
     "defenseRateSource": "source (G級 53)",
     "sourcePart": "Fang",
     "sourceName": "Berserk Raviente",
@@ -423376,7 +423677,7 @@
     "thunder": 20,
     "dragon": 20,
     "ice": 20,
-    "def": 0.04,
+    "def": 0.012,
     "defenseRateSource": "source (G級 53)",
     "sourcePart": "Head",
     "sourceName": "Berserk Raviente",
@@ -423410,7 +423711,7 @@
     "thunder": 15,
     "dragon": 15,
     "ice": 15,
-    "def": 0.04,
+    "def": 0.012,
     "defenseRateSource": "source (G級 53)",
     "sourcePart": "Throat",
     "sourceName": "Berserk Raviente",
@@ -423444,7 +423745,7 @@
     "thunder": 20,
     "dragon": 20,
     "ice": 20,
-    "def": 0.04,
+    "def": 0.012,
     "defenseRateSource": "source (G級 53)",
     "sourcePart": "Belly",
     "sourceName": "Berserk Raviente",
@@ -423478,7 +423779,7 @@
     "thunder": 25,
     "dragon": 25,
     "ice": 25,
-    "def": 0.04,
+    "def": 0.012,
     "defenseRateSource": "source (G級 53)",
     "sourcePart": "Back",
     "sourceName": "Berserk Raviente",
@@ -423512,7 +423813,7 @@
     "thunder": 15,
     "dragon": 15,
     "ice": 15,
-    "def": 0.04,
+    "def": 0.012,
     "defenseRateSource": "source (G級 53)",
     "sourcePart": "Tail",
     "sourceName": "Berserk Raviente",
@@ -423546,7 +423847,7 @@
     "thunder": 0,
     "dragon": 0,
     "ice": 0,
-    "def": 0.04,
+    "def": 0.012,
     "defenseRateSource": "source (G級 53)",
     "sourcePart": "Tail",
     "sourceName": "Berserk Raviente",
@@ -423580,7 +423881,7 @@
     "thunder": 10,
     "dragon": 0,
     "ice": 15,
-    "def": 0.2,
+    "def": 0.03,
     "defenseRateSource": "source (G級 53)",
     "sourcePart": "？？",
     "sourceName": "Elzelion",
@@ -423926,16 +424227,6 @@
     ],
     "quests": [
       {
-        "questId": 54,
-        "name": "無双襲撃戦(撃退)",
-        "sourceLabel": "無双襲撃戦(撃退)",
-        "rank": "灼凍",
-        "hp": 30000,
-        "attackMultiplier": 12,
-        "def": 0.1,
-        "staggerMultiplier": 1
-      },
-      {
         "questId": 55,
         "name": "無双襲撃戦(討伐)",
         "sourceLabel": "無双襲撃戦(討伐)",
@@ -423943,6 +424234,16 @@
         "hp": 30000,
         "attackMultiplier": 15,
         "def": 0.03,
+        "staggerMultiplier": 1
+      },
+      {
+        "questId": 54,
+        "name": "無双襲撃戦(撃退)",
+        "sourceLabel": "無双襲撃戦(撃退)",
+        "rank": "灼凍",
+        "hp": 30000,
+        "attackMultiplier": 12,
+        "def": 0.1,
         "staggerMultiplier": 1
       }
     ],
@@ -424133,12 +424434,34 @@
     "thunder": 0,
     "dragon": 0,
     "ice": 5,
-    "def": 0.2,
+    "def": 0.03,
     "defenseRateSource": "source (G級 53)",
     "sourcePart": "？？",
     "sourceName": "Elzelion",
     "sourcePage": "elze_ng.htm",
-    "sourceUrl": "https://xl3lackout.github.io/MHFZ-Ferias-English-Project/mons/elze_ng.htm"
+    "sourceUrl": "https://xl3lackout.github.io/MHFZ-Ferias-English-Project/mons/elze_ng.htm",
+    "quests": [
+      {
+        "questId": 55,
+        "name": "無双襲撃戦(討伐)",
+        "sourceLabel": "無双襲撃戦(討伐)",
+        "rank": "灼凍",
+        "hp": 30000,
+        "attackMultiplier": 15,
+        "def": 0.03,
+        "staggerMultiplier": 1
+      },
+      {
+        "questId": 54,
+        "name": "無双襲撃戦(撃退)",
+        "sourceLabel": "無双襲撃戦(撃退)",
+        "rank": "灼凍",
+        "hp": 30000,
+        "attackMultiplier": 12,
+        "def": 0.1,
+        "staggerMultiplier": 1
+      }
+    ]
   },
   {
     "monsterId": "elze_musou",
@@ -424155,12 +424478,34 @@
     "thunder": 0,
     "dragon": 0,
     "ice": 20,
-    "def": 0.2,
+    "def": 0.03,
     "defenseRateSource": "source (G級 53)",
     "sourcePart": "？？",
     "sourceName": "Elzelion",
     "sourcePage": "elze_ng.htm",
-    "sourceUrl": "https://xl3lackout.github.io/MHFZ-Ferias-English-Project/mons/elze_ng.htm"
+    "sourceUrl": "https://xl3lackout.github.io/MHFZ-Ferias-English-Project/mons/elze_ng.htm",
+    "quests": [
+      {
+        "questId": 55,
+        "name": "無双襲撃戦(討伐)",
+        "sourceLabel": "無双襲撃戦(討伐)",
+        "rank": "灼凍",
+        "hp": 30000,
+        "attackMultiplier": 15,
+        "def": 0.03,
+        "staggerMultiplier": 1
+      },
+      {
+        "questId": 54,
+        "name": "無双襲撃戦(撃退)",
+        "sourceLabel": "無双襲撃戦(撃退)",
+        "rank": "灼凍",
+        "hp": 30000,
+        "attackMultiplier": 12,
+        "def": 0.1,
+        "staggerMultiplier": 1
+      }
+    ]
   },
   {
     "monsterId": "elze_musou",
@@ -424177,12 +424522,34 @@
     "thunder": 15,
     "dragon": 0,
     "ice": 0,
-    "def": 0.2,
+    "def": 0.03,
     "defenseRateSource": "source (G級 53)",
     "sourcePart": "？？",
     "sourceName": "Elzelion",
     "sourcePage": "elze_ng.htm",
-    "sourceUrl": "https://xl3lackout.github.io/MHFZ-Ferias-English-Project/mons/elze_ng.htm"
+    "sourceUrl": "https://xl3lackout.github.io/MHFZ-Ferias-English-Project/mons/elze_ng.htm",
+    "quests": [
+      {
+        "questId": 55,
+        "name": "無双襲撃戦(討伐)",
+        "sourceLabel": "無双襲撃戦(討伐)",
+        "rank": "灼凍",
+        "hp": 30000,
+        "attackMultiplier": 15,
+        "def": 0.03,
+        "staggerMultiplier": 1
+      },
+      {
+        "questId": 54,
+        "name": "無双襲撃戦(撃退)",
+        "sourceLabel": "無双襲撃戦(撃退)",
+        "rank": "灼凍",
+        "hp": 30000,
+        "attackMultiplier": 12,
+        "def": 0.1,
+        "staggerMultiplier": 1
+      }
+    ]
   },
   {
     "monsterId": "elze_musou",
@@ -424199,12 +424566,34 @@
     "thunder": 0,
     "dragon": 0,
     "ice": 15,
-    "def": 0.2,
+    "def": 0.03,
     "defenseRateSource": "source (G級 53)",
     "sourcePart": "？？",
     "sourceName": "Elzelion",
     "sourcePage": "elze_ng.htm",
-    "sourceUrl": "https://xl3lackout.github.io/MHFZ-Ferias-English-Project/mons/elze_ng.htm"
+    "sourceUrl": "https://xl3lackout.github.io/MHFZ-Ferias-English-Project/mons/elze_ng.htm",
+    "quests": [
+      {
+        "questId": 55,
+        "name": "無双襲撃戦(討伐)",
+        "sourceLabel": "無双襲撃戦(討伐)",
+        "rank": "灼凍",
+        "hp": 30000,
+        "attackMultiplier": 15,
+        "def": 0.03,
+        "staggerMultiplier": 1
+      },
+      {
+        "questId": 54,
+        "name": "無双襲撃戦(撃退)",
+        "sourceLabel": "無双襲撃戦(撃退)",
+        "rank": "灼凍",
+        "hp": 30000,
+        "attackMultiplier": 12,
+        "def": 0.1,
+        "staggerMultiplier": 1
+      }
+    ]
   },
   {
     "monsterId": "elze_musou",
@@ -424221,12 +424610,34 @@
     "thunder": 10,
     "dragon": 0,
     "ice": 0,
-    "def": 0.2,
+    "def": 0.03,
     "defenseRateSource": "source (G級 53)",
     "sourcePart": "？？",
     "sourceName": "Elzelion",
     "sourcePage": "elze_ng.htm",
-    "sourceUrl": "https://xl3lackout.github.io/MHFZ-Ferias-English-Project/mons/elze_ng.htm"
+    "sourceUrl": "https://xl3lackout.github.io/MHFZ-Ferias-English-Project/mons/elze_ng.htm",
+    "quests": [
+      {
+        "questId": 55,
+        "name": "無双襲撃戦(討伐)",
+        "sourceLabel": "無双襲撃戦(討伐)",
+        "rank": "灼凍",
+        "hp": 30000,
+        "attackMultiplier": 15,
+        "def": 0.03,
+        "staggerMultiplier": 1
+      },
+      {
+        "questId": 54,
+        "name": "無双襲撃戦(撃退)",
+        "sourceLabel": "無双襲撃戦(撃退)",
+        "rank": "灼凍",
+        "hp": 30000,
+        "attackMultiplier": 12,
+        "def": 0.1,
+        "staggerMultiplier": 1
+      }
+    ]
   },
   {
     "monsterId": "elze_musou",
@@ -424243,12 +424654,34 @@
     "thunder": 5,
     "dragon": 0,
     "ice": 10,
-    "def": 0.2,
+    "def": 0.03,
     "defenseRateSource": "source (G級 53)",
     "sourcePart": "？？",
     "sourceName": "Elzelion",
     "sourcePage": "elze_ng.htm",
-    "sourceUrl": "https://xl3lackout.github.io/MHFZ-Ferias-English-Project/mons/elze_ng.htm"
+    "sourceUrl": "https://xl3lackout.github.io/MHFZ-Ferias-English-Project/mons/elze_ng.htm",
+    "quests": [
+      {
+        "questId": 55,
+        "name": "無双襲撃戦(討伐)",
+        "sourceLabel": "無双襲撃戦(討伐)",
+        "rank": "灼凍",
+        "hp": 30000,
+        "attackMultiplier": 15,
+        "def": 0.03,
+        "staggerMultiplier": 1
+      },
+      {
+        "questId": 54,
+        "name": "無双襲撃戦(撃退)",
+        "sourceLabel": "無双襲撃戦(撃退)",
+        "rank": "灼凍",
+        "hp": 30000,
+        "attackMultiplier": 12,
+        "def": 0.1,
+        "staggerMultiplier": 1
+      }
+    ]
   },
   {
     "monsterId": "elze_musou",
@@ -424265,12 +424698,34 @@
     "thunder": 5,
     "dragon": 0,
     "ice": 10,
-    "def": 0.2,
+    "def": 0.03,
     "defenseRateSource": "source (G級 53)",
     "sourcePart": "？？",
     "sourceName": "Elzelion",
     "sourcePage": "elze_ng.htm",
-    "sourceUrl": "https://xl3lackout.github.io/MHFZ-Ferias-English-Project/mons/elze_ng.htm"
+    "sourceUrl": "https://xl3lackout.github.io/MHFZ-Ferias-English-Project/mons/elze_ng.htm",
+    "quests": [
+      {
+        "questId": 55,
+        "name": "無双襲撃戦(討伐)",
+        "sourceLabel": "無双襲撃戦(討伐)",
+        "rank": "灼凍",
+        "hp": 30000,
+        "attackMultiplier": 15,
+        "def": 0.03,
+        "staggerMultiplier": 1
+      },
+      {
+        "questId": 54,
+        "name": "無双襲撃戦(撃退)",
+        "sourceLabel": "無双襲撃戦(撃退)",
+        "rank": "灼凍",
+        "hp": 30000,
+        "attackMultiplier": 12,
+        "def": 0.1,
+        "staggerMultiplier": 1
+      }
+    ]
   },
   {
     "monsterId": "elze_musou",
@@ -424287,12 +424742,34 @@
     "thunder": 0,
     "dragon": 0,
     "ice": 5,
-    "def": 0.2,
+    "def": 0.03,
     "defenseRateSource": "source (G級 53)",
     "sourcePart": "？？",
     "sourceName": "Elzelion",
     "sourcePage": "elze_ng.htm",
-    "sourceUrl": "https://xl3lackout.github.io/MHFZ-Ferias-English-Project/mons/elze_ng.htm"
+    "sourceUrl": "https://xl3lackout.github.io/MHFZ-Ferias-English-Project/mons/elze_ng.htm",
+    "quests": [
+      {
+        "questId": 55,
+        "name": "無双襲撃戦(討伐)",
+        "sourceLabel": "無双襲撃戦(討伐)",
+        "rank": "灼凍",
+        "hp": 30000,
+        "attackMultiplier": 15,
+        "def": 0.03,
+        "staggerMultiplier": 1
+      },
+      {
+        "questId": 54,
+        "name": "無双襲撃戦(撃退)",
+        "sourceLabel": "無双襲撃戦(撃退)",
+        "rank": "灼凍",
+        "hp": 30000,
+        "attackMultiplier": 12,
+        "def": 0.1,
+        "staggerMultiplier": 1
+      }
+    ]
   },
   {
     "monsterId": "elze_musou",
@@ -424309,12 +424786,34 @@
     "thunder": 0,
     "dragon": 0,
     "ice": 15,
-    "def": 0.2,
+    "def": 0.03,
     "defenseRateSource": "source (G級 53)",
     "sourcePart": "？？",
     "sourceName": "Elzelion",
     "sourcePage": "elze_ng.htm",
-    "sourceUrl": "https://xl3lackout.github.io/MHFZ-Ferias-English-Project/mons/elze_ng.htm"
+    "sourceUrl": "https://xl3lackout.github.io/MHFZ-Ferias-English-Project/mons/elze_ng.htm",
+    "quests": [
+      {
+        "questId": 55,
+        "name": "無双襲撃戦(討伐)",
+        "sourceLabel": "無双襲撃戦(討伐)",
+        "rank": "灼凍",
+        "hp": 30000,
+        "attackMultiplier": 15,
+        "def": 0.03,
+        "staggerMultiplier": 1
+      },
+      {
+        "questId": 54,
+        "name": "無双襲撃戦(撃退)",
+        "sourceLabel": "無双襲撃戦(撃退)",
+        "rank": "灼凍",
+        "hp": 30000,
+        "attackMultiplier": 12,
+        "def": 0.1,
+        "staggerMultiplier": 1
+      }
+    ]
   },
   {
     "monsterId": "elze_musou",
@@ -424331,12 +424830,34 @@
     "thunder": 10,
     "dragon": 0,
     "ice": 0,
-    "def": 0.2,
+    "def": 0.03,
     "defenseRateSource": "source (G級 53)",
     "sourcePart": "？？",
     "sourceName": "Elzelion",
     "sourcePage": "elze_ng.htm",
-    "sourceUrl": "https://xl3lackout.github.io/MHFZ-Ferias-English-Project/mons/elze_ng.htm"
+    "sourceUrl": "https://xl3lackout.github.io/MHFZ-Ferias-English-Project/mons/elze_ng.htm",
+    "quests": [
+      {
+        "questId": 55,
+        "name": "無双襲撃戦(討伐)",
+        "sourceLabel": "無双襲撃戦(討伐)",
+        "rank": "灼凍",
+        "hp": 30000,
+        "attackMultiplier": 15,
+        "def": 0.03,
+        "staggerMultiplier": 1
+      },
+      {
+        "questId": 54,
+        "name": "無双襲撃戦(撃退)",
+        "sourceLabel": "無双襲撃戦(撃退)",
+        "rank": "灼凍",
+        "hp": 30000,
+        "attackMultiplier": 12,
+        "def": 0.1,
+        "staggerMultiplier": 1
+      }
+    ]
   },
   {
     "monsterId": "elze_musou",
@@ -424353,12 +424874,34 @@
     "thunder": 0,
     "dragon": 0,
     "ice": 10,
-    "def": 0.2,
+    "def": 0.03,
     "defenseRateSource": "source (G級 53)",
     "sourcePart": "？？",
     "sourceName": "Elzelion",
     "sourcePage": "elze_ng.htm",
-    "sourceUrl": "https://xl3lackout.github.io/MHFZ-Ferias-English-Project/mons/elze_ng.htm"
+    "sourceUrl": "https://xl3lackout.github.io/MHFZ-Ferias-English-Project/mons/elze_ng.htm",
+    "quests": [
+      {
+        "questId": 55,
+        "name": "無双襲撃戦(討伐)",
+        "sourceLabel": "無双襲撃戦(討伐)",
+        "rank": "灼凍",
+        "hp": 30000,
+        "attackMultiplier": 15,
+        "def": 0.03,
+        "staggerMultiplier": 1
+      },
+      {
+        "questId": 54,
+        "name": "無双襲撃戦(撃退)",
+        "sourceLabel": "無双襲撃戦(撃退)",
+        "rank": "灼凍",
+        "hp": 30000,
+        "attackMultiplier": 12,
+        "def": 0.1,
+        "staggerMultiplier": 1
+      }
+    ]
   },
   {
     "monsterId": "elze_musou",
@@ -424375,12 +424918,34 @@
     "thunder": 5,
     "dragon": 0,
     "ice": 0,
-    "def": 0.2,
+    "def": 0.03,
     "defenseRateSource": "source (G級 53)",
     "sourcePart": "？？",
     "sourceName": "Elzelion",
     "sourcePage": "elze_ng.htm",
-    "sourceUrl": "https://xl3lackout.github.io/MHFZ-Ferias-English-Project/mons/elze_ng.htm"
+    "sourceUrl": "https://xl3lackout.github.io/MHFZ-Ferias-English-Project/mons/elze_ng.htm",
+    "quests": [
+      {
+        "questId": 55,
+        "name": "無双襲撃戦(討伐)",
+        "sourceLabel": "無双襲撃戦(討伐)",
+        "rank": "灼凍",
+        "hp": 30000,
+        "attackMultiplier": 15,
+        "def": 0.03,
+        "staggerMultiplier": 1
+      },
+      {
+        "questId": 54,
+        "name": "無双襲撃戦(撃退)",
+        "sourceLabel": "無双襲撃戦(撃退)",
+        "rank": "灼凍",
+        "hp": 30000,
+        "attackMultiplier": 12,
+        "def": 0.1,
+        "staggerMultiplier": 1
+      }
+    ]
   },
   {
     "monsterId": "elze_musou",
@@ -424397,12 +424962,34 @@
     "thunder": 0,
     "dragon": 0,
     "ice": 5,
-    "def": 0.2,
+    "def": 0.03,
     "defenseRateSource": "source (G級 53)",
     "sourcePart": "？？",
     "sourceName": "Elzelion",
     "sourcePage": "elze_ng.htm",
-    "sourceUrl": "https://xl3lackout.github.io/MHFZ-Ferias-English-Project/mons/elze_ng.htm"
+    "sourceUrl": "https://xl3lackout.github.io/MHFZ-Ferias-English-Project/mons/elze_ng.htm",
+    "quests": [
+      {
+        "questId": 55,
+        "name": "無双襲撃戦(討伐)",
+        "sourceLabel": "無双襲撃戦(討伐)",
+        "rank": "灼凍",
+        "hp": 30000,
+        "attackMultiplier": 15,
+        "def": 0.03,
+        "staggerMultiplier": 1
+      },
+      {
+        "questId": 54,
+        "name": "無双襲撃戦(撃退)",
+        "sourceLabel": "無双襲撃戦(撃退)",
+        "rank": "灼凍",
+        "hp": 30000,
+        "attackMultiplier": 12,
+        "def": 0.1,
+        "staggerMultiplier": 1
+      }
+    ]
   },
   {
     "monsterId": "guan_musou",
