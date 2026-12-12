@@ -2138,7 +2138,7 @@ function getCurrentMonsterSnapInfo() {
 
   const targetModeSel = document.getElementById('dps-hunt-target-mode');
   const targetMode = targetModeSel ? targetModeSel.value : 'avg';
-  const partName = targetMode === 'max' ? '最大DPS部位' : '全部位平均';
+  const partName = (targetMode === 'best' || targetMode === 'max') ? '最大DPS部位' : '全部位平均';
 
   const comboSel = document.getElementById('dps-hunt-combo-mode');
   const comboVal = comboSel ? String(comboSel.value || 'avg') : 'avg';
@@ -2182,7 +2182,7 @@ function getCurrentMonsterSnapInfo() {
     const max = Math.max(...cs.vals);
     return {
       name: cs.name,
-      dps: targetMode === 'max' ? max : avg
+      dps: (targetMode === 'best' || targetMode === 'max') ? max : avg
     };
   });
 
