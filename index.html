@@ -4,12 +4,12 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>MHF-ZZ ダメージシミュレータ</title>
-  <link rel="stylesheet" href="style.css?v=1.0.4">
+  <link rel="stylesheet" href="style.css?v=1.0.5">
 </head>
 <body>
   <header class="app-header">
     <h1>MHF-ZZ ダメージシミュレータ</h1>
-    <span class="header-sub" style="display:inline-flex;align-items:center;margin-left:12px;padding:2px 10px;border-radius:999px;font-size:0.75rem;font-weight:700;letter-spacing:0.04em;color:#e2e8f0;background:rgba(148,163,184,0.16);border:1px solid rgba(148,163,184,0.35);vertical-align:middle;">Ver 1.0.4</span>
+    <span class="header-sub" style="display:inline-flex;align-items:center;margin-left:12px;padding:2px 10px;border-radius:999px;font-size:0.75rem;font-weight:700;letter-spacing:0.04em;color:#e2e8f0;background:rgba(148,163,184,0.16);border:1px solid rgba(148,163,184,0.35);vertical-align:middle;">Ver 1.0.5</span>
         <div id="header-top-actions" style="margin-left:auto;display:inline-flex;align-items:center;gap:8px;white-space:nowrap;">
       <a id="header-sigil-viewer-link" href="https://mineshi0719ja.github.io/sigil-viewer/" target="_blank" rel="noopener noreferrer" style="display:inline-flex;align-items:center;gap:4px;padding:5px 10px;border-radius:6px;border:1px solid rgba(56,189,248,0.45);background:rgba(15,23,42,0.85);color:#7dd3fc;font-size:0.8rem;font-weight:600;text-decoration:none;white-space:nowrap;cursor:pointer;" title="MHF シジル解析・ボックスビューアを開く">🔮 シジルビューア</a>
     <a id="header-feedback-link" href="https://github.com/mineshi0719ja/mhf-damage-sim/issues" target="_blank" rel="noopener noreferrer" style="display:inline-flex;align-items:center;gap:4px;padding:5px 10px;border-radius:6px;border:1px solid rgba(148,163,184,0.35);background:rgba(30,41,59,0.85);color:#e2e8f0;font-size:0.8rem;font-weight:600;text-decoration:none;white-space:nowrap;cursor:pointer;" title="不具合報告・要望・フィードバック (GitHub Issues)">💬 フィードバック</a>
@@ -305,8 +305,8 @@
               <label for="skill-kajiba">底力 / 血気活性</label>
               <select id="skill-kajiba" title="底力・血気活性等による火力倍率補正">
                 <option value="none" selected title="なし（倍率1.0倍）">なし</option>
-                <option value="blood" title="血気活性（倍率1.1倍）">血気活性</option>
-                <option value="blood-enhanced" title="血気活性【強化】（倍率1.15倍）">血気活性【強化】</option>
+                <option value="blood" title="血気活性（倍率1.15倍）">血気活性</option>
+                <option value="blood-enhanced" title="血気活性【強化】（倍率1.15倍＋武器倍率+100）">血気活性【強化】</option>
                 <option value="fire1" title="火事場力+1（倍率1.3倍）">火事場力+1</option>
                 <option value="fire2" title="火事場力+2（倍率1.5倍 / 弓1.3倍）">火事場力+2</option>
                 <option value="worry" title="心配性（倍率0.7倍）">心配性</option>
@@ -561,8 +561,12 @@
         <div class="skill-panel" id="panel-sigil" role="tabpanel" aria-labelledby="tab-sigil" hidden>
           <div class="form-grid-3" style="grid-template-columns: repeat(3, minmax(0, 1fr));">
             <div class="form-group">
+              <label for="sigil-weapon-boost">武器種強化シジル</label>
+              <input type="number" id="sigil-weapon-boost" value="0" min="0" max="15" step="1" style="width: 100%; min-width: 0;" title="秘刻印・武器種強化シジル（最大15：武器倍率+N / 表示属性値+N×10 / 会心率+N%）">
+            </div>
+            <div class="form-group">
               <label for="sigil-raw">シジル倍率</label>
-              <input type="number" id="sigil-raw" value="0" style="width: 100%; min-width: 0;">
+              <input type="number" id="sigil-raw" value="0" style="width: 100%; min-width: 0;" title="攻撃力補正・種族/時間特効などの武器倍率加算値">
             </div>
             <div class="form-group">
               <label for="sigil-aff">シジル会心(%)</label>
@@ -577,16 +581,91 @@
               <input type="number" id="sigil-status" value="0" min="0" step="1" style="width: 100%; min-width: 0;" title="シジル状態異常（表示値）">
             </div>
             <div class="form-group">
-              <label for="sigil-special-multiplier">種族・汎用特効倍率</label>
-              <input type="number" id="sigil-special-multiplier" value="1.00" min="1" max="1.30" step="0.01" style="width: 100%; min-width: 0;">
-            </div>
-            <div class="form-group">
-              <label for="sigil-crit-bonus">シジル会心ダメ補正</label>
-              <input type="number" id="sigil-crit-bonus" value="0" min="0" max="0.25" step="0.01" style="width: 100%; min-width: 0;" title="シジル会心ダメージ補正">
-            </div>
-            <div class="form-group">
               <label class="inline-check" title="無属性強化 (1.1倍 / 片手剣・弓限定)"><input type="checkbox" id="skill-non-elemental"> 無属性強化</label>
             </div>
+          </div>
+          <div style="margin-top: 8px; padding: 7px 9px; border-radius: 6px; border: 1px solid rgba(56, 189, 248, 0.25); background: rgba(15, 23, 42, 0.45);">
+            <div style="display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 6px; flex-wrap: wrap;">
+              <span style="font-size: 11.5px; font-weight: 700; color: #7dd3fc;">辿異シジル</span>
+              <label class="inline-check" style="margin: 0; font-size: 11.5px;" title="チェックONで実効値をダメージ・会心・属性・状態異常の計算に反映"><input type="checkbox" id="zenith-sigil-active" onchange="window.updateZenithSigilUI();calculate();"> 計算式に反映</label>
+            </div>
+            <div id="zenith-sigil-self-row" class="form-grid-3" style="grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px;">
+              <div class="form-group" style="grid-column: 1 / -1;">
+                <label for="zenith-sigil-type">効果（[辿]個人 / [範]範囲3枠）</label>
+                <select id="zenith-sigil-type" onchange="window.updateZenithSigilUI();calculate();" style="width: 100%; min-width: 0;">
+                  <option value="zenith-raw">[辿] 攻撃力 (+30+20n)</option>
+                  <option value="zenith-ele">[辿] 属性値 (×1.3+0.1n)</option>
+                  <option value="area-multi">[範] 範囲バフ（最大3枠組み合わせ）</option>
+                </select>
+              </div>
+              <div class="form-group" id="zenith-sigil-val-group">
+                <label for="zenith-sigil-val">効果量 n</label>
+                <input type="number" id="zenith-sigil-val" oninput="window.updateZenithSigilUI();calculate();" value="15" min="1" max="15" step="1" style="width: 100%; min-width: 0;">
+              </div>
+              <div class="form-group" id="zenith-sigil-dur-group">
+                <label for="zenith-sigil-dur">効果時間 n</label>
+                <input type="number" id="zenith-sigil-dur" oninput="window.updateZenithSigilUI();" value="15" min="1" max="15" step="1" style="width: 100%; min-width: 0;">
+              </div>
+              <div class="form-group" id="zenith-sigil-ct-group">
+                <label for="zenith-sigil-ct">再使用時間 n</label>
+                <input type="number" id="zenith-sigil-ct" oninput="window.updateZenithSigilUI();" value="15" min="1" max="15" step="1" style="width: 100%; min-width: 0;">
+              </div>
+            </div>
+            <div id="zenith-sigil-area-slots" style="display: none; margin-top: 6px; flex-direction: column; gap: 5px;">
+              <div style="display: grid; grid-template-columns: 1fr 72px; gap: 6px; align-items: end;">
+                <div class="form-group" style="margin:0;">
+                  <label for="zenith-area-type-1" style="font-size:11px;">[範] 1枠目</label>
+                  <select id="zenith-area-type-1" onchange="window.updateZenithSigilUI();calculate();" style="width: 100%; min-width: 0;">
+                    <option value="area-ele">[範] 属性値 (+50+50n)</option>
+                    <option value="area-aff">[範] 会心率 (+20+2n%)</option>
+                    <option value="area-status">[範] 状態異常 (×1.5固定)</option>
+                    <option value="area-stun">[範] スタン値 (+10+2n)</option>
+                    <option value="none">なし</option>
+                  </select>
+                </div>
+                <div class="form-group" id="zenith-area-val-group-1" style="margin:0;">
+                  <label for="zenith-area-val-1" style="font-size:11px;">効果量 n</label>
+                  <input type="number" id="zenith-area-val-1" oninput="window.updateZenithSigilUI();calculate();" value="15" min="1" max="15" step="1" style="width: 100%; min-width: 0;">
+                </div>
+              </div>
+              <div style="display: grid; grid-template-columns: 1fr 72px; gap: 6px; align-items: end;">
+                <div class="form-group" style="margin:0;">
+                  <label for="zenith-area-type-2" style="font-size:11px;">[範] 2枠目</label>
+                  <select id="zenith-area-type-2" onchange="window.updateZenithSigilUI();calculate();" style="width: 100%; min-width: 0;">
+                    <option value="none">なし</option>
+                    <option value="area-ele">[範] 属性値 (+50+50n)</option>
+                    <option value="area-aff">[範] 会心率 (+20+2n%)</option>
+                    <option value="area-status">[範] 状態異常 (×1.5固定)</option>
+                    <option value="area-stun">[範] スタン値 (+10+2n)</option>
+                  </select>
+                </div>
+                <div class="form-group" id="zenith-area-val-group-2" style="margin:0;">
+                  <label for="zenith-area-val-2" style="font-size:11px;">効果量 n</label>
+                  <input type="number" id="zenith-area-val-2" oninput="window.updateZenithSigilUI();calculate();" value="15" min="1" max="15" step="1" style="width: 100%; min-width: 0;">
+                </div>
+              </div>
+              <div style="display: grid; grid-template-columns: 1fr 72px; gap: 6px; align-items: end;">
+                <div class="form-group" style="margin:0;">
+                  <label for="zenith-area-type-3" style="font-size:11px;">[範] 3枠目</label>
+                  <select id="zenith-area-type-3" onchange="window.updateZenithSigilUI();calculate();" style="width: 100%; min-width: 0;">
+                    <option value="none">なし</option>
+                    <option value="area-ele">[範] 属性値 (+50+50n)</option>
+                    <option value="area-aff">[範] 会心率 (+20+2n%)</option>
+                    <option value="area-status">[範] 状態異常 (×1.5固定)</option>
+                    <option value="area-stun">[範] スタン値 (+10+2n)</option>
+                  </select>
+                </div>
+                <div class="form-group" id="zenith-area-val-group-3" style="margin:0;">
+                  <label for="zenith-area-val-3" style="font-size:11px;">効果量 n</label>
+                  <input type="number" id="zenith-area-val-3" oninput="window.updateZenithSigilUI();calculate();" value="15" min="1" max="15" step="1" style="width: 100%; min-width: 0;">
+                </div>
+              </div>
+            </div>
+            <div id="zenith-sigil-preview" style="margin-top: 6px; padding: 4px 8px; border-radius: 4px; background: rgba(2, 6, 23, 0.55); color: #e2e8f0; font-size: 11.5px; font-weight: 600; display: flex; flex-wrap: wrap; gap: 8px; align-items: center;">
+              武器倍率 +330 ｜ 効果時間: 42秒 ｜ CT: 140秒
+            </div>
+          </div>
+          <div class="form-grid-3" style="grid-template-columns: repeat(3, minmax(0, 1fr)); margin-top: 6px;">
             <div class="form-group">
               <label for="skill-sword-crystal" title="剣晶（元属性を上書き）">剣晶</label>
               <select id="skill-sword-crystal" style="width: 100%; min-width: 0;">
@@ -899,13 +978,13 @@
     </section>
   </main>
 
-  <script src="js/config.js?v=1.0.4"></script>
-  <script src="js/calc.js?v=1.0.4"></script>
-  <script src="js/ui-controls.js?v=1.0.4"></script>
-  <script src="js/table-view.js?v=1.0.4"></script>
-  <script src="js/main.js?v=1.0.4"></script>
+  <script src="js/config.js?v=1.0.5"></script>
+  <script src="js/calc.js?v=1.0.5"></script>
+  <script src="js/ui-controls.js?v=1.0.5"></script>
+  <script src="js/table-view.js?v=1.0.5"></script>
+  <script src="js/main.js?v=1.0.5"></script>
 <!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "33a3ece23c95410e9fd55ca5b18d5846"}'></script><!-- End Cloudflare Web Analytics -->
-  <script src="js/i18n.js?v=1.0.4"></script>
+  <script src="js/i18n.js?v=1.0.5"></script>
 
 <!-- Changelog Floating Widget -->
 <div id="changelog-widget" style="position: fixed; right: 14px; bottom: 14px; z-index: 9998; font-family: inherit;">
@@ -915,6 +994,7 @@
       <button type="button" id="changelog-close-btn" style="background: none; border: none; color: #94a3b8; cursor: pointer; font-size: 15px; line-height: 1; padding: 2px 4px;">×</button>
     </div>
     <ul id="changelog-list" style="list-style:none;padding:0;margin:0;display:flex;flex-direction:column;gap:12px;font-size:12px;">
+      <li style="border-left:2px solid #22c55e;padding-left:10px;"><div style="display:flex;justify-content:space-between;font-weight:bold;color:#f8fafc;margin-bottom:4px;"><span>Ver 1.0.5</span><span style="color:#94a3b8;font-weight:normal;font-size:11px;">2026-12-12</span></div><div style="color:#cbd5e1;line-height:1.5;">・血気活性（倍率1.15倍）・血気活性【強化】（倍率1.15倍＋武器倍率+100）の仕様修正<br>・武器種強化シジル（最大15：倍率・表示属性値・会心率同時加算）の追加と不要項目の整理<br>・辿異シジル（[辿]個人バフ・[範]範囲バフ3枠組み合わせ、実効値・効果時間・CTリアルタイム算出＆計算式反映）の実装</div></li>
       <li style="border-left:2px solid #22c55e;padding-left:10px;"><div style="display:flex;justify-content:space-between;font-weight:bold;color:#f8fafc;margin-bottom:4px;"><span>Ver 1.0.4</span><span style="color:#94a3b8;font-weight:normal;font-size:11px;">2026-12-12</span></div><div style="color:#cbd5e1;line-height:1.5;">・英語モード（EN）時の全武器名・属性バッジ・モンスター名・部位名・状態名・部位破壊条件・モーション名・検索の英語データ対応を実装</div></li>
       <li style="border-left:2px solid #22c55e;padding-left:10px;"><div style="display:flex;justify-content:space-between;font-weight:bold;color:#f8fafc;margin-bottom:4px;"><span>Ver 1.0.3</span><span style="color:#94a3b8;font-weight:normal;font-size:11px;">2026-12-12</span></div><div style="color:#cbd5e1;line-height:1.5;">・ヘッダにMHFシジル解析・ボックスビューアへの導線リンクを追加<br>・状態異常・部位破壊タブの氷界創生スリップダメージ表示位置を調整</div></li>
       <li style="border-left:2px solid #22c55e;padding-left:10px;"><div style="display:flex;justify-content:space-between;font-weight:bold;color:#f8fafc;margin-bottom:4px;"><span>Ver 1.0.2</span><span style="color:#94a3b8;font-weight:normal;font-size:11px;">2026-12-12</span></div><div style="color:#cbd5e1;line-height:1.5;">・UIの日英切り替え（JP / EN）を全タブ・全プルダウン・動的表示・連続狩猟リストまで全面拡大<br>・ステータス（獅子奮迅）のスリップダメージ計算への反映漏れを修正</div></li>
@@ -924,7 +1004,7 @@
   </div>
   <div style="display: flex; justify-content: flex-end;">
     <button type="button" id="changelog-toggle-btn" style="display: inline-flex; align-items: center; gap: 5px; padding: 6px 12px; background: rgba(15, 23, 42, 0.92); color: #e2e8f0; border: 1px solid #475569; border-radius: 999px; font-size: 12px; font-weight: 600; cursor: pointer; box-shadow: 0 4px 12px rgba(0,0,0,0.4);">
-      <span>📜</span><span id="changelog-btn-label">更新履歴</span><span style="color: #38bdf8; font-size: 11px;">Ver 1.0.4</span>
+      <span>📜</span><span id="changelog-btn-label">更新履歴</span><span style="color: #38bdf8; font-size: 11px;">Ver 1.0.5</span>
     </button>
   </div>
 </div>

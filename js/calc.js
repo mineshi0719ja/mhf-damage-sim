@@ -1,3 +1,62 @@
+window.getZenithSigilEffect = function() {
+  const active = Boolean(document.getElementById('zenith-sigil-active')?.checked);
+  const type = document.getElementById('zenith-sigil-type')?.value || 'zenith-raw';
+  const nVal = Math.min(15, Math.max(1, Math.floor(Number(document.getElementById('zenith-sigil-val')?.value) || 15)));
+  const nDur = Math.min(15, Math.max(1, Math.floor(Number(document.getElementById('zenith-sigil-dur')?.value) || 15)));
+  const nCt = Math.min(15, Math.max(1, Math.floor(Number(document.getElementById('zenith-sigil-ct')?.value) || 15)));
+  const isArea = type === 'area-multi' || type.startsWith('area-');
+  const durationSec = isArea ? 25 : (12 + 2 * nDur);
+  const cooldownSec = isArea ? 120 : (365 - 15 * nCt);
+
+  let rawBonus = 0;
+  let eleMult = 1.0;
+  let eleFlat = 0;
+  let affBonus = 0;
+  let statusMult = 1.0;
+  let stunBonus = 0;
+  const areaSlots = [];
+
+  if (type === 'zenith-raw') {
+    rawBonus = 30 + 20 * nVal;
+  } else if (type === 'zenith-ele') {
+    eleMult = Number((1.3 + 0.1 * nVal).toFixed(2));
+  } else if (isArea) {
+    for (let i = 1; i <= 3; i++) {
+      const sType = document.getElementById(`zenith-area-type-${i}`)?.value || (i === 1 ? 'area-ele' : 'none');
+      const sVal = Math.min(15, Math.max(1, Math.floor(Number(document.getElementById(`zenith-area-val-${i}`)?.value) || 15)));
+      areaSlots.push({ slot: i, type: sType, n: sVal });
+      if (sType === 'area-ele') eleFlat += 50 + 50 * sVal;
+      else if (sType === 'area-aff') affBonus += 20 + 2 * sVal;
+      else if (sType === 'area-status') statusMult = 1.5;
+      else if (sType === 'area-stun') stunBonus += 10 + 2 * sVal;
+    }
+  }
+
+  return {
+    active,
+    type,
+    isArea,
+    nVal,
+    nDur,
+    nCt,
+    areaSlots,
+    durationSec,
+    cooldownSec,
+    rawBonus: active ? rawBonus : 0,
+    eleMult: active ? eleMult : 1.0,
+    eleFlat: active ? eleFlat : 0,
+    affBonus: active ? affBonus : 0,
+    statusMult: active ? statusMult : 1.0,
+    stunBonus: active ? stunBonus : 0,
+    previewRawBonus: rawBonus,
+    previewEleMult: eleMult,
+    previewEleFlat: eleFlat,
+    previewAffBonus: affBonus,
+    previewStatusMult: statusMult,
+    previewStunBonus: stunBonus,
+  };
+};
+
 // ダメージ計算ロジック (Part 1)
 function floorWithPrecision(value) {
   const epsilon = Number.EPSILON * Math.max(1, Math.abs(value)) * 4;
@@ -27,7 +86,7 @@ function getWeaponStateForCalculation() {
   const hasHiden = isChecked('skill-hiden');
   const strengthMode = document.getElementById('skill-kajiba')?.value || 'none';
   const bloodActive = strengthMode === 'blood' || strengthMode === 'blood-enhanced';
-  const bloodMultiplier = strengthMode === 'blood-enhanced' ? 1.15 : 1.1;
+  const bloodMultiplier = 1.15;
   const adaptabilityActive = readNumber('skill-adaptability') > 0;
   const garouLevel = readNumber('skill-garou');
   const mukuLv = readNumber('skill-maku');
@@ -71,8 +130,9 @@ function getWeaponStateForCalculation() {
     hasFutai ? 1.50 : (issenCritMap[issenLv] || 1.25),
     garouCritMult
   );
-  const sigilCritBonus = Math.min(0.25, Math.max(0, readNumber('sigil-crit-bonus')));
-  const critMult = baseCritMult + (makuCritMap[mukuLv] || 0) + sigilCritBonus;
+  const sigilWeaponBoost = readClampedNumber('sigil-weapon-boost', 0, 15, 0);
+  const zenithSigil = getZenithSigilEffect();
+  const critMult = baseCritMult + (makuCritMap[mukuLv] || 0);
 
   const shishifunjinLv = readNumber('skill-shishifunjin');
   const shishifunjinRawMap = { 0: 0, 1: 70, 2: 100, 3: 180 };
@@ -94,11 +154,11 @@ function getWeaponStateForCalculation() {
     + (hasFutai ? 100 : 0)
     + (garouLevel > 0 ? 50 : 0)
     + readClampedNumber('skill-hiden-aff', 0, 26, 26)
-    + readNumber('sigil-aff')
+    + readNumber('sigil-aff') + sigilWeaponBoost + zenithSigil.affBonus
     + (makuAffMap[mukuLv] || 0)
     + (shishifunjinAffMap[shishifunjinLv] || 0);
   const overflowAffinity = Math.max(0, rawTotalAff - 100);
-  const sentenWeaponAffinity = Math.max(0, baseAff + readNumber('sigil-aff'));
+  const sentenWeaponAffinity = Math.max(0, baseAff + readNumber('sigil-aff') + sigilWeaponBoost + zenithSigil.affBonus);
   const sentenEnhancementRate = sentenLevel === 2 ? 0.65 : (sentenLevel === 3 ? 1.3 : 0);
   const sentenBonus = hasSenten
     ? Math.floor(overflowAffinity * 0.7)
@@ -117,7 +177,7 @@ function getWeaponStateForCalculation() {
     + readClampedNumber('skill-kyokusei', 0, 65)
     + readNumber('skill-g-rank-armor')
     + ((!currentSelectedWeapon || (typeof isOriginOrSimilarWeapon === 'function' && isOriginOrSimilarWeapon(currentSelectedWeapon))) ? readNumber('skill-origin-armor') : 0)
-    + readNumber('sigil-raw')
+    + readNumber('sigil-raw') + sigilWeaponBoost + zenithSigil.rawBonus
     + sentenBonus
     + moshinRaw
     + fushibuRaw
@@ -133,7 +193,8 @@ function getWeaponStateForCalculation() {
     + (isChecked('skill-theatrical-poison') && weaponStatusValue > 0 ? Math.max(1, Math.floor((weaponStatusValue / 10) * 0.25)) : 0)
     + (shishifunjinRawMap[shishifunjinLv] || 0)
     + kyuketsuRaw
-    + shouhiRawBonus;
+    + shouhiRawBonus
+    + (strengthMode === 'blood-enhanced' ? 100 : 0);
   let totalRaw = additiveRaw;
   if (isChecked('skill-touha')) totalRaw = floorWithPrecision(totalRaw * 1.2);
   if (hasHiden) totalRaw = floorWithPrecision(totalRaw * cfg.hidenMult);
@@ -271,10 +332,10 @@ function getWeaponStateForCalculation() {
     : null;
   totalRaw = Number.isFinite(rawCapLimit) ? Math.min(uncappedRaw, rawCapLimit) : uncappedRaw;
 
-  const sigilElement = readNumber('sigil-ele');
+  const sigilElement = readNumber('sigil-ele') + sigilWeaponBoost * 10 + zenithSigil.eleFlat;
   const elementItemMultiplier = isChecked('item-element-potion') ? 1.1 : 1;
   const totalEleDisplay = ((crystal ? crystal.value : safElementValue || baseElement) + sigilElement)
-    * elementItemMultiplier * (shishifunjinEleMap[shishifunjinLv] || 1.0);
+    * elementItemMultiplier * (shishifunjinEleMap[shishifunjinLv] || 1.0) * zenithSigil.eleMult;
   const customEleType = document.getElementById('weapon-ele-type')?.value;
   const customStatusType = document.getElementById('weapon-status-type')?.value;
   const customStatusVal = readNumber('weapon-status');
@@ -356,7 +417,7 @@ function getWeaponStateForCalculation() {
   const hasCrystal = Boolean(crystal && crystal.type && crystal.type !== 'none');
   const featureStatusMultiplier = (featureActive && (type === 'sns' || (type === 'saf' && safInSwordMode)) && !hasCrystal) ? 1.2 : 1;
   const statusUpMult = isChecked('skill-status-up') ? 1.125 : 1;
-  const shishifunjinStatusMult = shishifunjinEleMap[shishifunjinLv] || 1.0;
+  const shishifunjinStatusMult = (shishifunjinEleMap[shishifunjinLv] || 1.0) * zenithSigil.statusMult;
 
   let statusType = null;
   let totalStatusDisplay = 0;
@@ -391,7 +452,6 @@ function getWeaponStateForCalculation() {
     swordArtMultiplier: isChecked('skill-kenjutsu') && !['lbg', 'hbg', 'bow'].includes(type) ? 0.2 : 0,
     henkaDamage,
     elementType,
-    sigilSpecialMultiplier: Math.min(1.3, Math.max(1, readNumber('sigil-special-multiplier', 1))),
     sigilMotionEnhanced, totalEleDisplay, elementType, effectiveElements,
     statusType, totalStatusDisplay
   };
@@ -400,11 +460,12 @@ function getWeaponStateForCalculation() {
 function getSkillStateForCalculation() {
   const currentWeapon = selectedWeaponEntry || weaponsData[0] || {};
   const elementsList = getWeaponElements(currentWeapon);
-  const sigilEle = Number(document.getElementById('sigil-ele').value) || 0;
+  const _zs = getZenithSigilEffect();
+  const sigilEle = (Number(document.getElementById('sigil-ele')?.value) || 0) + readClampedNumber('sigil-weapon-boost', 0, 15, 0) * 10 + _zs.eleFlat;
   const eleDisplay = Number(document.getElementById('weapon-ele').value) || 0;
   const sharpness = Number(document.getElementById('weapon-sharpness').value) || 1.0;
   const eleSharpnessMult = SHARPNESS_ELEMENT_MULT[sharpness] || 1.0;
-  const elementItemMultiplier = document.getElementById('item-element-potion')?.checked ? 1.1 : 1;
+  const elementItemMultiplier = (document.getElementById('item-element-potion')?.checked ? 1.1 : 1) * _zs.eleMult;
 
   return { elementsList, sigilEle, eleDisplay, eleSharpnessMult, elementItemMultiplier };
 }
@@ -466,7 +527,6 @@ function calculateHitDamage(hit, motion, weaponState, skillState, hitzoneData) {
     weakpointSkillActive = false, adaptabilityActive = false, swordArtMultiplier = 0,
     elementWeakpointActive = false, weaponElementMultiplier = 1, hasFutai = false,
     bowElementMultiplier = 1,
-    sigilSpecialMultiplier = 1
   } = weaponState;
   const { defaultEleHit, hitzones } = hitzoneData;
   const attackType = normalizeAttackType(hit);
@@ -545,8 +605,8 @@ function calculateHitDamage(hit, motion, weaponState, skillState, hitzoneData) {
       }
   }
   }
-  const finalNormal = Math.max(1, floorWithPrecision((rawNormal + totalEleDmg) * sigilSpecialMultiplier * defRate));
-  const finalCrit = Math.max(1, floorWithPrecision((rawCrit + totalEleDmg) * sigilSpecialMultiplier * defRate));
+  const finalNormal = Math.max(1, floorWithPrecision((rawNormal + totalEleDmg) * defRate));
+  const finalCrit = Math.max(1, floorWithPrecision((rawCrit + totalEleDmg) * defRate));
   const expected = (finalNormal * (100 - effectiveAff) + finalCrit * effectiveAff) / 100;
 
   return { finalNormal, finalCrit, expected };
@@ -569,7 +629,6 @@ function calculateMotionDamage(motion, weaponState, skillState, hitzoneData) {
   if (weaponState.henkaDamage > 0
     && motion.hits.some(hit => hit.mv !== null && !hit.unsupported)) {
     const statusDamage = Math.floor(weaponState.henkaDamage
-      * (weaponState.sigilSpecialMultiplier || 1)
       * (weaponState.defRate || 1));
     sumNormal += statusDamage;
     sumCrit += statusDamage;
