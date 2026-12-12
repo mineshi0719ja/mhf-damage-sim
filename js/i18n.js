@@ -1213,4 +1213,13 @@ window.renderChangelog = function() {
     return `<li style="border-left:2px solid #22c55e;padding-left:10px;"><div style="display:flex;justify-content:space-between;font-weight:bold;color:#f8fafc;margin-bottom:4px;"><span>Ver ${entry.version}</span><span style="color:#94a3b8;font-weight:normal;font-size:11px;">${entry.date}</span></div><div style="color:#cbd5e1;line-height:1.5;">${bodyHtml}</div></li>`;
   }).join("") + `<li style="margin-top:8px;padding-top:8px;border-top:1px solid #334155;text-align:center;"><a href="https://github.com/mineshi0719ja/mhf-damage-sim/commits/main" target="_blank" rel="noopener noreferrer" style="color:#38bdf8;font-size:12px;text-decoration:none;font-weight:bold;">${isEn ? "...and more (View earlier commit history on GitHub ↗)" : "...and more（それ以前の全変更履歴は GitHub コミットログへ ↗）"}</a></li>`;
 };
-document.addEventListener("DOMContentLoaded", window.renderChangelog);
+document.addEventListener("DOMContentLoaded", () => {
+  if (typeof window.renderChangelog === "function") window.renderChangelog();
+  document.addEventListener("mousedown", (e) => {
+    const panel = document.getElementById("changelog-panel");
+    const toggle = document.getElementById("changelog-toggle-btn");
+    if (!panel || panel.hidden) return;
+    if (panel.contains(e.target) || (toggle && toggle.contains(e.target))) return;
+    panel.hidden = true;
+  });
+});
