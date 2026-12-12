@@ -362,6 +362,8 @@
   "・連戦リストの最大DPS部位(弱点狙い)判定バグを修正し、算出時武器名のバッジ表示を追加": "• Fixed Best DPS Part selection in the Consecutive Hunt queue and added weapon name badges",
   "・連戦リストバッジのクリックで対象モンスター・全体防御率・クエスト防御率へ即座に切り替わる機能を追加": "• Added one-click switching to the queued monster, defense rate, and quest preset when clicking a hunt badge",
   "・閃転強化の攻撃力加算式をMHF-Z仕様（5×Lv×√武器素会心率）に修正し、シジル等の会心補正が重複加算される不具合を解消": "• Fixed Senten Enhancement raw bonus formula to MHF-Z spec (5 × Lv × √base weapon affinity) and resolved duplicate affinity stacking from sigils",
+  "祈歌効果": "Prayer Song Effect",
+  "祈歌武器": "Prayer Weapon",
   "辿異シジル": "Zenith Sigil",
   "計算式に反映": "Apply to Calc",
   "チェックONで実効値をダメージ・会心・属性・状態異常の計算に反映": "When checked, applies the active Zenith Sigil bonus to damage, affinity, element, and status calculations",
@@ -1156,6 +1158,16 @@ window.tSkillLineEn = function(line) {
 
 // === Single Source of Truth: Changelog Data & Auto-Renderer ===
 window.CHANGELOG_DATA = [
+  {
+    version: "1.1.1",
+    date: "2026-12-13",
+    ja: [
+      "祈歌武器のカテゴリ分類（「種類」フィルタ・専用ゴールドバッジ・シジル3スロット表示）および特殊効果（武器倍率+45、素属性・状態異常2倍、斬れ味ランクアップ、FW・真秘伝の自動適用＆ロック連動）を実装"
+    ],
+    en: [
+      "Added Prayer Weapon category (type filter, gold badge, 3 sigil slots) and Prayer Song special effects (+45 base raw, 2x base element/status, sharpness rank-up, and auto-enabled/locked FW & Hiden)"
+    ]
+  },
   {
     version: "1.1.0",
     date: "2026-12-13",

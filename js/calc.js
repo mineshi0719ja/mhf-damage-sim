@@ -84,6 +84,7 @@ function getWeaponStateForCalculation() {
   const sentenLevel = readNumber('skill-senten');
   const hasSenten = sentenLevel > 0;
   const hasHiden = isChecked('skill-hiden');
+  const isInoriWeapon = isChecked('skill-inori-weapon') && !document.getElementById('skill-inori-weapon')?.disabled;
   const strengthMode = document.getElementById('skill-kajiba')?.value || 'none';
   const bloodActive = strengthMode === 'blood' || strengthMode === 'blood-enhanced';
   const bloodMultiplier = 1.15;
@@ -187,6 +188,7 @@ function getWeaponStateForCalculation() {
     + (isChecked('skill-one-wolf') ? 100 : 0)
     + (isChecked('item-attack-medicine') ? 100 : 0)
     + (isChecked('skill-hiden-kaigan') ? 150 : 0)
+    + (isInoriWeapon ? 45 : 0)
     + (isChecked('item-charm-claw') ? 15 : 0)
     + Math.max(0, readNumber('item-meal-drug-raw'))
     + Math.max(0, readNumber('item-seed-pill'))
@@ -334,7 +336,8 @@ function getWeaponStateForCalculation() {
 
   const sigilElement = readNumber('sigil-ele') + sigilWeaponBoost * 10 + zenithSigil.eleFlat;
   const elementItemMultiplier = isChecked('item-element-potion') ? 1.1 : 1;
-  const totalEleDisplay = ((crystal ? crystal.value : safElementValue || baseElement) + sigilElement)
+  const inoriBaseElement = baseElement * (isInoriWeapon ? 2 : 1);
+  const totalEleDisplay = ((crystal ? crystal.value : safElementValue || inoriBaseElement) + sigilElement)
     * elementItemMultiplier * (shishifunjinEleMap[shishifunjinLv] || 1.0) * zenithSigil.eleMult;
   const customEleType = document.getElementById('weapon-ele-type')?.value;
   const customStatusType = document.getElementById('weapon-status-type')?.value;
@@ -423,7 +426,8 @@ function getWeaponStateForCalculation() {
   let totalStatusDisplay = 0;
   for (const [stType, baseVal] of statusValuesMap.entries()) {
     if (['毒', '麻痺', '睡眠', '爆破'].includes(stType) && baseVal > 0) {
-      const computed = Math.floor((baseVal + sigilStatus) * statusUpMult * shishifunjinStatusMult * featureStatusMultiplier);
+      const inoriBaseStatus = baseVal * (isInoriWeapon ? 2 : 1);
+      const computed = Math.floor((inoriBaseStatus + sigilStatus) * statusUpMult * shishifunjinStatusMult * featureStatusMultiplier);
       if (computed > totalStatusDisplay) {
         statusType = stType;
         totalStatusDisplay = computed;

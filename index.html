@@ -4,12 +4,12 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>MHF-ZZ ダメージシミュレータ</title>
-  <link rel="stylesheet" href="style.css?v=1.1.0">
+  <link rel="stylesheet" href="style.css?v=1.1.1">
 </head>
 <body>
   <header class="app-header">
     <h1>MHF-ZZ ダメージシミュレータ</h1>
-    <span class="header-sub" style="display:inline-flex;align-items:center;margin-left:12px;padding:2px 10px;border-radius:999px;font-size:0.75rem;font-weight:700;letter-spacing:0.04em;color:#e2e8f0;background:rgba(148,163,184,0.16);border:1px solid rgba(148,163,184,0.35);vertical-align:middle;">Ver 1.1.0</span>
+    <span class="header-sub" style="display:inline-flex;align-items:center;margin-left:12px;padding:2px 10px;border-radius:999px;font-size:0.75rem;font-weight:700;letter-spacing:0.04em;color:#e2e8f0;background:rgba(148,163,184,0.16);border:1px solid rgba(148,163,184,0.35);vertical-align:middle;">Ver 1.1.1</span>
         <div id="header-top-actions" style="margin-left:auto;display:inline-flex;align-items:center;gap:8px;white-space:nowrap;">
       <a id="header-sigil-viewer-link" href="https://mineshi0719ja.github.io/sigil-viewer/" target="_blank" rel="noopener noreferrer" style="display:inline-flex;align-items:center;gap:4px;padding:5px 10px;border-radius:6px;border:1px solid rgba(56,189,248,0.45);background:rgba(15,23,42,0.85);color:#7dd3fc;font-size:0.8rem;font-weight:600;text-decoration:none;white-space:nowrap;cursor:pointer;" title="MHF シジル解析・ボックスビューアを開く">🔮 シジルビューア</a>
     <a id="header-feedback-link" href="https://github.com/mineshi0719ja/mhf-damage-sim/issues" target="_blank" rel="noopener noreferrer" style="display:inline-flex;align-items:center;gap:4px;padding:5px 10px;border-radius:6px;border:1px solid rgba(148,163,184,0.35);background:rgba(30,41,59,0.85);color:#e2e8f0;font-size:0.8rem;font-weight:600;text-decoration:none;white-space:nowrap;cursor:pointer;" title="不具合報告・要望・フィードバック (GitHub Issues)">💬 フィードバック</a>
@@ -81,6 +81,7 @@
               <option value="剛種武器">剛種武器</option>
               <option value="遷悠武器">遷悠武器</option>
               <option value="G級技巧武器">G級技巧武器</option>
+                <option value="祈歌武器">祈歌武器</option>
               <option value="G級武器">G級武器</option>
               <option value="通常武器">通常武器</option>
             </select>
@@ -461,6 +462,7 @@
             <label class="inline-check" title="龍属性攻撃強化【大】" style="white-space: nowrap;"><input type="checkbox" id="skill-element-dragon-large"> 龍属性【大】</label>
             <label class="inline-check" title="属性肉質20以上+5" style="white-space: nowrap;"><input type="checkbox" id="skill-element-weakpoint"> 属性特効</label>
             <label class="inline-check" title="MHF-Z/ZZ フィーチャー武器補正（片手:属性/異常1.2倍, 大剣:溜め1.1倍, ガンランス/穿龍棍/排熱HBG:威力1.2倍, 他武器種:ユーティリティ効果）" style="white-space: nowrap;"><input type="checkbox" id="skill-feature-weapon"> フィーチャー武器</label>
+                <label class="inline-check" title="戦歌の章・祈歌武器の特殊効果発動（武器倍率+45、素属性・状態異常2倍、斬れ味ランクアップ、FW・真秘伝自動発動）" style="white-space: nowrap;"><input type="checkbox" id="skill-inori-weapon"> 祈歌効果</label>
           </div>
           </div>
         <div class="skill-panel" id="panel-items" role="tabpanel" aria-labelledby="tab-items" hidden>
@@ -978,13 +980,13 @@
     </section>
   </main>
 
-  <script src="js/config.js?v=1.1.0"></script>
-  <script src="js/calc.js?v=1.1.0"></script>
-  <script src="js/ui-controls.js?v=1.1.0"></script>
-  <script src="js/table-view.js?v=1.1.0"></script>
-  <script src="js/main.js?v=1.1.0"></script>
+  <script src="js/config.js?v=1.1.1"></script>
+  <script src="js/calc.js?v=1.1.1"></script>
+  <script src="js/ui-controls.js?v=1.1.1"></script>
+  <script src="js/table-view.js?v=1.1.1"></script>
+  <script src="js/main.js?v=1.1.1"></script>
 <!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "33a3ece23c95410e9fd55ca5b18d5846"}'></script><!-- End Cloudflare Web Analytics -->
-  <script src="js/i18n.js?v=1.1.0"></script>
+  <script src="js/i18n.js?v=1.1.1"></script>
 
 <!-- Changelog Floating Widget -->
 <div id="changelog-widget" style="position: fixed; right: 14px; bottom: 14px; z-index: 9998; font-family: inherit;">
@@ -998,7 +1000,7 @@
   </div>
   <div style="display: flex; justify-content: flex-end;">
     <button type="button" id="changelog-toggle-btn" style="display: inline-flex; align-items: center; gap: 5px; padding: 6px 12px; background: rgba(15, 23, 42, 0.92); color: #e2e8f0; border: 1px solid #475569; border-radius: 999px; font-size: 12px; font-weight: 600; cursor: pointer; box-shadow: 0 4px 12px rgba(0,0,0,0.4);">
-      <span>📜</span><span id="changelog-btn-label">更新履歴</span><span style="color: #38bdf8; font-size: 11px;">Ver 1.1.0</span>
+      <span>📜</span><span id="changelog-btn-label">更新履歴</span><span style="color: #38bdf8; font-size: 11px;">Ver 1.1.1</span>
     </button>
   </div>
 </div>

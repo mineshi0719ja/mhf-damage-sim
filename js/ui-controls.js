@@ -677,6 +677,7 @@ function updateAvailableStyles(weaponData, selectedMode) {
 
 function detectWeaponCategory(w) {
   if (!w) return '';
+  if (isInoriWeaponData(w)) return '祈歌武器';
   const name = w.name || '';
   const desc = `${w.desc || ''} ${w.description || ''} ${w.flavor || ''}`;
   const variantsStr = JSON.stringify(w._levelVariants || w.levels || '');
@@ -721,12 +722,25 @@ function detectWeaponCategory(w) {
   return '通常武器';
 }
 
+function isInoriWeaponData(w) {
+  if (!w) return false;
+  const blob = [
+    w.name, w.desc, w.description, w.flavor,
+    ...(Array.isArray(w._levelVariants) ? w._levelVariants.map(v => `${v.name || ''} ${v.desc || ''}`) : [])
+  ].join(' ');
+  return /祈歌武器/.test(blob);
+}
+
 function isOriginOrSimilarWeapon(w) {
+  if (document.getElementById('skill-inori-weapon')?.checked) return true;
   const cat = detectWeaponCategory(w);
   return /(?:始種|烈種|覇種|天嵐)/.test(cat);
 }
 
 function getCategoryBadgeStyle(category) {
+  if (category === '祈歌武器') {
+    return 'background: rgba(245, 158, 11, 0.22); color: #fbbf24; border: 1px solid rgba(245, 158, 11, 0.55); font-weight: 700;';
+  }
   if (category.includes('辿異')) {
     return 'background: rgba(14, 165, 233, 0.22); color: #38bdf8; border: 1px solid rgba(14, 165, 233, 0.5); font-weight: 700;';
   }
@@ -757,7 +771,23 @@ function getCategoryBadgeStyle(category) {
   return 'background: rgba(148, 163, 184, 0.2); color: #e2e8f0; border: 1px solid rgba(148, 163, 184, 0.4); font-weight: 600;';
 }
 
+function syncInoriWeaponCheckboxState(w) {
+  const inoriCb = document.getElementById('skill-inori-weapon');
+  if (!inoriCb) return;
+  const allowed = isInoriWeaponData(w);
+  if (!allowed) {
+    if (inoriCb.checked) {
+      inoriCb.checked = false;
+      inoriCb.dispatchEvent(new Event('change'));
+    }
+    inoriCb.disabled = true;
+  } else {
+    inoriCb.disabled = false;
+  }
+}
+
 function applyWeaponLevelData(w) {
+  syncInoriWeaponCheckboxState(w);
   document.getElementById('weapon-raw').value = w.raw ?? 500;
   document.getElementById('weapon-affinity').value = w.affinity ?? 0;
   document.getElementById('weapon-ele').value = w.ele ?? (w.elements?.[0]?.value || 0);
@@ -802,7 +832,7 @@ function applyWeaponLevelData(w) {
     }
     if (w.slots !== undefined || w.slot !== undefined) {
       const slotNum = Number(w.slots ?? w.slot);
-      const safeCount = Number.isFinite(slotNum) ? Math.max(0, Math.min(3, slotNum)) : 3;
+      const safeCount = isInoriWeaponData(w) ? 3 : (Number.isFinite(slotNum) ? Math.max(0, Math.min(3, slotNum)) : 3);
 
       if (category.includes('辿異') || category.includes('遷悠')) {
         const makeFusionIcon = (colorStyle) => `<span style="position:relative;display:inline-flex;align-items:center;justify-content:center;width:12px;height:12px;margin:0 0.5px;${colorStyle}"><span style="font-size:12px;line-height:1;">〇</span><span style="position:absolute;font-size:7px;line-height:1;top:50%;left:50%;transform:translate(-50%,-50%);">◇</span></span>`;
@@ -822,7 +852,7 @@ function applyWeaponLevelData(w) {
         const zenniStyle = 'display:inline-flex;align-items:center;background:rgba(14,165,233,0.15);color:#7dd3fc;border:1px solid rgba(14,165,233,0.45);border-radius:4px;padding:1px 6px;font-size:11px;line-height:1.4;white-space:nowrap;';
         badges.push(`<span style="${zenniStyle}">${(window.isEntityEn && window.isEntityEn()) ? "Slots" : "スロ"}:${slotHtml}</span>`);
       } else {
-        const isSigil = /(?:G級|進化)/.test(category);
+        const isSigil = /(?:G級|進化|祈歌)/.test(category);
         const activeChar = isSigil ? '◇' : '◯';
         const labelPrefix = isSigil ? 'シジル' : 'スロ';
         const slotStr = activeChar.repeat(safeCount) + '－'.repeat(3 - safeCount);
@@ -836,7 +866,7 @@ function applyWeaponLevelData(w) {
     }
 
     const originArmorVal = Number(document.getElementById('skill-origin-armor')?.value || 0);
-    if (originArmorVal > 0 && isOriginOrSimilarWeapon(w)) {
+    if ((originArmorVal > 0 && isOriginOrSimilarWeapon(w)) || document.getElementById('skill-inori-weapon')?.checked) {
       badges.push('<span style="background: rgba(14, 165, 233, 0.22); color: #38bdf8; border: 1px solid rgba(14, 165, 233, 0.5); border-radius: 4px; padding: 1px 7px; font-size: 11px; line-height: 1.4; white-space: nowrap; font-weight: 700;">切れ味ランクUP</span>');
     }
 
@@ -845,7 +875,8 @@ function applyWeaponLevelData(w) {
     let rawDesc = (baseDesc && !mainDesc.includes(baseDesc) && /辿異|≪|→|←/.test(baseDesc))
       ? `${mainDesc} ${baseDesc}`.trim()
       : (mainDesc || baseDesc);
-    const reachMatch = rawDesc.match(/リーチ[：:]\s*(極短|短|中|長|極長)/);
+    rawDesc = rawDesc.replace(/≪祈歌武器≫\s*/g, '').trim();
+  const reachMatch = rawDesc.match(/リーチ[：:]\s*(極短|短|中|長|極長)/);
     if (reachMatch) {
       const _rMap = {"極短":"Very Short","短":"Short","中":"Medium","長":"Long","極長":"Extreme Long","特":"Special"};
       const _rVal1 = (window.isEntityEn && window.isEntityEn()) ? (_rMap[reachMatch[1]] || reachMatch[1]) : reachMatch[1];
@@ -960,7 +991,7 @@ function renderSharpnessGauges(gaugeData) {
   if (reachEl) reachEl.textContent = `リーチ：${gaugeData.reach || "中"}`;
 
   const originArmorVal = Number(document.getElementById('skill-origin-armor')?.value || 0);
-  const isRankUpActive = originArmorVal > 0 && currentSelectedWeapon && isOriginOrSimilarWeapon(currentSelectedWeapon);
+  const isRankUpActive = Boolean(document.getElementById('skill-inori-weapon')?.checked) || (originArmorVal > 0 && currentSelectedWeapon && isOriginOrSimilarWeapon(currentSelectedWeapon));
 
   const normalSegments = isRankUpActive ? getRankUpSegments(gaugeData.normal) : gaugeData.normal;
   const plus1Segments = isRankUpActive ? getRankUpSegments(gaugeData.plus1) : gaugeData.plus1;
@@ -1084,4 +1115,28 @@ document.addEventListener('DOMContentLoaded', () => {
     el.addEventListener('change', () => { window.updateZenithSigilUI(); if (typeof calculate === 'function') calculate(); });
   });
   window.updateZenithSigilUI();
+});
+
+
+document.addEventListener('DOMContentLoaded', () => {
+  const inoriCb = document.getElementById('skill-inori-weapon');
+  const fwCb = document.getElementById('skill-feature-weapon');
+  const hidenCb = document.getElementById('skill-hiden');
+  if (!inoriCb) return;
+  syncInoriWeaponCheckboxState(typeof currentSelectedWeapon !== 'undefined' ? currentSelectedWeapon : null);
+  let prevFw = false;
+  let prevHiden = false;
+  inoriCb.addEventListener('change', () => {
+    if (inoriCb.checked) {
+      if (fwCb) { prevFw = fwCb.checked; fwCb.checked = true; fwCb.disabled = true; }
+      if (hidenCb) { prevHiden = hidenCb.checked; hidenCb.checked = true; hidenCb.disabled = true; }
+    } else {
+      if (fwCb) { fwCb.disabled = false; fwCb.checked = prevFw; }
+      if (hidenCb) { hidenCb.disabled = false; hidenCb.checked = prevHiden; }
+    }
+    if (typeof currentSelectedWeapon !== 'undefined' && currentSelectedWeapon) {
+      applyWeaponLevelData(currentSelectedWeapon);
+    }
+    if (typeof calculate === 'function') calculate();
+  });
 });
