@@ -357,6 +357,10 @@
   "連戦リストの最大DPS部位(弱点狙い)判定バグを修正し、算出時武器名のバッジ表示を追加": "Fixed Best DPS Part selection in the Consecutive Hunt queue and added weapon name badges",
   "連戦リストバッジのクリックで対象モンスター・全体防御率・クエスト防御率へ即座に切り替わる機能を追加": "Added one-click switching to the queued monster, defense rate, and quest preset when clicking a hunt badge",
   "・アマツマガツチ・ヴォージャンの肉質・怯み耐性部位名の補完および無双襲撃戦表記の統一・連戦リストの最大DPS部位(弱点狙い)判定バグを修正し、算出時武器名のバッジ表示を追加・連戦リストバッジのクリックで対象モンスター・全体防御率・クエスト防御率へ即座に切り替わる機能を追加": "• Completed Amatsu & Voljang hitzone and stagger part names, and standardized Dual Threat quest labels\n• Fixed Best DPS Part selection in the Consecutive Hunt queue and added weapon name badges\n• Added one-click switching to the queued monster, defense rate, and quest preset when clicking a hunt badge",
+  "・アマツマガツチ・ヴォージャンの肉質・怯み耐性部位名の補完および無双襲撃戦表記の統一\n・連戦リストの最大DPS部位(弱点狙い)判定バグを修正し、算出時武器名のバッジ表示を追加\n・連戦リストバッジのクリックで対象モンスター・全体防御率・クエスト防御率へ即座に切り替わる機能を追加": "• Completed Amatsu & Voljang hitzone and stagger part names, and standardized Dual Threat quest labels\n• Fixed Best DPS Part selection in the Consecutive Hunt queue and added weapon name badges\n• Added one-click switching to the queued monster, defense rate, and quest preset when clicking a hunt badge",
+  "・アマツマガツチ・ヴォージャンの肉質・怯み耐性部位名の補完および無双襲撃戦表記の統一": "• Completed Amatsu & Voljang hitzone and stagger part names, and standardized Dual Threat quest labels",
+  "・連戦リストの最大DPS部位(弱点狙い)判定バグを修正し、算出時武器名のバッジ表示を追加": "• Fixed Best DPS Part selection in the Consecutive Hunt queue and added weapon name badges",
+  "・連戦リストバッジのクリックで対象モンスター・全体防御率・クエスト防御率へ即座に切り替わる機能を追加": "• Added one-click switching to the queued monster, defense rate, and quest preset when clicking a hunt badge",
   "辿異シジル": "Zenith Sigil",
   "計算式に反映": "Apply to Calc",
   "チェックONで実効値をダメージ・会心・属性・状態異常の計算に反映": "When checked, applies the active Zenith Sigil bonus to damage, affinity, element, and status calculations",
@@ -1034,28 +1038,53 @@ window.refreshEntityViews = function() {
     if (typeof populateMonsterSelect === "function") populateMonsterSelect();
     if (typeof populateWeaponList === "function") populateWeaponList();
     if (typeof updateZenithSigilUI === "function") updateZenithSigilUI();
-    if (typeof applyWeaponLevelData === "function" && typeof currentSelectedWeapon !== "undefined" && currentSelectedWeapon) applyWeaponLevelData(currentSelectedWeapon);
-    const wType = document.getElementById("weapon-type")?.value;
-    if (wType && typeof updateWeaponMotionOptions === "function") {
-      const prevMode = document.getElementById("weapon-mode")?.value;
-      updateWeaponMotionOptions(wType);
-      const modeSel = document.getElementById("weapon-mode");
-      if (modeSel && prevMode) modeSel.value = prevMode;
+    window.syncDefensePresetI18n = function() {
+      const isEn = window.isEntityEn && window.isEntityEn();
+      document.querySelectorAll('optgroup[label]').forEach(og => {
+        if (!og.dataset.origLabel) og.dataset.origLabel = og.getAttribute('label') || '';
+        const orig = og.dataset.origLabel;
+        let mapped = orig;
+        if (orig.includes('選択モンスターのクエスト')) mapped = 'Quests for Selected Monster';
+        else if (orig.includes('アンリミテッドモード')) mapped = 'Unlimited Mode (UL) Est.';
+        og.setAttribute('label', isEn ? mapped : orig);
+      });
+      const defSel = document.getElementById('defense-rate-preset');
+      if (defSel) {
+        defSel.querySelectorAll('optgroup option').forEach(opt => {
+          if (!opt.dataset.origDynText) opt.dataset.origDynText = opt.textContent;
+          const orig = opt.dataset.origDynText;
+          if (isEn) {
+            opt.textContent = orig
+              .replace(/^クエスト(?=\s*\d)/, 'Quest')
+              .replace(/^G級(?=\s*\()/, 'G-Rank')
+              .replace(/^剛種(?=\s*\()/, 'Gou')
+              .replace(/^覇種(?=\s*\()/, 'Supremacy')
+              .replace(/^烈種(?=\s*\()/, 'Burst')
+              .replace(/^始種(?=\s*\()/, 'Origin')
+              .replace(/^遷悠種(?=\s*\()/, 'Exotic')
+              .replace(/^辿異種(?=\s*\()/, 'Zenith')
+              .replace(/^無双襲撃戦(?=\s*\()/, 'Dual Threat');
+          } else {
+            opt.textContent = orig;
+          }
+        });
+      }
+    };
+    window.syncDefensePresetI18n();
+    const _defSelObsTarget = document.getElementById('defense-rate-preset');
+    if (_defSelObsTarget && !_defSelObsTarget.dataset.i18nObserved) {
+      _defSelObsTarget.dataset.i18nObserved = '1';
+      let _syncingDef = false;
+      new MutationObserver(() => {
+        if (_syncingDef) return;
+        _syncingDef = true;
+        try { window.syncDefensePresetI18n(); } finally { _syncingDef = false; }
+      }).observe(_defSelObsTarget, { childList: true });
     }
-    if (typeof calculate === "function") calculate();
-    if (typeof renderDpsHuntQueue === "function" && window.currentWeaponState) {
-      renderDpsHuntQueue(window.currentWeaponState);
-    }
-  } catch (e) {} finally {
-    setTimeout(() => { window.__isRefreshingEntities = false; }, 100);
+  } finally {
+    window.__isRefreshingEntities = false;
   }
 };
-
-if (window.isEntityEn()) {
-  window.ensureEnEntities();
-}
-
-
 window.__jaToEnWeaponName = null;
 window.tWeaponNameByJa = function(jaName) {
   if (!jaName || !window.isEntityEn() || !window.__enEntities || !window.__enEntities.weapons) return jaName;
