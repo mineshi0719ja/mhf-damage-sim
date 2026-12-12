@@ -158,11 +158,11 @@ function getWeaponStateForCalculation() {
     + (makuAffMap[mukuLv] || 0)
     + (shishifunjinAffMap[shishifunjinLv] || 0);
   const overflowAffinity = Math.max(0, rawTotalAff - 100);
-  const sentenWeaponAffinity = Math.max(0, baseAff + readNumber('sigil-aff') + sigilWeaponBoost + zenithSigil.affBonus);
-  const sentenEnhancementRate = sentenLevel === 2 ? 0.65 : (sentenLevel === 3 ? 1.3 : 0);
+  const sentenWeaponAffinity = Math.max(0, baseAff);
+  const sentenEnhancementLv = sentenLevel === 2 ? 1 : (sentenLevel === 3 ? 2 : 0);
   const sentenBonus = hasSenten
     ? Math.floor(overflowAffinity * 0.7)
-      + Math.floor(sentenWeaponAffinity * sentenEnhancementRate)
+      + Math.floor(5 * sentenEnhancementLv * Math.sqrt(sentenWeaponAffinity))
     : 0;
   let effectiveAff = Math.max(0, Math.min(100, rawTotalAff));
 

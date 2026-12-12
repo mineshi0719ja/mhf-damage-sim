@@ -361,6 +361,7 @@
   "・アマツマガツチ・ヴォージャンの肉質・怯み耐性部位名の補完および無双襲撃戦表記の統一": "• Completed Amatsu & Voljang hitzone and stagger part names, and standardized Dual Threat quest labels",
   "・連戦リストの最大DPS部位(弱点狙い)判定バグを修正し、算出時武器名のバッジ表示を追加": "• Fixed Best DPS Part selection in the Consecutive Hunt queue and added weapon name badges",
   "・連戦リストバッジのクリックで対象モンスター・全体防御率・クエスト防御率へ即座に切り替わる機能を追加": "• Added one-click switching to the queued monster, defense rate, and quest preset when clicking a hunt badge",
+  "・閃転強化の攻撃力加算式をMHF-Z仕様（5×Lv×√武器素会心率）に修正し、シジル等の会心補正が重複加算される不具合を解消": "• Fixed Senten Enhancement raw bonus formula to MHF-Z spec (5 × Lv × √base weapon affinity) and resolved duplicate affinity stacking from sigils",
   "辿異シジル": "Zenith Sigil",
   "計算式に反映": "Apply to Calc",
   "チェックONで実効値をダメージ・会心・属性・状態異常の計算に反映": "When checked, applies the active Zenith Sigil bonus to damage, affinity, element, and status calculations",
@@ -1071,6 +1072,7 @@ window.refreshEntityViews = function() {
       }
     };
     window.syncDefensePresetI18n();
+    if (typeof window.renderChangelog === 'function') window.renderChangelog();
     const _defSelObsTarget = document.getElementById('defense-rate-preset');
     if (_defSelObsTarget && !_defSelObsTarget.dataset.i18nObserved) {
       _defSelObsTarget.dataset.i18nObserved = '1';
@@ -1150,3 +1152,65 @@ window.tSkillLineEn = function(line) {
   }
   return line;
 };
+
+
+// === Single Source of Truth: Changelog Data & Auto-Renderer ===
+window.CHANGELOG_DATA = [
+  {
+    version: "1.0.7",
+    date: "2026-12-13",
+    ja: [
+      "閃転強化の攻撃力加算式をMHF-Z仕様（5×Lv×√武器素会心率）に修正し、シジル等の会心補正が重複加算される不具合を解消"
+    ],
+    en: [
+      "Fixed Senten Enhancement raw bonus formula to MHF-Z spec (5 × Lv × √base weapon affinity) and resolved duplicate affinity stacking from sigils"
+    ]
+  },
+  {
+    version: "1.0.6",
+    date: "2026-12-13",
+    ja: [
+      "アマツマガツチ・ヴォージャンの肉質・怯み耐性部位名の補完および無双襲撃戦表記の統一",
+      "連戦リストの最大DPS部位(弱点狙い)判定バグを修正し、算出時武器名のバッジ表示を追加",
+      "連戦リストバッジのクリックで対象モンスター・全体防御率・クエスト防御率へ即座に切り替わる機能を追加"
+    ],
+    en: [
+      "Completed Amatsu & Voljang hitzone and stagger part names, and standardized Dual Threat quest labels",
+      "Fixed Best DPS Part selection in the Consecutive Hunt queue and added weapon name badges",
+      "Added one-click switching to the queued monster, defense rate, and quest preset when clicking a hunt badge"
+    ]
+  },
+  {
+    version: "1.0.5",
+    date: "2026-12-12",
+    ja: [
+      "血気活性（倍率1.15倍）・血気活性【強化】（倍率1.15倍＋武器倍率+100）の仕様修正",
+      "武器種強化シジル（最大15：倍率・表示属性値・会心率同時加算）の追加と不要項目の整理",
+      "辿異シジル（[辿]個人バフ・[範]範囲バフ3枠組み合わせ、実効値・効果時間・CTリアルタイム算出＆計算式反映）の実装"
+    ],
+    en: [
+      "Fixed Bloodlust (1.15x raw) and Bloodlust+ (1.15x raw + 100 true raw) calculation specs",
+      "Added Weapon Type Boost Sigils (up to +15: simultaneous raw, element, and affinity boost) and cleaned up obsolete fields",
+      "Implemented Zenith Sigils ([Personal] / [Area] 3-slot builder with real-time effective values, duration, cooldown, and damage integration)"
+    ]
+  }
+];
+
+window.renderChangelog = function() {
+  const ul = document.getElementById("changelog-list");
+  if (!ul || !Array.isArray(window.CHANGELOG_DATA)) return;
+  const isEn = window.isEntityEn && window.isEntityEn();
+  const latest = window.CHANGELOG_DATA[0]?.version || "1.0.7";
+  document.querySelectorAll("#app-version-badge, #changelog-toggle").forEach(el => {
+    if (el.id === "app-version-badge") el.textContent = "Ver " + latest;
+    else if (el.id === "changelog-toggle") {
+      el.innerHTML = el.innerHTML.replace(/Ver [0-9.]+/, "Ver " + latest);
+    }
+  });
+  ul.innerHTML = window.CHANGELOG_DATA.map(entry => {
+    const lines = isEn ? entry.en : entry.ja;
+    const bodyHtml = lines.map(line => "・" + line).join("<br>");
+    return `<li style="border-left:2px solid #22c55e;padding-left:10px;"><div style="display:flex;justify-content:space-between;font-weight:bold;color:#f8fafc;margin-bottom:4px;"><span>Ver ${entry.version}</span><span style="color:#94a3b8;font-weight:normal;font-size:11px;">${entry.date}</span></div><div style="color:#cbd5e1;line-height:1.5;">${bodyHtml}</div></li>`;
+  }).join("") + `<li style="margin-top:8px;padding-top:8px;border-top:1px solid #334155;text-align:center;"><a href="https://github.com/mineshi0719ja/mhf-damage-sim/commits/main" target="_blank" rel="noopener noreferrer" style="color:#38bdf8;font-size:12px;text-decoration:none;font-weight:bold;">${isEn ? "...and more (View earlier commit history on GitHub ↗)" : "...and more（それ以前の全変更履歴は GitHub コミットログへ ↗）"}</a></li>`;
+};
+document.addEventListener("DOMContentLoaded", window.renderChangelog);
