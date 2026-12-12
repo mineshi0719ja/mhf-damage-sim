@@ -234,7 +234,9 @@
     "雌伏": "Vengeance",
     "纏雷": "Thunder Clad",
     "幕無": "Ceaseless",
-    "血気活性": "Bloodlust",
+    "血気活性（倍率1.15倍）": "Bloodlust (1.15x Raw)",
+  "血気活性【強化】（倍率1.15倍＋武器倍率+100）": "Bloodlust Up (1.15x Raw + 100 True Raw)",
+  "血気活性": "Bloodlust",
     "血気活性【強化】": "Bloodlust Up",
     "底力 / 血気活性": "Adrenaline / Bloodlust",
     "火事場力+1": "Adrenaline +1",
@@ -345,11 +347,35 @@
 
     // Sigils / Crystals
     "シジル": "Sigil",
-    "シジル倍率": "Sigil Raw",
+    "攻撃力補正・種族/時間特効などの武器倍率加算値": "True Raw bonus from Attack Boost, Species/Time Slayer sigils, etc.",
+  "シジル倍率": "Sigil Raw",
     "シジル会心(%)": "Sigil Affinity (%)",
     "シジル属性": "Sigil Element",
     "シジル状態異常": "Sigil Status",
-    "シジル会心ダメ補正": "Sigil Crit Damage",
+    "辿異シジル": "Zenith Sigil",
+  "計算式に反映": "Apply to Calc",
+  "チェックONで実効値をダメージ・会心・属性・状態異常の計算に反映": "When checked, applies the active Zenith Sigil bonus to damage, affinity, element, and status calculations",
+  "効果（[辿]個人 / [範]範囲）": "Effect ([Z] Self / [A] Area)",
+  "[辿] 攻撃力 (+30+20n)": "[Z] Attack (+30+20n)",
+  "[辿] 属性値 (×1.3+0.1n)": "[Z] Element (×1.3+0.1n)",
+  "[範] 属性値 (+50+50n)": "[A] Element (+50+50n)",
+  "[範] 会心率 (+20+2n%)": "[A] Affinity (+20+2n%)",
+  "[範] 状態異常 (×1.5固定)": "[A] Status (×1.5 Fixed)",
+  "[範] スタン値 (+10+2n)": "[A] Stun (+10+2n)",
+  "効果量 n": "Effect Lv (n)",
+  "効果時間 n": "Duration Lv (n)",
+  "再使用時間 n": "Cooldown Lv (n)",
+  "効果（[辿]個人 / [範]範囲3枠）": "Effect ([Z] Self / [A] 3 Area Slots)",
+  "[範] 範囲バフ（最大3枠組み合わせ）": "[A] Area Buffs (Up to 3 Slots)",
+  "[範] 1枠目": "[A] Slot 1",
+  "[範] 2枠目": "[A] Slot 2",
+  "[範] 3枠目": "[A] Slot 3",
+  "武器倍率 +330 ｜ 効果時間: 42秒 ｜ CT: 140秒": "True Raw +330 | Duration: 42s | CT: 140s",
+  "・血気活性（倍率1.15倍）・血気活性【強化】（倍率1.15倍＋武器倍率+100）の仕様修正": "• Fixed Bloodlust (1.15x Raw) and Bloodlust Up (1.15x Raw + 100 True Raw) specifications",
+  "・武器種強化シジル（最大15：倍率・表示属性値・会心率同時加算）の追加と不要項目の整理": "• Added Weapon Boost Sigil (Max 15: simultaneous True Raw, Display Element, and Affinity bonus) and cleaned up obsolete sigil fields",
+  "・辿異シジル（[辿]個人バフ・[範]範囲バフ3枠組み合わせ、実効値・効果時間・CTリアルタイム算出＆計算式反映）の実装": "• Added Zenith Sigil ([Z] Self / [A] 3-Slot Area buffs with realtime effect, duration, and cooldown preview & calculation toggle)",
+  "武器種強化シジル": "Weapon Boost Sigil",
+  "秘刻印・武器種強化シジル（最大15：武器倍率+N / 表示属性値+N×10 / 会心率+N%）": "Secret Stamp Weapon Boost Sigil (Max 15: True Raw +N / Display Elem +N×10 / Affinity +N%)",
     "モーション強化シジル": "Motion Value Sigil",
     "剣晶": "Elemental Crystals",
     "火炎剣+1 (火300)": "Fire Crystal +1 (Fire 300)",
@@ -565,7 +591,6 @@
     "盾と剣": "Sword & Shield",
     "弓モード": "Bow Mode",
     "リーチ：長": "Reach: Long",
-  "種族・汎用特効倍率": "Species / General Multiplier",
   "状態・モード": "State / Mode",
   "高い方を採用": "Higher Value Applies",
   "強化 (1.70)": "Enhanced (1.70)",
@@ -1003,6 +1028,7 @@ window.refreshEntityViews = function() {
   try {
     if (typeof populateMonsterSelect === "function") populateMonsterSelect();
     if (typeof populateWeaponList === "function") populateWeaponList();
+    if (typeof updateZenithSigilUI === "function") updateZenithSigilUI();
     if (typeof applyWeaponLevelData === "function" && typeof currentSelectedWeapon !== "undefined" && currentSelectedWeapon) applyWeaponLevelData(currentSelectedWeapon);
     const wType = document.getElementById("weapon-type")?.value;
     if (wType && typeof updateWeaponMotionOptions === "function") {

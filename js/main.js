@@ -641,7 +641,7 @@ function renderMatrixTable(weaponState) {
     magneticSoftening, magneticMultiplier, gunnerDistanceMultiplier, gunnerAmmoBoost,
     rapidShotMultiplier, rapidShotCount, rapidFireActive, fixedHitDamage,
     fixedHitMultiplier, weakpointBonus, weakpointSkillActive, adaptabilityActive,
-    swordArtMultiplier, henkaDamage, elementWeakpointActive, hasFutai, sigilSpecialMultiplier
+    swordArtMultiplier, henkaDamage, elementWeakpointActive, hasFutai
   } = weaponState;
   const styleKey = document.getElementById('weapon-style')?.value || 'extreme';
   const useMotionSigil = Boolean(document.getElementById('skill-motion-sigil')?.checked);
@@ -764,7 +764,7 @@ function renderMatrixTable(weaponState) {
               gunnerPhysicalMultiplier, rapidShotMultiplier
             );
             if (fixedDamage > 0) {
-              const fixed = fixedDamage * sigilSpecialMultiplier;
+              const fixed = fixedDamage;
               sumNorm += fixed;
               sumCrit += fixed;
               sumFixed += fixed;
@@ -825,16 +825,16 @@ function renderMatrixTable(weaponState) {
             : (totalEleDisplay / 10) * (h.eleMod ?? m.eleMod ?? 1.0)
               * (hitEle / 100) * motionElementMultiplier * elementSkillMultiplier;
 
-          const physicalNorm = physNWithPursuit * sigilSpecialMultiplier;
-          const physicalCrit = physC * sigilSpecialMultiplier;
+          const physicalNorm = physNWithPursuit;
+          const physicalCrit = physC;
           sumNorm += physicalNorm;
           sumCrit += physicalCrit;
-          sumEle += eleD * sigilSpecialMultiplier;
+          sumEle += eleD;
           supportedHitCount++;
         });
 
         if (henkaDamage > 0 && supportedHitCount > 0) {
-          const statusDamage = henkaDamage * sigilSpecialMultiplier;
+          const statusDamage = henkaDamage;
           sumNorm += statusDamage;
           sumCrit += statusDamage;
         }
@@ -885,7 +885,7 @@ function renderMatrixTable(weaponState) {
               gunnerPhysicalMultiplier, rapidShotMultiplier
             );
             if (fixedDamage > 0) {
-              const fixed = fixedDamage * sigilSpecialMultiplier;
+              const fixed = fixedDamage;
               sumNorm += fixed;
               sumCrit += fixed;
               sumFixed += fixed;
@@ -946,16 +946,16 @@ function renderMatrixTable(weaponState) {
             : (totalEleDisplay / 10) * (h.eleMod ?? m.eleMod ?? 1.0)
               * (hitEle / 100) * motionElementMultiplier * elementSkillMultiplier;
 
-          const physicalNorm = physNWithPursuit * sigilSpecialMultiplier;
-          const physicalCrit = physC * sigilSpecialMultiplier;
+          const physicalNorm = physNWithPursuit;
+          const physicalCrit = physC;
           sumNorm += physicalNorm;
           sumCrit += physicalCrit;
-          sumEle += eleD * sigilSpecialMultiplier;
+          sumEle += eleD;
           supportedHitCount++;
         });
 
         if (henkaDamage > 0 && supportedHitCount > 0) {
-          const statusDamage = henkaDamage * sigilSpecialMultiplier;
+          const statusDamage = henkaDamage;
           sumNorm += statusDamage;
           sumCrit += statusDamage;
         }
@@ -1035,7 +1035,7 @@ function renderMatrixTable(weaponState) {
             gunnerPhysicalMultiplier, rapidShotMultiplier
           );
           if (fixedDamage > 0) {
-            const fixed = fixedDamage * sigilSpecialMultiplier;
+            const fixed = fixedDamage;
             sumNorm += fixed;
             sumCrit += fixed;
             sumFixed += fixed;
@@ -1098,18 +1098,18 @@ function renderMatrixTable(weaponState) {
           : (totalEleDisplay / 10) * (h.eleMod ?? m.eleMod ?? 1.0)
             * (hitEle / 100) * motionElementMultiplier * elementSkillMultiplier;
 
-        const physicalNorm = physNWithPursuit * sigilSpecialMultiplier;
-        const physicalCrit = physC * sigilSpecialMultiplier;
+        const physicalNorm = physNWithPursuit;
+        const physicalCrit = physC;
         sumNorm += physicalNorm;
         sumCrit += physicalCrit;
         sumPhysicalNorm += physicalNorm;
         sumPhysicalCrit += physicalCrit;
-        sumEle += eleD * sigilSpecialMultiplier;
+        sumEle += eleD;
         supportedHitCount++;
       });
 
       if (henkaDamage > 0 && supportedHitCount > 0) {
-        const statusDamage = henkaDamage * sigilSpecialMultiplier;
+        const statusDamage = henkaDamage;
         sumNorm += statusDamage;
         sumCrit += statusDamage;
         sumFixed += statusDamage;

@@ -1021,3 +1021,63 @@ document.addEventListener('click', (e) => {
     }
   }
 });
+
+
+window.updateZenithSigilUI = function() {
+  const typeEl = document.getElementById('zenith-sigil-type');
+  const valGroup = document.getElementById('zenith-sigil-val-group');
+  const durGroup = document.getElementById('zenith-sigil-dur-group');
+  const ctGroup = document.getElementById('zenith-sigil-ct-group');
+  const areaWrap = document.getElementById('zenith-sigil-area-slots');
+  const previewEl = document.getElementById('zenith-sigil-preview');
+  if (!typeEl || !previewEl || typeof getZenithSigilEffect !== 'function') return;
+
+  const info = getZenithSigilEffect();
+  const isEn = window.isEntityEn && window.isEntityEn();
+
+  if (valGroup) valGroup.style.display = info.isArea ? 'none' : '';
+  if (durGroup) durGroup.style.display = info.isArea ? 'none' : '';
+  if (ctGroup) ctGroup.style.display = info.isArea ? 'none' : '';
+  if (areaWrap) areaWrap.style.display = info.isArea ? 'flex' : 'none';
+
+  for (let i = 1; i <= 3; i++) {
+    const sType = document.getElementById(`zenith-area-type-${i}`)?.value || 'none';
+    const sValGrp = document.getElementById(`zenith-area-val-group-${i}`);
+    if (sValGrp) sValGrp.style.display = (sType === 'none' || sType === 'area-status') ? 'none' : '';
+  }
+
+  let effectText = '';
+  if (info.type === 'zenith-raw') {
+    effectText = isEn ? `True Raw +${info.previewRawBonus}` : `武器倍率 +${info.previewRawBonus}`;
+  } else if (info.type === 'zenith-ele') {
+    effectText = isEn ? `Element ×${info.previewEleMult.toFixed(1)}` : `属性値 ${info.previewEleMult.toFixed(1)}倍`;
+  } else if (info.isArea) {
+    const parts = [];
+    if (info.previewEleFlat > 0) parts.push(isEn ? `Display Elem +${info.previewEleFlat}` : `表示属性値 +${info.previewEleFlat}`);
+    if (info.previewAffBonus > 0) parts.push(isEn ? `Affinity +${info.previewAffBonus}%` : `会心率 +${info.previewAffBonus}%`);
+    if (info.previewStatusMult > 1) parts.push(isEn ? `Status ×1.5` : `状態異常 1.5倍`);
+    if (info.previewStunBonus > 0) parts.push(isEn ? `Stun +${info.previewStunBonus}` : `スタン値 +${info.previewStunBonus}`);
+    effectText = parts.length ? parts.join(' / ') : (isEn ? 'No active area slot' : '効果なし');
+  }
+
+  const timeText = info.isArea
+    ? (isEn ? `Duration: 25s | CT: 120s (Fixed)` : `効果時間: 25秒 ｜ CT: 120秒（固定）`)
+    : (isEn ? `Duration: ${info.durationSec}s | CT: ${info.cooldownSec}s` : `効果時間: ${info.durationSec}秒 ｜ CT: ${info.cooldownSec}秒`);
+
+  const badge = info.active
+    ? `<span style="color:#4ade80;font-weight:700;">${isEn ? '[ACTIVE]' : '【反映中】'}</span>`
+    : `<span style="color:#94a3b8;">${isEn ? '[PREVIEW]' : '【プレビュー】'}</span>`;
+
+  previewEl.innerHTML = `${badge} <span>${effectText}</span> <span style="color:#64748b;">｜</span> <span style="color:#bae6fd;">${timeText}</span>`;
+};
+
+document.addEventListener('DOMContentLoaded', () => {
+  ['zenith-sigil-active', 'zenith-sigil-type', 'zenith-sigil-val', 'zenith-sigil-dur', 'zenith-sigil-ct',
+   'zenith-area-type-1', 'zenith-area-val-1', 'zenith-area-type-2', 'zenith-area-val-2', 'zenith-area-type-3', 'zenith-area-val-3'].forEach(id => {
+    const el = document.getElementById(id);
+    if (!el) return;
+    el.addEventListener('input', () => { window.updateZenithSigilUI(); if (typeof calculate === 'function') calculate(); });
+    el.addEventListener('change', () => { window.updateZenithSigilUI(); if (typeof calculate === 'function') calculate(); });
+  });
+  window.updateZenithSigilUI();
+});

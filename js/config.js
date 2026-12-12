@@ -63,7 +63,7 @@ const GUNNER_AMMO_MULTIPLIERS = {
 
 const BOTTOM_SKILL_MULTIPLIERS = {
   none: 1.0,
-  blood: 1.1,
+  blood: 1.15,
   "blood-enhanced": 1.15,
   fire1: 1.3,
   fire2: 1.5,
