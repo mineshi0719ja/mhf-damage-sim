@@ -35,7 +35,7 @@ body {
 
 .app-layout {
   display: grid;
-  grid-template-columns: 380px 420px minmax(420px, 1fr);
+  grid-template-columns: 380px 470px minmax(420px, 1fr);
   gap: 10px;
   padding: 10px;
   align-items: start;

@@ -375,6 +375,11 @@
   "20分": "20 min",
   "25分": "25 min",
   "30分": "30 min",
+  "マイセット": "Myset",
+  "-- マイセット選択 --": "-- Select Myset --",
+  "新規保存": "Save As",
+  "上書": "Overwrite",
+  "削除": "Delete",
   "辿異シジル": "Zenith Sigil",
   "計算式に反映": "Apply to Calc",
   "チェックONで実効値をダメージ・会心・属性・状態異常の計算に反映": "When checked, applies the active Zenith Sigil bonus to damage, affinity, element, and status calculations",
@@ -1086,6 +1091,7 @@ window.refreshEntityViews = function() {
     };
     window.syncDefensePresetI18n();
     if (typeof window.renderChangelog === 'function') window.renderChangelog();
+    if (typeof window.refreshSkillMysetI18n === 'function') window.refreshSkillMysetI18n();
     const _defSelObsTarget = document.getElementById('defense-rate-preset');
     if (_defSelObsTarget && !_defSelObsTarget.dataset.i18nObserved) {
       _defSelObsTarget.dataset.i18nObserved = '1';
@@ -1169,6 +1175,18 @@ window.tSkillLineEn = function(line) {
 
 // === Single Source of Truth: Changelog Data & Auto-Renderer ===
 window.CHANGELOG_DATA = [
+  {
+    version: "1.2.0",
+    date: "2026-12-13",
+    ja: [
+      "スキル・アイテム旋律・秘伝書・シジル・武器固有の全5タブ構成を一括保存・呼び出しできる「マイセット機能（新規保存・上書・削除、不退・祈歌などの連動UI自動復元対応）」を実装",
+      "マイセットバーの追加に伴い、2列目（スキル・火力補正）のカラム幅を調整"
+    ],
+    en: [
+      "Added Skill & Buff Myset manager (Save As, Overwrite, Delete) covering all 5 tabs with automatic sync for dependent skill locks (Futai, Prayer Song, etc.)",
+      "Adjusted 2nd column (Skills & Modifiers) width to accommodate the Myset bar cleanly"
+    ]
+  },
   {
     version: "1.1.2",
     date: "2026-12-13",
