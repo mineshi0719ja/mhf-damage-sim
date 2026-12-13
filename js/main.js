@@ -1147,7 +1147,7 @@ function renderMatrixTable(weaponState) {
             : (sumPhysicalNorm * (100 - effectiveAff) + sumPhysicalCrit * effectiveAff) / 100);
         const elementPart = floorWithPrecision(sumEle * defRate);
         const fixedPart = sumFixed > 0 ? floorWithPrecision(sumFixed * defRate) : 0;
-        const physicalPart = Math.max(0, displayVal - elementPart - fixedPart);
+        const physicalPart = (sumPhysicalNorm > 0 || sumPhysicalCrit > 0) ? Math.max(1, floorWithPrecision(physicalForDisplay * defRate)) : 0;
         const breakdown = [physicalPart, elementPart];
         if (sumFixed > 0) breakdown.push(fixedPart);
         const breakdownTitle = sumFixed > 0

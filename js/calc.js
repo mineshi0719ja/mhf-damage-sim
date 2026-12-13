@@ -63,6 +63,15 @@ function floorWithPrecision(value) {
   return Math.floor(value + epsilon);
 }
 
+function getShiriagariBonus() {
+  const mins = Number(document.getElementById('skill-shiriagari')?.value) || 0;
+  if (!mins) return 0;
+  const isAvg = Boolean(document.getElementById('skill-shiriagari-avg')?.checked);
+  const instantMap = { 1: 20, 3: 50, 5: 80, 10: 130, 15: 180, 20: 200, 25: 200, 30: 200 };
+  const avgMap = { 1: 0, 3: 13, 5: 28, 10: 54, 15: 79, 20: 104, 25: 123, 30: 136 };
+  return isAvg ? (avgMap[mins] ?? 0) : (instantMap[mins] ?? 0);
+}
+
 function getWeaponStateForCalculation() {
   const type = document.getElementById('weapon-type')?.value || 'sns';
   const cfg = WEAPON_CONFIG[type] || WEAPON_CONFIG.sns;
@@ -189,6 +198,8 @@ function getWeaponStateForCalculation() {
     + (isChecked('item-attack-medicine') ? 100 : 0)
     + (isChecked('skill-hiden-kaigan') ? 150 : 0)
     + (isInoriWeapon ? 45 : 0)
+    + getShiriagariBonus()
+    + (isChecked('skill-sendo') ? 40 : 0)
     + (isChecked('item-charm-claw') ? 15 : 0)
     + Math.max(0, readNumber('item-meal-drug-raw'))
     + Math.max(0, readNumber('item-seed-pill'))

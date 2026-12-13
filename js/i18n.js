@@ -364,6 +364,17 @@
   "・閃転強化の攻撃力加算式をMHF-Z仕様（5×Lv×√武器素会心率）に修正し、シジル等の会心補正が重複加算される不具合を解消": "• Fixed Senten Enhancement raw bonus formula to MHF-Z spec (5 × Lv × √base weapon affinity) and resolved duplicate affinity stacking from sigils",
   "祈歌効果": "Prayer Song Effect",
   "祈歌武器": "Prayer Weapon",
+  "煽動": "Provocation",
+  "尻上がり": "Rising Spirit",
+  "加重平均": "Time Avg",
+  "1分": "1 min",
+  "3分": "3 min",
+  "5分": "5 min",
+  "10分": "10 min",
+  "15分": "15 min",
+  "20分": "20 min",
+  "25分": "25 min",
+  "30分": "30 min",
   "辿異シジル": "Zenith Sigil",
   "計算式に反映": "Apply to Calc",
   "チェックONで実効値をダメージ・会心・属性・状態異常の計算に反映": "When checked, applies the active Zenith Sigil bonus to damage, affinity, element, and status calculations",
@@ -1158,6 +1169,18 @@ window.tSkillLineEn = function(line) {
 
 // === Single Source of Truth: Changelog Data & Auto-Renderer ===
 window.CHANGELOG_DATA = [
+  {
+    version: "1.1.2",
+    date: "2026-12-13",
+    ja: [
+      "ハンタースキルに「尻上がり（経過時間別・時間加重平均切替対応）」および「煽動（基本武器倍率+40）」を追加",
+      "ダメージ詳細表示(物理+属性)において、属性値変更時の丸め差分で物理内訳が変動する表示バグを修正"
+    ],
+    en: [
+      "Added hunter skills Rising Spirit (with elapsed time & time-weighted average toggle) and Provocation (+40 true raw)",
+      "Fixed damage breakdown (Physical + Element) display bug where rounding differences altered the physical number when changing element values"
+    ]
+  },
   {
     version: "1.1.1",
     date: "2026-12-13",
