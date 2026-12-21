@@ -628,6 +628,8 @@
   "打": "Impact",
   "弾": "Shot",
   "・連続狩猟（最大5頭）＆制限時間クリア判定・JP/EN切替・フィードバックリンクを設置": "• Added Consecutive Hunt queue (up to 5 monsters), time-limit clear check, JP/EN toggle, and feedback link",
+  "📦 MHFポータル": "📦 MHF Portal",
+  "Rain BC": "Rain BC",
   "⏱️ マルチタイマー": "⏱️ MultiTimer",
   "🔮 シジルビューア": "🔮 Sigil Viewer",
   "・ヘッダにMHFシジル解析・ボックスビューアへの導線リンクを追加": "• Added header link to MHF Sigil Analyzer & Box Viewer",
